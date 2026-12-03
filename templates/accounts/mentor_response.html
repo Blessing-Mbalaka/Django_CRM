@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load static %}{% block title %}Mentorship response{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sme/accounts/mentor-onboarding.css' %}">{% endblock %}
+{% block auth_content %}<div class="mentor-onboarding-page"><div class="mentor-onboarding-card">{% include 'accounts/_mentor_response_content.html' %}</div></div>{% endblock %}
+{% block content %}<div class="mentor-onboarding-page"><div class="mentor-onboarding-card">{% include 'accounts/_mentor_response_content.html' %}</div></div>{% endblock %}

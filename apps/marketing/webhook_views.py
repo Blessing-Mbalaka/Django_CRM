@@ -1,6 +1,7 @@
 import json
 
 from django.conf import settings
+from apps.companies.integrations import integration_value
 from django.http import HttpResponse, HttpResponseForbidden
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
@@ -17,7 +18,7 @@ def find_provider_message(request, provider, provider_id):
     if not provider_id:
         return None
     candidates = OutboundMessage.all_companies.filter(
-        provider=provider, provider_message_id=provider_id, company__is_active=True,
+        provider=provider, provider_message_id=provider_id, company=request.company, company__is_active=True,
     )
     if request.GET.get('company'):
         candidates = candidates.filter(company__slug=request.GET['company'])
@@ -55,7 +56,8 @@ def meta_webhook(request):
     if request.method == "GET":
         if (
             request.GET.get("hub.mode") == "subscribe"
-            and request.GET.get("hub.verify_token") == settings.META_WEBHOOK_VERIFY_TOKEN
+            and bool(integration_value("META_WEBHOOK_VERIFY_TOKEN", "meta_whatsapp"))
+            and request.GET.get("hub.verify_token") == integration_value("META_WEBHOOK_VERIFY_TOKEN", "meta_whatsapp")
         ):
             return HttpResponse(request.GET.get("hub.challenge", ""), content_type="text/plain")
         return HttpResponseForbidden()

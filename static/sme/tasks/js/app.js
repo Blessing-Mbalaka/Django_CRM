@@ -7,7 +7,7 @@ const state = {
   user: config.user,
   people: config.people,
   banner: document.body.dataset.banner,
-  boards: [], board: null, tasks: [], projects: [], summary: {}, team: [], calendar: { tasks: [], projects: [] },
+  loading: true, boards: [], board: null, tasks: [], projects: [], summary: {}, team: [], calendar: { tasks: [], projects: [] },
   page: 'dashboard', projectId: '', search: '', filter: 'All', taskView: 'list', personalTab: 'Today',
   month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   today: new Date().toLocaleDateString('en-CA'),
@@ -44,6 +44,7 @@ function closeModal() {
 }
 
 function canManageBoard() {
+  if (config.canManage === false) return false;
   return state.board && state.board.owner === state.user.id;
 }
 
@@ -66,10 +67,17 @@ async function loadBoard(id) {
 }
 
 async function refresh() {
-  const [summary, team] = await Promise.all([api.dashboard(), api.team()]);
-  state.summary = summary;
-  state.team = team;
-  if (state.board) await loadBoard(state.board.id);
+  state.loading = true;
+  $('#primaryAction').disabled = true;
+  try {
+    const [summary, team] = await Promise.all([api.dashboard(), api.team()]);
+    state.summary = summary;
+    state.team = team;
+    if (state.board) await loadBoard(state.board.id);
+  } finally {
+    state.loading = false;
+    $('#primaryAction').disabled = false;
+  }
 }
 
 function calendarRange() {
@@ -98,6 +106,7 @@ function render() {
     if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
   const primary = $('#primaryAction');
+  primary.disabled = state.loading;
   primary.hidden = page === 'team' || !canManageBoard();
   primary.textContent = page === 'projects' ? '＋ New Project' : '＋ New Task';
   primary.dataset.action = page === 'projects' ? 'new-project' : 'new-task';
@@ -130,7 +139,12 @@ async function navigate() {
 async function openTask(id = '', projectId = '') {
   const task = id ? state.tasks.find(item => item.id === Number(id)) : {};
   if (id && !task) return notify('Task could not be found.', true);
-  showModal(task?.id ? 'Edit Task' : 'New Task', View.taskForm(state, task, projectId));
+  showModal(task?.id ? 'Edit Task' : 'New Task', View.taskForm(state, task, projectId || state.projectId));
+  if (task?.id && !canManageBoard()) {
+    document.querySelectorAll('#modalBody input, #modalBody textarea, #modalBody select').forEach(field => { if (!['status','attachment'].includes(field.name)) field.disabled = true; });
+    const submit = document.querySelector('#modalBody button[type=submit]');
+    if (submit) submit.textContent = 'Update status / upload';
+  }
   if (task?.id) {
     try {
       const attachments = collection(await api.attachments(task.id));
@@ -156,7 +170,7 @@ async function saveTask(form) {
   };
   let task;
   if (id) {
-    task = await api.updateTask(id, payload);
+    task = canManageBoard() ? await api.updateTask(id, payload) : state.tasks.find(item => item.id === Number(id));
   } else {
     payload.board = state.board.id;
     payload.column = column('To Do').id;
@@ -258,10 +272,11 @@ window.addEventListener('hashchange', navigate);
 async function start() {
   try {
     state.boards = collection(await api.boards());
-    if (!state.boards.length) state.boards = [await api.createBoard({ name: 'My Work', description: 'Daily SME operations' })];
+    if (!state.boards.length && config.canManage !== false) state.boards = [await api.createBoard({ name: 'My Work', description: 'Daily SME operations' })];
     $('#boardSelect').innerHTML = state.boards.map(board => `<option value="${board.id}">${View.esc(board.name)}</option>`).join('');
     const requested = Number(new URLSearchParams(location.search).get('board'));
     const initial = state.boards.find(board => board.id === requested) || state.boards[0];
+    if (!initial) { $('#primaryAction').hidden = true; $('#content').innerHTML = '<section class="panel"><h2>No assigned projects</h2><p>View-only access. Ask your company administrator to assign a project or board.</p></section>'; return; }
     await loadBoard(initial.id);
     await refresh();
     await navigate();
@@ -272,3 +287,13 @@ async function start() {
 }
 
 start();
+
+if (config.canManage === false) {
+  const lockChanges = () => {
+    document.querySelectorAll('[draggable="true"]').forEach(item => item.draggable = false);
+    document.querySelectorAll('[data-action="new-task"], [data-action="new-project"], [data-action="edit-task"], [data-action="move-task"], [data-action="delete-attachment"], [data-action="toggle-task"], select[data-task-status], input[type="checkbox"]').forEach(item => { item.disabled = true; });
+    document.querySelectorAll('form button[type="submit"]').forEach(item => { if (!item.form.action.includes('/accounts/logout/')) item.disabled = true; });
+  };
+  document.addEventListener('submit', event => { if (!event.target.action.includes('/accounts/logout/')) {event.preventDefault();event.stopImmediatePropagation();} }, true);
+  new MutationObserver(lockChanges).observe(document.body, {childList:true,subtree:true}); lockChanges();
+}

@@ -1,3 +1,5 @@
+Current dummy companies, test logins, transaction examples and full data inventory: see README.md.
+
 1. Outstanding Features:
 Ecommerce, SARS Compliance and Website Services(Maybe this can just be a series of prebuilt templates and we manage the build and deplyment, 
 or we add AI website builder in the App using pre-built templates.)
@@ -36,3 +38,11 @@ The authenticated app lands at `/academy/`. Task/project management is at `/task
 `.venv\Scripts\python.exe manage.py check`
 `.venv\Scripts\python.exe manage.py test -v 2`
 With the server running on port 8023, set `CRM_TEST_BASE_URL=http://127.0.0.1:8023` and run the browser scripts under `tests/browser/`.
+
+14. Local SME demo data:
+`python manage.py seed_demo --reset-demo-passwords`
+
+The command is idempotent, uses `DEMO`-namespaced records, and is blocked when
+`DEBUG` is disabled outside Django's disposable test database. It creates
+aligned suppliers, customers, contacts, products/services, inventory,
+purchasing, sales, invoices, payments, engagements, finance, tasks and alerts.

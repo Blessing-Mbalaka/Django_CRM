@@ -1,32 +1,44 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, UserCreationForm, PasswordResetForm
 from apps.companies.models import Company
 from apps.companies.tenancy import company_context
 from .models import User
+from apps.academy.matching_forms import SMEMatchingFields, MentorMatchingFields, SME_FIELDS, MENTOR_FIELDS
 
 
 class LoginForm(AuthenticationForm):
     """Styled login form with UJ accessibility attributes."""
 
-    company = forms.SlugField(label='Company code', max_length=60, initial='original',
-        widget=forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'organization', 'placeholder': 'Your company code'}))
+    error_messages = {
+        'invalid_login': 'Check your email address and password.',
+        'inactive': 'This account is inactive.',
+    }
+
+    # Accept old bookmarked/integrated clients without requiring a public code.
+    company = forms.SlugField(max_length=60, required=False, widget=forms.HiddenInput)
 
     def clean(self):
         code = self.cleaned_data.get('company', '').lower()
-        company = Company.objects.filter(slug=code, is_active=True).first()
+        if not code:
+            forms.EmailField().clean(self.cleaned_data.get('username', ''))
+            self.request.email_login = True
+            return super().clean()
+        company = Company.objects.filter(slug=code).first()
         if not company:
-            raise forms.ValidationError('Check your company code, username and password.')
+            User().set_password(self.cleaned_data.get('password', ''))
+            raise forms.ValidationError('Check your email address and password.')
         self.request.login_company = company
         with company_context(company):
             return super().clean()
 
     username = forms.CharField(
-        widget=forms.TextInput(attrs={
+        label='Email address',
+        widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Username or email',
+            'placeholder': 'Email address',
             'autofocus': True,
             'autocomplete': 'username',
-            'aria-label': 'Username',
+            'aria-label': 'Email address',
         })
     )
     password = forms.CharField(
@@ -40,6 +52,17 @@ class LoginForm(AuthenticationForm):
 
 
 class ProfileUpdateForm(forms.ModelForm):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields['email'].required=True
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        if hasattr(self.instance, 'mentor_profile') and User.all_companies.filter(
+                mentor_profile__isnull=False, email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('A mentor account already uses this email.')
+        return email
+
     class Meta:
         model = User
         fields = ['first_name', 'last_name', 'email', 'phone', 'job_title', 'avatar']
@@ -59,37 +82,101 @@ class UJPasswordChangeForm(PasswordChangeForm):
             field.widget.attrs['class'] = 'form-control'
 
 
-class CompanyRegistrationForm(UserCreationForm):
+class CompanyRegistrationForm(SMEMatchingFields, UserCreationForm):
+    industry = forms.CharField(max_length=120,required=False,label='Industry (optional)')
     company_name = forms.CharField(max_length=200, label='Company name')
-    company_code = forms.SlugField(max_length=60, label='Company code', help_text='Use this code to sign in. Letters, numbers and hyphens only.')
     email = forms.EmailField(label='Work email')
 
     class Meta:
         model = User
-        fields = ['company_name', 'company_code', 'first_name', 'last_name', 'email', 'username', 'password1', 'password2']
+        fields = ['company_name'] + SME_FIELDS + ['first_name', 'last_name', 'email', 'password1', 'password2']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
 
-    def clean_company_code(self):
-        code = self.cleaned_data['company_code'].lower()
-        if Company.objects.filter(slug=code).exists():
-            raise forms.ValidationError('That company code is already in use.')
-        return code
 
-    def clean_username(self):
-        # The new workspace has no users; other companies may use the same name.
-        return self.cleaned_data['username']
-
-
-class CompanyUserCreationForm(UserCreationForm):
+class CompanyUserCreationForm(forms.ModelForm):
+    """The administrator chooses identity and role; only the recipient sets a password."""
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'email', 'username', 'role', 'password1', 'password2']
+        fields = ['first_name', 'last_name', 'email', 'username', 'role']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        self.fields['role'].initial = User.Role.STAFF
+        self.fields['role'].label = 'Company role'
+        self.fields['role'].help_text = 'Choose carefully: Administrators and CEOs can manage team access; Directors can access financial tools. Ordinary business roles do not grant platform privileges. In the original platform workspace, Admin/CEO roles also carry platform-management access.'
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
+
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('That username is already in use in your company.')
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('That email already has an account in your company. Manage the existing account instead.')
+        return email
+
+
+class MentorRegistrationForm(MentorMatchingFields, UserCreationForm):
+    company_name = forms.CharField(max_length=200,required=False,label='Practice name (optional)')
+    email = forms.EmailField(label='Mentor email')
+    expertise = forms.CharField(max_length=255)
+    industries = forms.CharField(max_length=255,required=False)
+    biography = forms.CharField(widget=forms.Textarea)
+
+    class Meta:
+        model=User
+        fields=['first_name','last_name','email','password1','password2','company_name','expertise','industries','biography'] + MENTOR_FIELDS
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        for field in self.fields.values():field.widget.attrs['class']='form-control'
+
+    def clean_username(self):
+        return self.cleaned_data['username']
+
+    def clean_email(self):
+        email=self.cleaned_data['email'].strip().casefold()
+        if User.all_companies.filter(mentor_profile__isnull=False,email__iexact=email).exists():
+            raise forms.ValidationError('A mentor account already uses this email. Use mentor sign-in or password reset.')
+        return email
+
+
+class MentorLoginForm(AuthenticationForm):
+    username=forms.EmailField(label='Mentor email',widget=forms.EmailInput(attrs={'class':'form-control','autocomplete':'email'}))
+    password=forms.CharField(widget=forms.PasswordInput(attrs={'class':'form-control','autocomplete':'current-password'}))
+
+    def clean(self):
+        self.request.mentor_login=True
+        return super().clean()
+
+
+class CompanyPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        return (user for user in User.all_companies.filter(
+            email__iexact=email.strip(), is_active=True, company__is_active=True,
+            invitation_pending=False).select_related('company') if user.has_usable_password())
+
+    def send_mail(self, subject_template_name, email_template_name, context,
+                  from_email, to_email, html_email_template_name=None):
+        from apps.companies.emailing import company_sender
+        company = context['user'].company
+        context = {**context, 'company_name': company.name}
+        return super().send_mail(subject_template_name, email_template_name, context,
+                                 company_sender(company), to_email, html_email_template_name)
+
+
+class MentorPasswordResetForm(PasswordResetForm):
+    def get_users(self, email):
+        # An ambiguous legacy email must never reset multiple mentor accounts.
+        users = list(User.all_companies.filter(email__iexact=email.strip(),
+            mentor_profile__isnull=False, is_active=True, company__is_active=True)[:2])
+        return [user for user in users if user.has_usable_password()] if len(users) == 1 else []

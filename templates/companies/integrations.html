@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Business integrations{% endblock %}
+{% block content %}
+<h1>{{ request.company.name }} integrations</h1>
+<p>System email is managed centrally. Saved provider credentials apply only to your business and are never shown again.</p>
+<nav aria-label="Providers">{% for item in providers %}<a class="btn btn-outline-secondary mb-2" href="{% url 'accounts:integration_provider' item.provider %}">{{ item.label }} · {{ item.state }}</a> {% endfor %}</nav>
+<section class="card p-4 mt-3"><h2>{{ provider_label }}</h2><p class="form-text">Company-specific provider callback: <code>{{ callback_url }}</code>. Use the public HTTPS address when configuring a live provider.</p>
+<form method="post" autocomplete="off">{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label> {{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{{ field.errors }}</div>{% endfor %}
+<button class="btn-uj" type="submit">Save securely</button></form></section>
+{% endblock %}

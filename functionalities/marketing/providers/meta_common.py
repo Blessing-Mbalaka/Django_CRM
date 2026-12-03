@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 
 import requests
 from django.conf import settings
+from apps.companies.integrations import integration_value
 
 from .base import ProviderError
 
@@ -70,7 +71,7 @@ def is_public_https_url(value):
 
 
 def validate_meta_signature(*, raw_body, signature_header):
-    secret = getattr(settings, "META_APP_SECRET", "")
+    secret = integration_value("META_APP_SECRET", "meta_whatsapp")
     if not secret or not signature_header or not signature_header.startswith("sha256="):
         return False
     supplied = signature_header.removeprefix("sha256=")

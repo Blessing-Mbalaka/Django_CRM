@@ -1,0 +1,7 @@
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK
+Found 9 test(s).
+System check identified no issues (1 silenced).

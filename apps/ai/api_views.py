@@ -1,5 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from functionalities.ai.services import (
@@ -10,7 +10,7 @@ from functionalities.ai.services import (
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def ai_insights(request):
     """
     GET /api/ai/insights/
@@ -54,7 +54,7 @@ def ai_insights(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def training_readiness(request):
     """
     GET /api/ai/readiness/
@@ -65,7 +65,7 @@ def training_readiness(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def run_pipeline(request):
     """
     POST /api/ai/run-pipeline/

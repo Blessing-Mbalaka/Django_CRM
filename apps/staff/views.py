@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.utils.crypto import get_random_string
 
-from apps.core.decorators import management_required
+from apps.core.decorators import management_required, exec_required
 from apps.centres.models import Centre
 from functionalities.people import services
 from apps.accounts.models import User
@@ -35,46 +35,22 @@ def staff_detail(request, pk):
 
 
 @login_required
-@management_required
+@exec_required
 def staff_create(request):
-    form = StaffProfileForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        member = form.save(commit=False)
-
-        # Build a unique username: jsmith, jsmith2, jsmith3, …
-        base = ((member.first_name[:1] + member.last_name).lower().replace(' ', '') or 'user')
-        username = base
-        counter = 2
-        while User.objects.filter(username=username).exists():
-            username = f'{base}{counter}'
-            counter += 1
-        member.username = username
-
-        # Set a temporary password — user must change on first login
-        temp_password = get_random_string(12)
-        member.set_password(temp_password)
-        member.save()
-
-        # Create the linked StaffProfile (required for staff list / directory)
-        StaffProfile.objects.get_or_create(
-            user=member,
-            defaults={'centre': form.cleaned_data.get('centre'), 'is_active': True},
-        )
-
-        messages.success(
-            request,
-            f'Staff member "{member.get_full_name()}" created. '
-            f'Temporary password: {temp_password} — share this securely.',
-        )
-        return redirect('staff:detail', pk=member.pk)
-    return render(request, 'staff/form.html', {'form': form, 'action': 'Add'})
+    messages.info(request, 'Invite employees from Company team. They will set their own password using the emailed invitation.')
+    return redirect('accounts:company_users')
 
 
 @login_required
-@management_required
+@exec_required
 def staff_edit(request, pk):
     member = get_object_or_404(User, pk=pk)
+    if member.is_superuser and not request.user.is_superuser:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied('Platform administrator accounts cannot be edited here.')
     form = StaffProfileForm(request.POST or None, instance=member)
+    if member.pk == request.user.pk:
+        form.fields['is_active'].disabled = True
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, f'Staff member "{member.get_full_name()}" updated.')
@@ -83,9 +59,12 @@ def staff_edit(request, pk):
 
 
 @login_required
-@management_required
+@exec_required
 def staff_delete(request, pk):
     member = get_object_or_404(User, pk=pk)
+    if member.pk == request.user.pk or member.is_superuser:
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied('You cannot deactivate this account.')
     if request.method == 'POST':
         name = member.get_full_name()
         member.is_active = False

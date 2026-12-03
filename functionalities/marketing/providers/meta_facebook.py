@@ -1,4 +1,5 @@
 from django.conf import settings
+from apps.companies.integrations import integration_value
 
 from .base import ProviderError, ProviderResult
 from .meta_common import post_graph
@@ -11,8 +12,8 @@ def publish_facebook_post(message):
     if getattr(message, "media_url_snapshot", ""):
         payload["link"] = message.media_url_snapshot
     data = post_graph(
-        f"{settings.META_FACEBOOK_PAGE_ID}/feed",
-        token=settings.META_FACEBOOK_PAGE_ACCESS_TOKEN,
+        f"{integration_value('META_FACEBOOK_PAGE_ID', 'meta_facebook')}/feed",
+        token=integration_value('META_FACEBOOK_PAGE_ACCESS_TOKEN', 'meta_facebook'),
         payload=payload,
     )
     provider_id = data.get("id", "")

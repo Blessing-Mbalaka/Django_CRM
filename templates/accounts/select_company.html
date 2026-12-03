@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Choose your company{% endblock %}
+{% block auth_content %}
+<div class="login-wrapper"><div class="login-card">
+  <h1 class="login-title">Choose your company</h1>
+  <p class="login-subtitle">Select the workspace you want to open.</p>
+  <form method="post">{% csrf_token %}
+    {% for account in choices %}
+    <button type="submit" class="btn-uj w-100 mb-3" name="account" value="{{ account.pk }}">{{ account.company.name }}</button>
+    {% endfor %}
+  </form>
+  <a href="{% url 'accounts:login' %}">Back to sign in</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{
+  "test": "Synthetic text RAG smoke benchmark, not a quality or concurrency benchmark",
+  "options": {
+    "num_ctx": 2048,
+    "num_predict": 96,
+    "num_thread": 2,
+    "temperature": 0
+  },
+  "models": [
+    {
+      "model": "tinyllama:latest",
+      "disk_bytes": 637700138,
+      "tests": [
+        {
+          "kind": "retrieval",
+          "seconds": 2.579,
+          "load_seconds": 1.64,
+          "output_tokens": 6,
+          "tokens_per_second": 36.92,
+          "answer": "Answer: On Friday.",
+          "contains_friday": true,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        },
+        {
+          "kind": "unknown_fact",
+          "seconds": 0.609,
+          "load_seconds": 0.024,
+          "output_tokens": 14,
+          "tokens_per_second": 34.58,
+          "answer": "Answer: The company does not have a VAT registration date.",
+          "contains_friday": null,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        }
+      ],
+      "capabilities": [
+        "completion"
+      ]
+    },
+    {
+      "model": "nomic-embed-text:latest",
+      "disk_bytes": 274302450,
+      "tests": [
+        {
+          "kind": "embedding",
+          "seconds": 0.625,
+          "valid": true,
+          "dimensions": 768
+        }
+      ],
+      "capabilities": [
+        "embedding"
+      ]
+    },
+    {
+      "model": "functiongemma:latest",
+      "disk_bytes": 300807157,
+      "tests": [
+        {
+          "kind": "retrieval",
+          "seconds": 2.015,
+          "load_seconds": 1.274,
+          "output_tokens": 44,
+          "tokens_per_second": 73.49,
+          "answer": "I apologize, but I cannot assist with retrieving overdue invoice details. My current tools are limited to assisting with document management and analysis, and I cannot access or process financial or legal information regarding invoice review dates or regulations.",
+          "contains_friday": false,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        },
+        {
+          "kind": "unknown_fact",
+          "seconds": 0.688,
+          "load_seconds": 0.016,
+          "output_tokens": 40,
+          "tokens_per_second": 73.34,
+          "answer": "I cannot assist with finding VAT registration dates. My current capabilities are limited to assisting with document analysis and answering questions using provided information. I cannot access or retrieve real-time business or accounting data.",
+          "contains_friday": null,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        }
+      ],
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    {
+      "model": "tev1:0.8b",
+      "disk_bytes": 811856202,
+      "tests": [
+        {
+          "kind": "retrieval",
+          "seconds": 6.813,
+          "load_seconds": 2.288,
+          "output_tokens": 96,
+          "tokens_per_second": 24.85,
+          "answer": "",
+          "contains_friday": false,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        },
+        {
+          "kind": "unknown_fact",
+          "seconds": 4.406,
+          "load_seconds": 0.021,
+          "output_tokens": 96,
+          "tokens_per_second": 24.02,
+          "answer": "",
+          "contains_friday": null,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        }
+      ],
+      "capabilities": [
+        "decision"
+      ]
+    },
+    {
+      "model": "llama3.2:1b",
+      "disk_bytes": 1321098329,
+      "tests": [
+        {
+          "kind": "retrieval",
+          "seconds": 3.906,
+          "load_seconds": 2.519,
+          "output_tokens": 4,
+          "tokens_per_second": 18.02,
+          "answer": "Not provided.",
+          "contains_friday": false,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        },
+        {
+          "kind": "unknown_fact",
+          "seconds": 0.5,
+          "load_seconds": 0.021,
+          "output_tokens": 4,
+          "tokens_per_second": 16.54,
+          "answer": "Not provided.",
+          "contains_friday": null,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        }
+      ],
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    {
+      "model": "ministral-3:3b",
+      "disk_bytes": 2953852539,
+      "tests": [
+        {
+          "kind": "retrieval",
+          "seconds": 23.391,
+          "load_seconds": 9.341,
+          "output_tokens": 11,
+          "tokens_per_second": 1.31,
+          "answer": "Overdue invoices are reviewed every **Friday**.",
+          "contains_friday": true,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        },
+        {
+          "kind": "unknown_fact",
+          "seconds": 1.203,
+          "load_seconds": 0.151,
+          "output_tokens": 4,
+          "tokens_per_second": 8.55,
+          "answer": "Not provided.",
+          "contains_friday": null,
+          "notes": "Answers retained for manual review; keyword checks alone do not establish correctness."
+        }
+      ],
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools"
+      ]
+    }
+  ]
+}

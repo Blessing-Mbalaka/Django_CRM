@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_superuser
 from django.contrib import admin
 from django.test import TestCase
 from django.urls import reverse
@@ -8,7 +9,7 @@ from apps.academy.models import Course, CourseModule, FundingOpportunity, Learni
 
 class AcademyAdminTests(TestCase):
     def setUp(self):
-        self.admin_user = User.objects.create_superuser(
+        self.admin_user = verified_superuser(User.objects,
             username='academy-admin',
             email='academy-admin@example.com',
             password='test-pass-123',

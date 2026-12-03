@@ -5,9 +5,11 @@ CRM_SHELL_NAMESPACES = frozenset({
     'clients', 'engagements', 'sales', 'expenses', 'finance', 'accounting',
     'analytics', 'products', 'purchasing', 'alerts', 'communication', 'ai',
     'staff', 'centres', 'centres_legacy', 'payroll', 'admin_panel',
+    'find_smes',
 })
 
 ACTIVE_CRM_LABELS = {
+    'find_smes': 'Find SMEs',
     'clients': 'Customers',
     'engagements': 'Engagements',
     'sales': 'Sales Orders',
@@ -42,6 +44,8 @@ def suite_navigation(request):
     crm_navigation = []
     if use_crm_shell:
         active_label = ACTIVE_CRM_LABELS.get(namespace)
+        if namespace == 'ai' and getattr(request.resolver_match, 'url_name', '') == 'studio':
+            active_label = 'SME Bot & Agent Studio'
         crm_navigation = [
             {
                 **group,
@@ -52,13 +56,23 @@ def suite_navigation(request):
             }
             for group in get_crm_navigation(request.user)
         ]
+    from apps.accounts.access_policy import can_access_app, tool_level, TOOLS
+    active_tool = 'centres' if namespace == 'centres_legacy' else namespace
+    access = tool_level(request.user, active_tool) if active_tool in TOOLS else 'manage'
     notifications = ProjectNotification.objects.filter(recipient=request.user).select_related('project')[:8]
+    from apps.academy.funding_directory import unseen_opportunities
+    funding_unseen = unseen_opportunities(request.user) if request.user.has_verified_access else None
     return {
+        'tool_access_level': access,
+        'show_page_bot': request.user.has_verified_access and can_access_app(request.user, 'ai'),
+        'can_view_alerts': can_access_app(request.user, 'alerts'),
         'suite_navigation': get_suite_navigation(request.user),
         'crm_navigation': crm_navigation,
         'use_crm_shell': use_crm_shell,
         'active_crm_namespace': namespace if use_crm_shell else '',
         'project_notifications': notifications,
+        'funding_notification_count': funding_unseen.count() if funding_unseen is not None else 0,
+        'funding_notifications': list(funding_unseen[:5]) if funding_unseen is not None else [],
         'project_notification_count': ProjectNotification.objects.filter(
             recipient=request.user,
             is_read=False,

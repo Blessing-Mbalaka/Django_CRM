@@ -10,6 +10,12 @@ from .serializers import PayrollEmployeeSerializer, PayRunSerializer, PayslipSer
 
 
 class PayrollEmployeeViewSet(viewsets.ModelViewSet):
+    @action(detail=False, methods=['get'], url_path='user-options')
+    def user_options(self, request):
+        from apps.accounts.models import User
+        return Response([{'id':user.pk,'username':user.username,'full_name':user.get_full_name(),
+                          'role_display':user.get_role_display()} for user in User.objects.filter(is_active=True)])
+
     permission_classes = [IsCEOOrAdmin]
     serializer_class = PayrollEmployeeSerializer
     queryset = PayrollEmployee.objects.select_related('user__centre').order_by('employee_number')

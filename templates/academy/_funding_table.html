@@ -1,0 +1,14 @@
+<div class="funding-table-wrap" role="region" aria-label="Opportunity results table" tabindex="0">
+<table class="funding-table">
+<caption>{% if filters.type == 'tender' %}Tender opportunities{% else %}Funding and tender opportunities{% endif %}. Scroll horizontally on smaller screens. Open a notice for full submission details and deadline times.</caption>
+<thead><tr><th scope="col">Category</th><th scope="col">Description &amp; reference</th><th scope="col">Organisation</th><th scope="col">Opens</th><th scope="col">Closing</th><th scope="col">Status</th><th scope="col">Notice</th></tr></thead>
+<tbody>{% for opportunity in page %}<tr data-funding-opportunity="{{ opportunity.pk }}" data-funding-read-url="{% url 'academy:funding_viewed' opportunity.pk %}">
+<td>{{ opportunity.category.name|default:opportunity.get_funding_type_display }}</td>
+<td class="notice-description">{% if opportunity.is_unseen %}<span class="funding-new-badge" data-funding-new>New</span> {% endif %}<span class="notice-title">{{ opportunity.title }}</span>{% if opportunity.external_id %}<small>Source reference: {{ opportunity.external_id }}</small>{% endif %}<details data-funding-read-details><summary>View details</summary><p>{{ opportunity.description|default:'Read the original notice for full details.'|linebreaksbr }}</p>{% if opportunity.eligibility %}<strong>Requirements</strong><p>{{ opportunity.eligibility|linebreaksbr }}</p>{% endif %}</details></td>
+<td>{{ opportunity.provider }}<small>{{ opportunity.country|default:'Country not specified' }}</small></td>
+<td class="notice-date">{{ opportunity.opens_on|date:'d M Y'|default:'Not supplied' }}</td>
+<td class="notice-date">{{ opportunity.closes_on|date:'d M Y'|default:'Check notice' }}</td>
+<td><span class="funding-badge funding-status-{{ opportunity.availability_status }}">{% if opportunity.availability_status == 'unknown' %}Check source{% else %}{{ opportunity.availability_status|title }}{% endif %}</span></td>
+<td>{% if opportunity.application_url %}<a data-funding-open-notice href="{{ opportunity.application_url }}" target="_blank" rel="noopener noreferrer" aria-label="View notice: {{ opportunity.title }} (opens in a new tab)">View notice &nearr;</a>{% elif opportunity.source_url %}<a data-funding-open-notice href="{{ opportunity.source_url }}" target="_blank" rel="noopener noreferrer" aria-label="View source: {{ opportunity.title }} (opens in a new tab)">View source &nearr;</a>{% else %}No link supplied{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="7">No opportunities match these filters. Try another search or a wider set of filters.</td></tr>{% endfor %}</tbody>
+</table></div>

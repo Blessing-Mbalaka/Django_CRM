@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}My business registry entry{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4" style="max-width:900px">
+  <h1>My business registry entry</h1><p>Add your business to the shared pool so other companies can find it. Use GPS while you are at your business premises; the saved location will be visible to other companies.</p>
+  <div id="registry-message" class="alert d-none" role="status" aria-live="polite"></div>
+  <form id="registry-form">{% csrf_token %}
+    <label for="registry-name" class="form-label">Business / trading name</label><input id="registry-name" class="form-control mb-3" maxlength="500" required>
+    <label for="registry-service" class="form-label">Business service</label><select id="registry-service" class="form-select mb-3" required></select>
+    <label for="registry-province" class="form-label">Province</label><select id="registry-province" class="form-select mb-3" required></select>
+    <label for="registry-location" class="form-label">Business address or location description</label><textarea id="registry-location" class="form-control mb-3" maxlength="3000" rows="3"></textarea>
+    <button id="registry-gps" type="button" class="btn btn-outline-success mb-3">Use my current GPS location</button><p id="registry-gps-status" role="status" aria-live="polite">Capture your business location before publishing.</p>
+    <div class="row"><div class="col-md-6"><label for="registry-latitude" class="form-label">Latitude</label><input id="registry-latitude" class="form-control mb-3" readonly required></div><div class="col-md-6"><label for="registry-longitude" class="form-label">Longitude</label><input id="registry-longitude" class="form-control mb-3" readonly required></div></div>
+    <input id="registry-accuracy" type="hidden"><button id="registry-save" type="submit" class="btn btn-success">Publish my business</button><a href="{% url 'find_smes:index' %}" class="btn btn-outline-secondary">View shared registry</a>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'sme/find_smes/registration.js' %}"></script>{% endblock %}

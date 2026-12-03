@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from decimal import Decimal
 
 from rest_framework import status
@@ -9,10 +10,10 @@ from .models import PayRun, PayrollEmployee, Payslip
 
 class PayrollApiTests(APITestCase):
     def setUp(self):
-        self.ceo = User.objects.create_user(
+        self.ceo = verified_user(User.objects,
             username='payroll-ceo', password='test-pass-123', role=User.Role.CEO
         )
-        self.staff = User.objects.create_user(
+        self.staff = verified_user(User.objects,
             username='payroll-staff', first_name='Pat', last_name='Employee',
             password='test-pass-123', role=User.Role.STAFF,
         )
@@ -82,7 +83,7 @@ class PayrollApiTests(APITestCase):
         self.assertFalse(Payslip.objects.exists())
 
     def test_non_executive_cannot_access_payroll(self):
-        director = User.objects.create_user(
+        director = verified_user(User.objects,
             username='payroll-director', password='test-pass-123', role=User.Role.DIRECTOR
         )
         self.client.force_authenticate(director)
@@ -90,8 +91,7 @@ class PayrollApiTests(APITestCase):
         self.client.force_authenticate(user=None)
         self.client.force_login(director)
         response = self.client.get('/payroll/')
-        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
-        self.assertEqual(response.url, '/')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_payroll_page_and_navigation_are_available_to_ceo(self):
         self.client.force_login(self.ceo)
@@ -110,8 +110,8 @@ class PayrollApiTests(APITestCase):
 
 class PayrollModelTests(APITestCase):
     def test_employee_number_and_pay_period_are_unique(self):
-        ceo = User.objects.create_user(username='model-ceo', role=User.Role.CEO)
-        staff = User.objects.create_user(username='model-staff')
+        ceo = verified_user(User.objects,username='model-ceo', role=User.Role.CEO)
+        staff = verified_user(User.objects,username='model-staff')
         PayrollEmployee.objects.create(
             user=staff, employee_number='EMP-U1', monthly_basic=Decimal('1.00')
         )

@@ -1,0 +1,4 @@
+{"id": 9, "status": "completed", "provider": "ollama_tinyllama_rag", "model": "tinyllama:latest", "seconds": 15.97, "error": ""}
+Source count: 0 Fallback reason:  Answer: Evidence:
+[R:za-beneficial-ownership] Beneficial ownership declaration: action_required. Declared entity type is in this screening rule. Verify the applicable filing and reporting period.
+[R:za-cipc-annual-return] CIPC a

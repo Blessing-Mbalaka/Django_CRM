@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -22,7 +22,7 @@ from .serializers import InventoryCategorySerializer, InventoryProductSerializer
 
 class ManagementWriteViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 class StockLocationViewSet(ManagementWriteViewSet):
@@ -92,11 +92,11 @@ class InventorySettingsViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'patch', 'put', 'head', 'options']
 
     def get_queryset(self):
-        InventorySettings.load()
-        return InventorySettings.objects.filter(pk=1).order_by('pk')
+        instance = InventorySettings.load()
+        return InventorySettings.objects.filter(pk=instance.pk).order_by('pk')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 def _movement_data(movement):
@@ -104,7 +104,11 @@ def _movement_data(movement):
 
 
 class InventoryWorkspaceViewSet(viewsets.ViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [FinancialAccess]
+
+    @action(detail=False, methods=['get'], url_path='supplier-options')
+    def supplier_options(self, request):
+        return Response([{'id':item.pk,'name':item.name} for item in Supplier.objects.filter(is_active=True)])
 
     def list(self, request):
         return self.summary(request)

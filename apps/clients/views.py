@@ -40,10 +40,12 @@ def client_detail(request, pk):
     except Client.DoesNotExist:
         raise Http404
     engagements = client.engagements.select_related('lead_owner').order_by('-updated_at')
+    contacts = client.marketing_contacts.filter(is_active=True).order_by('name')
     dormancy_risk = compute_dormancy_risk(client)
     return render(request, 'clients/detail.html', {
         'client': client,
         'engagements': engagements,
+        'contacts': contacts,
         'dormancy_risk': dormancy_risk,
     })
 

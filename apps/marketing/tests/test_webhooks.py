@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 import hashlib
 import hmac
 import json
@@ -12,7 +13,7 @@ from apps.marketing.models import OutboundMessage, ProviderWebhookEvent
 
 class MarketingWebhookTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="webhook-owner")
+        self.user = verified_user(get_user_model().objects,username="webhook-owner")
         self.message = OutboundMessage.objects.create(
             channel="sms", destination="+27728864770", content_snapshot="Hello",
             status="accepted", provider="twilio_sms", provider_message_id="SM123", created_by=self.user,

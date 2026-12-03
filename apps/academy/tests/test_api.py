@@ -1,3 +1,6 @@
+from apps.accounts.test_helpers import verified_user
+from datetime import timedelta
+from django.utils import timezone
 from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -14,7 +17,7 @@ from apps.academy.models import (
 
 class AcademyCatalogueApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='academy-learner', password='test-pass-123')
+        self.user = verified_user(User.objects,username='academy-learner', password='test-pass-123')
         self.client.force_authenticate(self.user)
         self.path = LearningPath.objects.create(
             slug='foundations',
@@ -129,9 +132,9 @@ class AcademyCatalogueApiTests(APITestCase):
 
 class AcademyFunctionalApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='member', password='test-pass-123')
-        self.other = User.objects.create_user(username='other', password='test-pass-123')
-        self.mentor_user = User.objects.create_user(username='mentor', password='test-pass-123')
+        self.user = verified_user(User.objects,username='member', password='test-pass-123')
+        self.other = verified_user(User.objects,username='other', password='test-pass-123')
+        self.mentor_user = verified_user(User.objects,username='mentor', password='test-pass-123')
         self.client.force_authenticate(self.user)
         path = LearningPath.objects.create(
             slug='build', title='Build', business_stage='build', is_published=True,
@@ -182,7 +185,7 @@ class AcademyFunctionalApiTests(APITestCase):
 
     def test_event_registration_is_idempotent(self):
         event = AcademyEvent.objects.create(
-            slug='webinar', title='Webinar', starts_at='2026-10-01T08:00:00Z', is_published=True,
+            slug='webinar', title='Webinar', starts_at=timezone.now()+timedelta(days=7), is_published=True,
         )
         first = self.client.post(f'/api/v1/academy/events/{event.slug}/register/')
         second = self.client.post(f'/api/v1/academy/events/{event.slug}/register/')
@@ -205,7 +208,7 @@ class AcademyFunctionalApiTests(APITestCase):
 
     def test_only_conversation_participants_can_read_or_send_messages(self):
         mentor = MentorProfile.objects.create(user=self.mentor_user, expertise='Finance', is_active=True)
-        booking = MentorshipBooking.objects.create(learner=self.user, mentor=mentor, topic='Cash flow')
+        booking = MentorshipBooking.objects.create(learner=self.user, mentor=mentor, topic='Cash flow', status=MentorshipBooking.Status.ACCEPTED)
         conversation = Conversation.objects.create(booking=booking)
         sent = self.client.post('/api/v1/academy/messages/', {
             'conversation': conversation.id, 'body': 'Hello', 'sender': self.other.id,

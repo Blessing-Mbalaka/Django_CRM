@@ -1,0 +1,1 @@
+{"run_id": 10, "status": "completed", "provider": "extractive_rag", "check_events": [{"at": "2026-11-24T22:36:13.324594+00:00", "progress": 85, "message": "Checking the draft against the supplied evidence and supported wording checks."}], "evidence_check": null, "error": ""}

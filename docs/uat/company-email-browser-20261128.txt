@@ -1,0 +1,1 @@
+PASS: email login, reset, verification and company picker desktop/mobile layouts; signup GPS capture, pin placement, clearing coordinates; directory layouts; no JavaScript errors. External CDN/map tiles are excluded in in-process mode.

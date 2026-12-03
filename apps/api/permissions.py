@@ -10,6 +10,10 @@ class IsCEOOrAdmin(BasePermission):
     message = 'Access restricted to the CEO and System Administrators.'
 
     def has_permission(self, request, view):
+        from apps.accounts.access_policy import TOOLS, can_access_app, view_app
+        tool = view_app(view)
+        if tool in TOOLS:
+            return can_access_app(request.user, tool, request.method)
         return bool(
             request.user
             and request.user.is_authenticated
@@ -22,6 +26,10 @@ class IsCEODirectorOrAdmin(BasePermission):
     message = 'Access restricted to the CEO, Department Directors, and Administrators.'
 
     def has_permission(self, request, view):
+        from apps.accounts.access_policy import TOOLS, can_access_app, view_app
+        tool = view_app(view)
+        if tool in TOOLS:
+            return can_access_app(request.user, tool, request.method)
         return bool(
             request.user
             and request.user.is_authenticated
@@ -41,5 +49,6 @@ class IsAuthenticatedReadOnly(BasePermission):
 
 
 # Compatibility aliases for extensions using the former permission names.
+#this is just backwards compatability with the previous use-cases role types please leave this alone.
 IsDeanOrAdmin = IsCEOOrAdmin
 IsDeanDirectorOrAdmin = IsCEODirectorOrAdmin

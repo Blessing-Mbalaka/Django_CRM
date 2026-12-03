@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
@@ -10,7 +11,7 @@ from apps.academy.models import (
 
 class AcademySafeRemovalTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='archive-user', password='test-pass-123')
+        self.user = verified_user(User.objects,username='archive-user', password='test-pass-123')
         self.path = LearningPath.objects.create(
             slug='archive-path', title='Archive path', business_stage='build', is_published=True,
         )

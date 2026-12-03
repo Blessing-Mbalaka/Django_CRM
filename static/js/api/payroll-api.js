@@ -1,6 +1,6 @@
 import { apiRequest } from './client.js';
 
-export const listUsers = () => apiRequest('/users/');
+export const listUsers = () => apiRequest('/payroll-employees/user-options/');
 export const listPayrollEmployees = () => apiRequest('/payroll-employees/');
 export const createPayrollEmployee = (body) => apiRequest('/payroll-employees/', { method: 'POST', body });
 export const listPayRuns = () => apiRequest('/pay-runs/');

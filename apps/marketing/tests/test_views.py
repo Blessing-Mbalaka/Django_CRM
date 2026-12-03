@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -8,7 +9,7 @@ from apps.accounts.models import User
 
 class MarketingWorkspaceViewTests(TestCase):
     def setUp(self):
-        self.manager = User.objects.create_user(username="marketing-ui", role=User.Role.ADMIN)
+        self.manager = verified_user(User.objects,username="marketing-ui", role=User.Role.ADMIN)
         self.client.force_login(self.manager)
 
     def test_growth_is_the_complete_marketing_workspace_shell(self):
@@ -38,7 +39,7 @@ class MarketingWorkspaceViewTests(TestCase):
         self.assertNotContains(response, 'class="navbar')
 
     def test_reader_shell_exposes_read_only_management_flag(self):
-        reader = User.objects.create_user(username="marketing-reader", role=User.Role.STAFF)
+        reader = verified_user(User.objects,username="marketing-reader", role=User.Role.STAFF)
         self.client.force_login(reader)
         response = self.client.get("/growth/")
         self.assertContains(response, '"canManage": false')

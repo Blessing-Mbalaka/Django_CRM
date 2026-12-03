@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "status": "PASS",
+      "detail": "Mentor uses calendar and date/time form to publish three one-hour slots; all survive refresh."
+    },
+    {
+      "status": "PASS",
+      "detail": "Overlapping mentor availability is rejected through the form."
+    },
+    {
+      "status": "PASS",
+      "detail": "General staff from Alpha and Bravo see the same mentor calendar with only published available dates and times."
+    },
+    {
+      "status": "PASS",
+      "detail": "Alpha staff requests a published slot, which saves with its real start/end time and company ownership."
+    },
+    {
+      "status": "PASS",
+      "detail": "Bravo submits the same slot from an already-open calendar; the server rejects the conflict and creates no second booking."
+    },
+    {
+      "status": "PASS",
+      "detail": "Assigned mentor sees the reservation and accepts it; reserved times cannot be withdrawn."
+    },
+    {
+      "status": "PASS",
+      "detail": "Both assigned participants exchange private messages; Bravo cannot read the booking/conversation even with a forged company query."
+    },
+    {
+      "status": "PASS",
+      "detail": "Learner cancels the accepted session; Bravo can book the released time, while Alpha history remains private."
+    },
+    {
+      "status": "PASS",
+      "detail": "Mentor declines Bravo request; the slot becomes available and Alpha successfully requests it again."
+    },
+    {
+      "status": "PASS",
+      "detail": "Mentor withdraws an unreserved slot; it disappears from all companies’ available times after reload."
+    },
+    {
+      "status": "PASS",
+      "detail": "No browser script errors occurred during the workflow."
+    }
+  ],
+  "errors": []
+}

@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
@@ -14,7 +15,7 @@ class AcademyManagementPermissionTests(TestCase):
         ]
         for username, role, is_staff, is_superuser, allowed in cases:
             with self.subTest(username=username):
-                user = User.objects.create_user(
+                user = verified_user(User.objects,
                     username=username,
                     password='test-pass-123',
                     role=role,

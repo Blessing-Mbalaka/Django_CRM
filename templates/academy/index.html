@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="{% static 'sme/shared/css/inventory.css' %}">
   <link rel="stylesheet" href="{% static 'sme/shared/css/knowledge-hub.css' %}">
   <link rel="stylesheet" href="{% static 'sme/academy/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'sme/academy/css/event-calendar.css' %}">
+  <script src="{% static 'sme/academy/js/event-calendar.js' %}"></script>
   {% if can_manage_academy %}<link rel="stylesheet" href="{% static 'sme/academy/css/admin.css' %}">{% endif %}
 
   <!-- Locked visual baseline: the earlier Academy CSS/look. -->
@@ -464,13 +466,13 @@
           <button type="button" data-route="diagnostics"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h4"/></svg><span>Business Diagnostic</span></button>
           <button type="button" data-route="resources"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM4 9h16M10 9v12"/></svg><span>Templates &amp; Resources</span></button>
           <button type="button" data-route="tools"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Business Tools</span></button>
-          <button type="button" data-route="mentorship"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 6h5v8h-3l-2 3z"/></svg><span>Mentorship</span></button>
+{% if not can_manage_academy %}          <button type="button" data-href="{% url 'academy:mentor_matching' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 6h5v8h-3l-2 3z"/></svg><span>Mentorship</span></button>{% endif %}
+          {% if request.user.is_superuser or request.user.role == 'admin' or request.user.role == 'dean' %}<button type="button" data-href="{% url 'accounts:company_users' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 8h5M19.5 5.5v5"/></svg><span>Manage team accounts</span></button>{% endif %}
           <button type="button" data-route="community"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 8h10M7 12h7"/></svg><span>Community</span></button>
-          <button type="button" data-route="funding"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5H3zM5 10v8M12 10v8M19 10v8M3 21h18"/></svg><span>Funding</span></button>
+          <button type="button" data-href="{% url 'academy:funding_directory' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5H3zM5 10v8M12 10v8M19 10v8M3 21h18"/></svg><span>Funding</span></button>
           <button type="button" data-route="events"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Events</span></button>
-          <button type="button" data-route="growth"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/></svg><span>Growth</span></button>
           <button type="button" data-route="certificates"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M8 14l-2 7 6-3 6 3-2-7"/></svg><span>Certificates</span></button>
-          {% if can_manage_academy %}<button type="button" data-route="manage"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5M16 16l2 2 3-4"/></svg><span>Manage Academy</span></button>{% endif %}
+          {% if can_manage_academy %}<button type="button" data-route="manage"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5M16 16l2 2 3-4"/></svg><span>Administration</span></button>{% endif %}
           <button type="button" data-href="{% url 'accounts:profile' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-3a8 5 0 0 1 16 0v3"/></svg><span>My Profile</span></button>
           <button type="button" data-href="{% url 'accounts:change_password' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings</span></button>
           <button type="button" data-href="{% url 'core:dashboard' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></svg><span>Business home</span></button>
@@ -494,7 +496,7 @@
       <!-- Keep academyApp for the existing Django/admin integration.
            academyContent is the render target for the hardcoded Academy UI. -->
       <main
-        id="academyApp"
+        id="academyApp" tabindex="0" aria-label="Academy content"
         data-paths-url="{{ academy_paths_url }}"
         data-courses-url="{{ academy_courses_url }}"
         data-enrollments-url="{{ academy_enrollments_url }}"
@@ -537,7 +539,7 @@
         <dialog id="academyManageDialog" class="academy-manage-dialog" aria-labelledby="academyManageDialogTitle">
           <form id="academyManageForm">
             <div class="manage-dialog-head">
-              <div><span class="eyebrow">ACADEMY MANAGEMENT</span><h2 id="academyManageDialogTitle">Add item</h2></div>
+              <div><span class="eyebrow">ADMINISTRATION</span><h2 id="academyManageDialogTitle">Add item</h2></div>
               <button type="button" class="icon-button" data-dialog-close aria-label="Close">&times;</button>
             </div>
             <div id="academyManageErrors" class="manage-errors" role="alert" aria-live="assertive" hidden></div>
@@ -573,7 +575,10 @@
     };
     window.ACADEMY_USER = {
       name: "{{ request.user.get_full_name|default:request.user.username|escapejs }}",
-      business: "",
+      business: "{{ request.company.name|escapejs }}",
+      id: {{ request.user.pk }},
+      isMentor: {{ is_mentor|yesno:"true,false" }},
+      calendarUrl: "{% url 'academy:mentor_calendar' %}",
       email: "{{ request.user.email|escapejs }}",
       location: "",
       industry: "",
@@ -687,7 +692,7 @@ window.Academy = (() => {
       id: String(val(m,'id','pk','uuid','slug') ?? ''),
       name: String(val(m,'name','full_name','display_name') ?? 'Mentor'),
       expertise: objText(val(m,'expertise','specialisation','specialty'), 'Business support'),
-      industry: objText(val(m,'industry','sector'), ''),
+      industry: objText(val(m,'industries','industry','sector'), ''),
       availability: String(val(m,'availability','availability_text','next_available') ?? 'Contact for availability')
     };
   }
@@ -704,10 +709,11 @@ window.Academy = (() => {
   }
 
   function normalizeEvent(e) {
-    const start = val(e,'start','start_at','start_datetime','date');
+    const start = val(e,'starts_at','start','start_at','start_datetime','date');
     const d = start ? new Date(start) : null;
     return {
-      id: String(val(e,'id','pk','uuid','slug') ?? ''),
+      ...e,
+      id: String(val(e,'slug','id','pk','uuid') ?? ''),
       title: String(val(e,'title','name') ?? 'Event'),
       date: dateOnly(start),
       time: String(val(e,'time','start_time') ?? (d && !Number.isNaN(d.valueOf()) ? d.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}) : '')),
@@ -722,10 +728,11 @@ window.Academy = (() => {
       id: String(val(p,'id','pk','uuid','slug') ?? ''),
       title: String(val(p,'title','subject') ?? 'Discussion'),
       body: String(val(p,'body','content','message') ?? ''),
-      author: objText(val(p,'author','user','created_by'), 'Member'),
-      topic: objText(val(p,'category','forum_category','topic'), 'General'),
+      author: objText(val(p,'author_name','author','user','created_by'), 'Member'),
+      topic: objText(val(p,'category_detail','category','forum_category','topic'), 'General'),
+      locked: !!p.is_locked,
       kind: objText(val(p,'kind','post_type','type'), 'Discussion'),
-      replies: unwrap(val(p,'replies','forum_replies')).map(r => `${objText(val(r,'author','user','created_by'),'Member')}: ${String(val(r,'body','content','message') ?? '')}`)
+      replies: unwrap(val(p,'replies','forum_replies')).map(r => `${objText(val(r,'author_name','author','user','created_by'),'Member')}: ${String(val(r,'body','content','message') ?? '')}`)
     };
   }
 
@@ -752,7 +759,7 @@ window.Academy = (() => {
   A.post = async function(url, body = {}) {
     const csrf = document.cookie.split('; ').find(item => item.startsWith('csrftoken='));
     const response = await fetch(url, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json', 'X-CSRFToken':csrf ? decodeURIComponent(csrf.split('=').slice(1).join('=')) : '', Accept:'application/json'}, body:JSON.stringify(body)});
-    const result = await response.json();
+    const result = response.status === 204 ? {} : await response.json();
     if (!response.ok) throw new Error(Object.values(result).flat().join(' ') || 'Could not save your learning progress.');
     return result;
   };
@@ -795,8 +802,8 @@ window.Academy = (() => {
   A.day = offset => { const d = new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10); };
 
   A.load = async function() {
-    const [paths,courses,enrollments,resources,diagnostics,funding,events,mentors,bookings,posts] = await Promise.all([
-      get(API.paths), get(API.courses), get(API.enrollments), get(API.resources), get(API.diagnostics), get(API.funding), get(API.events), get(API.mentors), get(API.bookings), get(API.forumPosts)
+    const [paths,courses,enrollments,resources,diagnostics,funding,events,mentors,bookings,posts,categories,conversations,baseline] = await Promise.all([
+      get(API.paths), get(API.courses), get(API.enrollments), get(API.resources), get(API.diagnostics), get(API.funding), get(API.events), get(API.mentors), get(API.bookings), get(API.forumPosts), get(API.forumCategories), get(API.conversations), get(API.diagnostics + 'business-baseline/')
     ]);
     A.paths = unwrap(paths).map(normalizePath).filter(x => x.id);
     A.courses = unwrap(courses).map(normalizeCourse).filter(x => x.id);
@@ -804,9 +811,15 @@ window.Academy = (() => {
     A.mentors = unwrap(mentors).map(normalizeMentor).filter(x => x.id);
     A.opportunities = unwrap(funding).map(normalizeFunding).filter(x => x.id);
     A.events = unwrap(events).map(normalizeEvent).filter(x => x.id);
+    A.businessDiagnostic = baseline;
+    state.diagnosticSaved = baseline.latest;
     const diagRows = unwrap(diagnostics);
     if (diagRows.length) A.diagnostic = diagRows.slice(0,13).map(d => objText(val(d,'category','diagnostic_category','name','title'), 'Business Diagnostic'));
-    state.sessions = unwrap(bookings).map(b => ({ mentor: String(objId(val(b,'mentor')) ?? val(b,'mentor_id') ?? ''), date: dateOnly(val(b,'date','scheduled_date','start')), time: String(val(b,'time','scheduled_time') ?? ''), topic: String(val(b,'topic','notes','reason') ?? '') }));
+    state.sessions = unwrap(bookings).map(b => ({ id:String(b.id), mentor:String(b.mentor), name:b.mentor_detail?.name || 'Mentor', learner:b.learner_name, canRespond:b.can_respond, isLearner:b.learner === window.ACADEMY_USER.id, requestedFor:b.requested_for, endsAt:b.ends_at, status:b.status, topic:b.topic }));
+    A.forumCategories = unwrap(categories);
+    A.conversations = unwrap(conversations);
+    state.registrations = new Set(unwrap(events).filter(e => e.is_registered).map(e => String(e.slug)));
+
     state.posts = unwrap(posts).map(normalizePost);
     applyEnrollments(unwrap(enrollments));
     if (!state.courseId && A.courses.length) state.courseId = A.courses[0].id;
@@ -919,15 +932,15 @@ window.Academy = (() => {
     return `<div class="back-row">${U.btn('← Courses','navigate','courses')}<span class="badge">${esc(c.level)}</span></div>${title(esc(c.title), `${c.duration} minutes · ${esc(c.instructor)}`)}<p>${esc(c.description)}</p><div class="progress-label"><span>Learn → Apply → Improve</span><strong>${A.progress(c.id)}% complete</strong></div>${U.progress(A.progress(c.id))}<div class="course-layout"><aside class="panel lesson-list">${lessons}</aside><section class="panel lesson-content"><h2>${esc(module.title)}</h2>${content}<div class="form-actions"><button class="btn secondary" data-action="module" data-id="${index-1}" ${index === 0 ? 'disabled' : ''}>Previous</button>${complete}<button class="btn secondary" data-action="module" data-id="${index+1}" ${index === c.modules.length-1 ? 'disabled' : ''}>Next</button></div></section></div>`;
   }
   function diagnosticResults() {
-    const metrics = [['Marketing', [7]], ['Financial Readiness', [4]], ['Digital Maturity', [6]], ['Market Validation', [1, 2, 3]], ['Investment Readiness', [10, 11, 12]]];
-    const values = metrics.map(([name, indices]) => [name, Math.round(indices.reduce((sum, i) => sum + Number(S.diagnosticAnswers[i] || 1) * 25, 0) / indices.length)]);
-    const candidates = [['marketing-1', values[0][1]], ['finance-2', values[1][1]], ['operations-3', values[2][1]], ['validation-2', values[3][1]], ['funding-2', values[4][1]]].sort((a, b) => a[1] - b[1]);
-    return title('Your Business Diagnostic', 'Illustrative results based on your self-reported answers, not a verified business assessment.') + panel('Your starting point', values.map(([name, value]) => `<div class="diagnostic-score"><div class="progress-label"><span>${name}</span><strong>${value}%</strong></div>${U.progress(value)}</div>`).join(''), btn('Review Answers', 'diagnostic-review')) + title('Recommended Learning Path', 'Start with the areas where you reported the least confidence.') + grid(candidates.slice(0, 3).map(([id]) => A.courses.find(c => c.id === id)));
+    const saved = S.diagnosticSaved, result = saved?.assessment_snapshot;
+    if (!result) return panel('No saved assessment yet', '<p>Complete the diagnostic to save a company-specific snapshot.</p>');
+    return title('Your business capability snapshot', result.notice) + panel(esc(result.stage), `<p>Self-reported score: <strong>${esc(result.total_score)} / 100</strong> · Evidence coverage: ${result.known_answers} of ${result.total_questions} questions. Saved ${esc(new Date(saved.created_at).toLocaleString('en-ZA'))}.</p>${Object.entries(result.category_scores).map(([key,value]) => `<div class="diagnostic-score"><div class="progress-label"><span>${esc(A.businessDiagnostic.questions.find(q => q.category === key)?.category_label || key)}</span><strong>${value === null ? 'Not assessed' : esc(value) + '%'}</strong></div>${U.progress(value || 0)}<small>${result.coverage_by_category[key]}% of questions assessed in this area</small></div>`).join('')}<p class="notice">Saved for your company. Bot integration is reserved for phase 2; no AI model was called.</p><p class="muted">${esc(result.method)}</p>`, btn('Take a new assessment', 'diagnostic-review'));
   }
   function diagnostic() {
     if (S.diagnosticFinished) return diagnosticResults();
-    const step = S.diagnosticStep;
-    return title('Business Diagnostic', 'A short self-check to help choose your next learning step.') + `<section class="panel diagnostic-panel"><div class="progress-label"><span>Step ${step + 1} of ${A.diagnostic.length}</span><strong>${A.diagnostic[step]}</strong></div>${U.progress(step / A.diagnostic.length * 100)}<form data-form="diagnostic"><fieldset class="quiz-options"><legend>How confident are you with ${A.diagnostic[step].toLowerCase()} in your business?</legend>${['I am just getting started', 'I have some information, but need help', 'I have a working approach', 'I review and improve this regularly'].map((text, i) => `<label><input type="radio" name="answer" value="${i + 1}" ${S.diagnosticAnswers[step] === String(i + 1) ? 'checked' : ''} required>${text}</label>`).join('')}</fieldset><div class="form-actions"><button type="button" class="btn secondary" data-action="diagnostic-back" ${step === 0 ? 'disabled' : ''}>Previous</button><button class="btn" type="submit">${step === 12 ? 'View Results' : 'Next'}</button></div></form></section>`;
+    const step = S.diagnosticStep, survey = A.businessDiagnostic, question = survey?.questions?.[step];
+    if (!question) return panel('Business diagnostic', '<p>The questionnaire could not load. Please refresh.</p>');
+    return title('Business Diagnostic', survey.notice) + (S.diagnosticSaved ? `<p>${btn('View last saved assessment', 'diagnostic-saved')}</p>` : '') + `<section class="panel diagnostic-panel"><div class="progress-label"><span>Question ${step+1} of ${survey.questions.length}</span><strong>${U.esc(question.category_label)}</strong></div>${U.progress(step/survey.questions.length*100)}<form data-form="diagnostic"><fieldset class="quiz-options"><legend>${U.esc(question.prompt)}</legend>${question.options.map(option => `<label><input type="radio" name="answer" value="${U.esc(option.value)}" ${S.diagnosticAnswers[step] === option.value ? 'checked' : ''} required>${U.esc(option.label)}</label>`).join('')}</fieldset><p id="formError" class="error" role="alert"></p><div class="form-actions"><button type="button" class="btn secondary" data-action="diagnostic-back" ${step === 0 ? 'disabled' : ''}>Previous</button><button class="btn" type="submit">${step === survey.questions.length-1 ? 'Save assessment' : 'Next'}</button></div></form></section>`;
   }
   function resources() {
     const items = A.resources.filter(r => S.resourceCategory === 'All' || r.category === S.resourceCategory);
@@ -938,25 +951,20 @@ window.Academy = (() => {
     return title('Business Tools', 'Apply what you learn in the rest of your SME workspace.') + `<div class="knowledge-grid">${items.map(([name, description, href]) => `<article class="panel knowledge-card">${U.icon('tools')}<h2>${esc(name)}</h2><p>${esc(description)}</p><div class="card-actions">${href ? `<a class="btn secondary small" href="${href}">Open Tool ↗</a>` : '<span class="badge">Coming soon</span>'}</div></article>`).join('')}</div>`;
   }
   function mentorship() {
-    const sessions = S.sessions.map(s => `<div class="session-row"><strong>${A.mentors.find(m => m.id === s.mentor).name}</strong><span>${date(s.date)} · ${s.time}</span><span>${esc(s.topic)}</span><span class="badge">Demo booking</span></div>`).join('');
-    return title('Mentorship', 'Find a useful conversation for your next business challenge. Sample mentors only.') + `<div class="knowledge-grid">${A.mentors.map(m => `<article class="panel knowledge-card"><span class="mentor-avatar">${m.name.split(' ').map(n => n[0]).join('')}</span><h2>${m.name}</h2><p>${m.expertise}</p><small>${m.industry}</small><p>Available: ${m.availability}</p><div class="card-actions">${btn('Book Session', 'book', m.id)}</div></article>`).join('')}</div>` + panel('Upcoming Mentorship Sessions', sessions);
+    const sessions = S.sessions.map(s => `<article class="panel session-row"><div><strong>${esc(s.name)}</strong><p>${esc(s.learner)} · ${s.requestedFor ? new Date(s.requestedFor).toLocaleString('en-ZA', {timeZone:'Africa/Johannesburg',dateStyle:'medium',timeStyle:'short'}) + (s.endsAt ? '–' + new Date(s.endsAt).toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit'}) : '') + ' SAST' : 'Time to be arranged'}</p><p>${esc(s.topic)}</p><span class="badge">${esc(s.status)}</span></div><div>${s.canRespond ? btn('Accept', 'booking-accept', s.id) + btn('Decline', 'booking-decline', s.id) : ''}${s.isLearner && ['requested','accepted'].includes(s.status) ? btn('Cancel booking', 'booking-cancel', s.id) : ''}</div></article>`).join('');
+    const conversations = (A.conversations || []).map(c => panel('Conversation for booking #' + esc(c.booking), c.messages.map(m => `<p><strong>${esc(m.sender_name)}</strong>: ${esc(m.body)}</p>`).join('') + (S.sessions.some(b => b.id === String(c.booking) && b.status === 'accepted') ? U.form('message', U.area('body', 'Message'), 'Send message', c.id) : '<p>This conversation is closed.</p>'))).join('');
+    return `<p><a class="btn" href="{% url 'academy:mentor_matching' %}">Mentor recommendations &amp; assignment</a></p>` + title('Mentorship', 'Book a published slot with an approved mentor. All times are SAST. Your booking is private to you and the mentor.') + (window.ACADEMY_USER.isMentor ? `<p><a class="btn" href="${window.ACADEMY_USER.calendarUrl}">Manage my availability</a></p>` : '') + `<div class="knowledge-grid">${A.mentors.map(m => `<article class="panel knowledge-card"><span class="mentor-avatar">${esc(m.name.split(' ').map(n => n[0]).join(''))}</span><h2>${esc(m.name)}</h2><p>${esc(m.expertise)}</p><small>${esc(m.industry)}</small><p>Choose a date and time from the mentor’s calendar.</p><div class="card-actions">${btn('View available slots', 'book', m.id)}</div></article>`).join('') || '<p>No approved mentors are currently available.</p>'}</div>` + panel('Your mentorship bookings', sessions || '<p>No bookings yet.</p>') + conversations;
   }
   function community() {
+    const topics = ['All', ...(A.forumCategories || []).map(c => c.name)];
     const posts = S.posts.filter(p => S.communityTopic === 'All' || p.topic === S.communityTopic);
-    return title('SME Community', 'Exchange practical ideas with other business owners. Posts in this demo stay on this page.') + `<div class="community-actions">${btn('Ask a Question', 'community-form', 'Question', '')}${btn('Share a Resource', 'community-form', 'Resource')}<select id="communityTopic" aria-label="Popular topics">${U.options(['All', 'Operations', 'Customer growth', 'Business resources'], S.communityTopic)}</select></div><h2 class="section-title">Recent discussions & SME success stories</h2>${posts.map(p => `<article class="panel discussion"><span class="badge">${p.kind} · ${p.topic}</span><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p><small>${esc(p.author)} · Sample community</small><details><summary>${p.replies.length} replies</summary>${p.replies.map(reply => `<p>${esc(reply)}</p>`).join('')}${U.form('reply', U.area('reply', 'Add a reply for this preview'), 'Add Reply', p.id)}</details></article>`).join('')}`;
+    return title('Business Community', 'Saved discussions are shared with signed-in members of your business.') + `<div class="community-actions">${btn('Ask a Question', 'community-form', 'Question', '')}${btn('Share a Resource', 'community-form', 'Resource')}<select id="communityTopic" aria-label="Popular topics">${U.options(topics, S.communityTopic)}</select></div><h2 class="section-title">Business discussions</h2>${posts.map(p => `<article class="panel discussion"><span class="badge">${esc(p.topic)}</span><h2>${esc(p.title)}</h2><p>${esc(p.body)}</p><small>${esc(p.author)}</small><details><summary>${p.replies.length} replies</summary>${p.replies.map(reply => `<p>${esc(reply)}</p>`).join('')}${p.locked ? '<p>This discussion is locked.</p>' : U.form('reply', U.area('reply', 'Add a reply'), 'Add Reply', p.id)}</details></article>`).join('') || '<p>No discussions yet.</p>'}`;
   }
   function funding() {
-    return title('Funding & Opportunities', 'Explore sample support options. These are not live offers or application links.') + `<div class="knowledge-grid">${A.opportunities.map(o => `<article class="panel knowledge-card"><span class="badge">${o.type}</span><h2>${o.title}</h2><p>${o.provider}</p><p>${o.eligibility}</p><small>Deadline: ${date(o.deadline)}</small><div class="card-actions">${btn('View Opportunity', 'opportunity', o.id)}</div></article>`).join('')}</div>`;
+    return `<p><a class="btn" href="{% url 'academy:funding_directory' %}">Search grants, funding &amp; tenders</a></p>` + title('Funding & Opportunities', 'Explore imported opportunities and follow the original source to apply.') + `<div class="knowledge-grid">${A.opportunities.map(o => `<article class="panel knowledge-card"><span class="badge">${o.type}</span><h2>${o.title}</h2><p>${o.provider}</p><p>${o.eligibility}</p><small>Deadline: ${date(o.deadline)}</small><div class="card-actions">${btn('View Opportunity', 'opportunity', o.id)}</div></article>`).join('')}</div>`;
   }
   function events() {
-    return title('Events & Webinars', 'Learn together and make useful connections. All listings are samples.') + `<div class="knowledge-grid">${A.events.map(e => `<article class="panel knowledge-card"><span class="badge">${e.type}</span><h2>${e.title}</h2><p>${date(e.date)} · ${e.time} SAST</p><small>${e.mode} · ${e.location}</small><div class="card-actions">${btn(S.registrations.has(e.id) ? 'Registered (demo) ✓' : 'Register', 'register', e.id)}</div></article>`).join('')}</div>`;
-  }
-  function growth() {
-    const chart = (name, values, unit) => {
-      const maximum = Math.max(...values), bars = values.map((value, i) => `<div class="growth-column"><span>${value}${unit}</span><div style="height:${value / maximum * 130}px"></div><small>${['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'][i]}</small></div>`).join('');
-      return panel(name, `<div class="growth-chart" role="img" aria-label="${name}: ${values.map(v => v + unit).join(', ')}">${bars}</div>`);
-    };
-    return title('My Business Growth', 'Illustrative business results, not verified data or outcomes attributed to course completion.') + stats([['Revenue Growth', '+18%'], ['Customers Acquired', '42'], ['Jobs Created', '2'], ['Funding Raised', 'R25,000'], ['Markets Entered', '2'], ['Digital Adoption Score', '64%'], ['Business Formalisation', 'In progress'], ['Investment Readiness', '45%']]) + `<div class="paths-grid">${chart('Growth over time · Revenue (R thousands)', [12, 14, 13, 16, 17, 19], '')}${chart('Learning completed · Courses', [1, 2, 3, 4, 5, 7], '')}${chart('Business readiness progression', [20, 25, 30, 34, 40, 45], '%')}</div>`;
+    return window.EventDirectory.markup();
   }
   function certificates() {
     return title('Certificates & Achievements', 'Certificates earned through your completed courses.') + `<div class="knowledge-grid">${Object.keys(S.certificates).map(id => `<article class="panel knowledge-card">${U.icon('certificates')}<h2>${esc(A.courses.find(c => c.id === id).title)}</h2><p>Completed ${date(S.certificates[id])}</p><div class="card-actions">${btn('View Certificate', 'certificate', id)}${btn('Download', 'certificate-download', id)}${btn('Share', 'certificate-share', id)}</div></article>`).join('')}</div>`;
@@ -968,18 +976,64 @@ window.Academy = (() => {
   function settings() {
     return title('Settings', 'Choose how this preview works for you.') + panel('Learning preferences', U.form('settings', `<label class="learning-check full"><input type="checkbox" name="reminders" ${S.settings.reminders ? 'checked' : ''}>Learning reminder preference</label><label class="learning-check full"><input type="checkbox" name="digest" ${S.settings.digest ? 'checked' : ''}>Community digest preference</label><label class="learning-check full"><input type="checkbox" name="compact" ${S.settings.compact ? 'checked' : ''}>Compact course cards</label><p class="muted full">Preferences stay in this browser page until refresh. No emails or notifications are sent.</p>`, 'Save Preferences'));
   }
-  A.V = { dashboard, paths, courses, courseResults, learning, course, diagnostic, resources, tools, mentorship, community, funding, events, growth, certificates, profile, settings };
+  A.V = { dashboard, paths, courses, courseResults, learning, course, diagnostic, resources, tools, mentorship, community, funding, events, certificates, profile, settings };
 })(window.Academy);
 
   
 </script>
 <script>
 
-/* All mutations are local to this preview session. No data is sent or persisted. */
+/* Account-backed learning and participation actions. Remaining previews are labelled. */
 (function (A) {
   const S = A.state, U = A.U, V = A.V, $ = selector => document.querySelector(selector);
-  const pages = { dashboard: 'Dashboard', learning: 'My Learning', paths: 'Learning Paths', courses: 'Courses', diagnostic: 'Business Diagnostic', resources: 'Templates & Resources', tools: 'Business Tools', mentorship: 'Mentorship', community: 'SME Community', funding: 'Funding & Opportunities', events: 'Events & Webinars', growth: 'My Business Growth', certificates: 'Certificates', profile: 'My Profile', settings: 'Settings' };
+  const pages = { dashboard: 'Dashboard', learning: 'My Learning', paths: 'Learning Paths', courses: 'Courses', diagnostic: 'Business Diagnostic', resources: 'Templates & Resources', tools: 'Business Tools', mentorship: 'Mentorship', community: 'SME Community', funding: 'Funding & Opportunities', events: 'Events & Webinars', certificates: 'Certificates', profile: 'My Profile', settings: 'Settings' };
   let trigger, nextId = 1;
+  async function persist(form, url, payload, message) {
+    const submit = form?.querySelector('button[type="submit"]');
+    if (submit?.disabled) return;
+    if (submit) submit.disabled = true;
+    try {
+      await A.post(url, payload);
+      await A.load();
+      close(); render(); toast(message);
+    } catch (failure) {
+      const box = form?.querySelector('#formError');
+      if (box) box.textContent = failure.message;
+      else toast(failure.message);
+    } finally { if (submit) submit.disabled = false; }
+  }
+  let bookingSlots = [];
+  function updateBookingCalendar(selected) {
+    const form = document.querySelector('form[data-form="booking"]');
+    if (!form) return;
+    form.elements.date.value = selected;
+    const month = selected.slice(0,7), date = new Date(month+'-01T00:00:00Z');
+    const monthSelect = document.getElementById('bookingMonth');
+    if ([...monthSelect.options].some(o => o.value === month)) monthSelect.value = month;
+    const choices = bookingSlots.filter(slot => slot.date === selected);
+    const select = document.getElementById('bookingSlot');
+    select.innerHTML = choices.length ? choices.map(slot => `<option value="${slot.id}">${U.esc(slot.label)}</option>`).join('') : '<option value="">No available slots on this date</option>';
+    form.querySelector('button[type="submit"]').disabled = !choices.length;
+    const days = new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
+    const offset = (date.getUTCDay()+6)%7;
+    let cells = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => `<small style="text-align:center">${d}</small>`).join('') + '<span></span>'.repeat(offset);
+    for (let day=1;day<=days;day++) {
+      const key=month+'-'+String(day).padStart(2,'0'), available=bookingSlots.some(slot => slot.date === key);
+      cells += `<button type="button" data-booking-date="${key}" ${available?'':'disabled'} aria-label="${key}${available?' available':''}" aria-pressed="${key===selected}" style="min-height:38px;border-radius:7px;border:1px solid #d5e3d9;background:${key===selected?'#143d2a':available?'#e6f3eb':'#f6f7f6'};color:${key===selected?'white':available?'#143d2a':'#a1aaa4'};font-weight:${available?'700':'400'}">${day}</button>`;
+    }
+    document.getElementById('bookingCalendar').innerHTML = `<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${cells}</div><p class="muted">Green dates have available sessions.</p>`;
+  }
+  document.addEventListener('click', event => {
+    const button=event.target.closest('[data-booking-date]');
+    if (button && !button.disabled) updateBookingCalendar(button.dataset.bookingDate);
+  });
+  document.addEventListener('change', event => {
+    if (event.target.matches('form[data-form="booking"] [name="date"]')) updateBookingCalendar(event.target.value);
+    if (event.target.id === 'bookingMonth') {
+      const slot=bookingSlots.find(s => s.date.startsWith(event.target.value));
+      if (slot) updateBookingCalendar(slot.date);
+    }
+  });
   function toast(message) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = message; $('#toasts').append(e); setTimeout(() => e.remove(), 4000); }
   function closeSidebar() { $('#sidebar').classList.remove('open'); $('#menuButton').setAttribute('aria-expanded', 'false'); }
   function render() {
@@ -993,9 +1047,11 @@ window.Academy = (() => {
       else button.removeAttribute('aria-current');
     });
     $('#academyContent').innerHTML = V[S.page]();
+    if (S.page === 'events') window.EventDirectory.mount(A.events);
     document.body.classList.toggle('compact-cards', S.settings.compact);
   }
   async function navigate() {
+    $('#academyApp').scrollTop = 0;
     const [page, id] = location.hash.slice(1).split('/');
     if (page === 'manage' && window.AcademyAdmin?.canManage) {
       closeSidebar();
@@ -1032,8 +1088,9 @@ window.Academy = (() => {
         if (t.disabled) return; t.disabled = true;
         A.saveModule(id, S.module).then(() => {render(); toast('Progress saved to your account.');}).catch(error => {t.disabled=false; toast(error.message);});
       }
-      if (action === 'diagnostic-back') { const checked = document.querySelector('input[name="answer"]:checked'); if (checked) S.diagnosticAnswers[S.diagnosticStep] = checked.value; S.diagnosticStep = Math.max(0, S.diagnosticStep - 1); render(); }
-      if (action === 'diagnostic-review') { S.diagnosticFinished = false; S.diagnosticStep = 0; render(); }
+      if (action === 'diagnostic-back') { const checked = document.querySelector('input[name="answer"]:checked'); if (checked) S.diagnosticAnswers[S.diagnosticStep] = checked.value; S.diagnosticStep = Math.max(0, S.diagnosticStep - 1); S.diagnosticRequestKey = null; render(); }
+      if (action === 'diagnostic-saved') { S.diagnosticFinished = true; render(); }
+      if (action === 'diagnostic-review') { S.diagnosticFinished = false; S.diagnosticStep = 0; S.diagnosticAnswers = []; S.diagnosticRequestKey = null; render(); }
       if (action === 'resource') {
         const r = A.resources.find(r => r.id === id);
         modal(r.name, `<span class="badge">${r.type} · Sample worksheet</span><div class="resource-sheet">${r.fields.map(field => `<div><strong>${field}</strong><span>Add your own business information</span></div>`).join('')}</div>${U.btn('Download (demo)', 'download', id)}<p class="muted">Preview only. No real file is generated.</p>`);
@@ -1049,19 +1106,37 @@ window.Academy = (() => {
       if (action === 'crm-preview') modal('CRM tool preview', '<p>Your CRM module can be linked here when its entry point is available.</p><p>No CRM connection has been created in this front-end preview.</p>');
       if (action === 'book') {
         const m = A.mentors.find(m => m.id === id);
-        modal('Book a mentorship session', `<p>${m.name} · ${m.expertise}</p>` + U.form('booking', U.field('date', 'Date', A.day(4), 'date', `required min="${A.day(1)}"`) + `<label class="field">Time (SAST)<select name="time">${U.options(['09:00', '10:00', '11:00', '14:00'], '10:00')}</select></label>` + U.area('topic', 'What would you like to discuss?') + '<p class="muted full">Booking details will be submitted once the create action is mapped to your serializer fields.</p>', 'Book Session (demo)', id));
+        t.disabled = true;
+        fetch(window.ACADEMY_API.mentors + encodeURIComponent(id) + '/slots/', {credentials:'same-origin', headers:{Accept:'application/json'}})
+          .then(async response => { if (!response.ok) throw new Error('Unable to load this mentor’s calendar. Please refresh.'); return response.json(); })
+          .then(data => {
+            bookingSlots = data.slots || [];
+            if (!bookingSlots.length) { modal('Mentor calendar', '<p>No future slots are currently available. Please check again later.</p>'); return; }
+            const months = [...new Set(bookingSlots.map(slot => slot.date.slice(0,7)))];
+            modal('Book a mentorship session', `<p>${U.esc(m.name)} · ${U.esc(m.expertise)}</p>` + U.form('booking',
+              `<label class="field full">Available months<select id="bookingMonth">${months.map(month => `<option value="${month}">${new Date(month+'-01T00:00:00Z').toLocaleDateString('en-ZA',{month:'long',year:'numeric',timeZone:'UTC'})}</option>`).join('')}</select></label><div class="full" id="bookingCalendar" aria-label="Available booking dates"></div>` +
+              U.field('date', 'Date (SAST)', bookingSlots[0].date, 'date', 'required') +
+              '<label class="field">Available time (SAST)<select name="slot" id="bookingSlot" required></select></label>' +
+              U.area('topic', 'What would you like to discuss?') + '<p class="muted full">Only published, unreserved slots are listed. Sending a request reserves the slot while the mentor responds.</p>', 'Request session', id));
+            updateBookingCalendar(bookingSlots[0].date);
+          }).catch(failure => toast(failure.message)).finally(() => { t.disabled = false; });
       }
       if (action === 'register') {
-        if (S.registrations.has(id)) { toast('Already registered in this preview.'); return; }
+        if (S.registrations.has(id)) { toast('You are already registered.'); return; }
         const e = A.events.find(e => e.id === id);
-        modal('Event registration preview', `<h3>${e.title}</h3><p>${U.date(e.date)} · ${e.time} SAST · ${e.mode}</p>` + U.form('registration', U.field('name', 'Name', S.profile.name, 'text', 'required') + U.field('email', 'Email', S.profile.email, 'email', 'required') + '<p class="muted full">No registration is submitted to an organiser.</p>', 'Register (demo)', id));
+        modal('Event registration', `<h3>${U.esc(e.title)}</h3><p>${U.date(e.date)} · ${U.esc(e.time)} SAST</p>` + U.form('registration', '<p>Your signed-in account will be registered for this event.</p>', 'Confirm registration', id));
       }
       if (action === 'opportunity') {
         const o = A.opportunities.find(o => o.id === id);
         modal(o.title, `<span class="badge">${o.type}</span><p>${o.provider}</p><p>Deadline: ${U.date(o.deadline)}</p><h3>Eligibility summary</h3><p>${o.eligibility}</p><p class="notice">Illustrative opportunity only. This is not an actual offer, verified eligibility assessment or funding application.</p>${U.btn('Explore Funding Readiness', 'course', 'funding-2')}`);
       }
-      if (action === 'community-form') modal(id === 'Question' ? 'Ask a Question' : 'Share a Resource', U.form('post', U.field('title', 'Title', '', 'text', 'required maxlength="180"') + U.area('body', id === 'Question' ? 'Your question' : 'Describe the resource') + `<label class="field">Topic<select name="topic">${U.options(['Operations', 'Customer growth', 'Business resources'], 'Operations')}</select></label><input type="hidden" name="kind" value="${id}"><p class="muted full">Saved locally in this preview, not published to anyone.</p>`, 'Add to Preview'));
-      if (action === 'help') modal('Help & Support', '<details open><summary>How do I start?</summary><p>Choose a learning path or take the Business Diagnostic, then open a course.</p></details><details><summary>Are changes saved?</summary><p>This front-end prototype keeps edits only until the page is refreshed.</p></details><details><summary>Are bookings and certificates real?</summary><p>No. They are demonstration screens. No booking, message, registration or certificate is sent.</p></details>');
+      if (['booking-accept','booking-decline','booking-cancel'].includes(action)) {
+        if (t.disabled) return; t.disabled = true;
+        persist(null, window.ACADEMY_API.bookings + encodeURIComponent(id) + '/' + action.split('-')[1] + '/', {}, 'Booking updated.').finally(() => { t.disabled = false; });
+      }
+      if (action === 'unregister') persist(null, window.ACADEMY_API.events + encodeURIComponent(id) + '/unregister/', {}, 'Registration cancelled.');
+      if (action === 'community-form') modal(id === 'Question' ? 'Ask a Question' : 'Share a Resource', U.form('post', U.field('title', 'Title', '', 'text', 'required maxlength="180"') + U.area('body', id === 'Question' ? 'Your question' : 'Describe the resource') + `<label class="field">Topic<select name="category"><option value="">General</option>${(A.forumCategories || []).map(c => `<option value="${c.id}">${U.esc(c.name)}</option>`).join('')}</select></label><p class="muted full">Visible to members of your business.</p>`, 'Publish discussion'));
+      if (action === 'help') modal('Help & Support', '<details open><summary>How do I start?</summary><p>Choose a learning path or take the Business Diagnostic, then open a course.</p></details><details><summary>Are changes saved?</summary><p>Bookings, event registrations, discussions, replies and learning progress save to your account. Screens marked preview remain illustrative.</p></details><details><summary>Are bookings and certificates real?</summary><p>Bookings and registrations save to your account. Accepted bookings allow private messages with your assigned mentor. Certificates depend on course completion. Company-branded email confirmations are sent when system mail is enabled. Calendar invitations are not integrated.</p></details>');
     }
     if (!event.target.closest('#sidebar') && !event.target.closest('#menuButton')) closeSidebar();
   });
@@ -1072,11 +1147,25 @@ window.Academy = (() => {
     if (t.id === 'resourceCategory') { S.resourceCategory = t.value; render(); }
     if (t.id === 'communityTopic') { S.communityTopic = t.value; render(); }
   });
-  document.addEventListener('submit', event => {
+  document.addEventListener('submit', async event => {
     const form = event.target.closest('form[data-form]'); if (!form) return; event.preventDefault(); if (!form.reportValidity()) return;
     const data = new FormData(form), values = Object.fromEntries(data), kind = form.dataset.form, id = form.dataset.id;
     const error = text => { const box = form.querySelector('#formError'); if (box) box.textContent = text; else toast(text); };
-    if (kind === 'diagnostic') { S.diagnosticAnswers[S.diagnosticStep] = values.answer; if (S.diagnosticStep === 12) S.diagnosticFinished = true; else S.diagnosticStep++; render(); return; }
+    if (kind === 'diagnostic') {
+      if (S.diagnosticSaving) return;
+      if (S.diagnosticAnswers[S.diagnosticStep] !== values.answer) S.diagnosticRequestKey = null;
+      S.diagnosticAnswers[S.diagnosticStep] = values.answer;
+      if (S.diagnosticStep < A.businessDiagnostic.questions.length - 1) { S.diagnosticStep++; render(); return; }
+      S.diagnosticSaving = true; const buttons = [...form.querySelectorAll('button')].map(button => [button,button.disabled]); buttons.forEach(([button]) => { button.disabled = true; });
+      try {
+        S.diagnosticRequestKey ||= crypto.randomUUID();
+        const answers = Object.fromEntries(A.businessDiagnostic.questions.map((question,index) => [question.code,S.diagnosticAnswers[index]]));
+        S.diagnosticSaved = await A.post(window.ACADEMY_API.diagnostics+'business-baseline/', {answers, request_key:S.diagnosticRequestKey});
+        S.diagnosticFinished = true; render(); toast('Assessment saved for your company.');
+      } catch (failure) { form.querySelector('#formError').textContent = failure.message; }
+      finally { S.diagnosticSaving = false; buttons.forEach(([button,disabled]) => { button.disabled = disabled; }); }
+      return;
+    }
     if (kind === 'quiz' || kind === 'lesson-response') {
       const button = form.querySelector('button[type="submit"]'); if (button) button.disabled = true;
       const save = kind === 'quiz' ? A.submitQuiz(id, S.module, values.answer) : A.saveModule(id, S.module, values.response);
@@ -1088,16 +1177,23 @@ window.Academy = (() => {
     }
     if (kind === 'reflection') { S.reflections[id] = values.reflection; render(); toast('Reflection saved privately in this preview.'); return; }
     if (kind === 'booking') {
-      if (values.date <= A.day(0)) { error('Choose a future date.'); return; }
-      if (S.sessions.some(s => s.mentor === id && s.date === values.date && s.time === values.time)) { error('This sample session is already booked.'); return; }
-      S.sessions.push({ mentor: id, ...values }); close(); render(); toast('Demo session added. No mentor was contacted.'); return;
+      if (!values.topic.trim()) { error('Describe what you would like to discuss.'); return; }
+      if (!values.slot) { error('Choose an available calendar slot.'); return; }
+      persist(form, window.ACADEMY_API.bookings, {mentor:Number(id), topic:values.topic, slot:Number(values.slot)}, 'Booking request saved.'); return;
     }
-    if (kind === 'registration') { S.registrations.add(id); close(); render(); toast('Registered in this preview only.'); return; }
+    if (kind === 'registration') { persist(form, window.ACADEMY_API.events + encodeURIComponent(id) + '/register/', {}, 'Event registration saved.'); return; }
     if (kind === 'post') {
       if (!values.title.trim() || !values.body.trim()) { error('Enter a title and message.'); return; }
-      S.posts.unshift({ ...values, id: `new-post-${nextId++}`, author: S.profile.name, replies: [] }); close(); render(); toast('Added locally. Nothing was published.'); return;
+      persist(form, window.ACADEMY_API.forumPosts, {title:values.title, body:values.body, category:values.category ? Number(values.category) : null}, 'Discussion published to your business.'); return;
     }
-    if (kind === 'reply') { if (!values.reply.trim()) { error('Write a reply first.'); return; } S.posts.find(p => p.id === id).replies.push(`${S.profile.name}: ${values.reply}`); render(); toast('Reply added to this preview.'); return; }
+    if (kind === 'reply') {
+      if (!values.reply.trim()) { error('Write a reply first.'); return; }
+      persist(form, window.ACADEMY_API.forumReplies, {post:Number(id), body:values.reply}, 'Reply saved.'); return;
+    }
+    if (kind === 'message') {
+      if (!values.body.trim()) { error('Write a message first.'); return; }
+      persist(form, window.ACADEMY_API.messages, {conversation:Number(id), body:values.body}, 'Message saved.'); return;
+    }
     if (kind === 'profile') { if (!values.name.trim() || !values.business.trim()) { error('Enter your name and business name.'); return; } Object.assign(S.profile, values); render(); toast('Profile updated for this preview.'); return; }
     if (kind === 'settings') { S.settings = { reminders: data.has('reminders'), digest: data.has('digest'), compact: data.has('compact') }; render(); toast('Preferences saved for this preview.'); }
   });
@@ -1123,7 +1219,7 @@ window.Academy = (() => {
   <!-- Preserve the existing manager implementation. -->
   <script defer src="{% static 'sme/academy/js/academy-admin-api.js' %}"></script>
   <script defer src="{% static 'sme/academy/js/academy-admin-schema.js' %}"></script>
-  <script defer src="{% static 'sme/academy/js/academy-admin.js' %}"></script>
+  <script defer src="{% static 'sme/academy/js/academy-admin.js' %}?v=20261202-onboarding-feedback"></script>
   {% endif %}
 </body>
 </html>

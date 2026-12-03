@@ -1,0 +1,11 @@
+security.W009: Your SECRET_KEY has less than 50 characters, less than 5 unique characters, or it's prefixed with 'django-insecure-' indicating that it was generated automatically by Django. Please generate a long and random value, otherwise many of Django's security-critical features will be vulnerable to attack.
+ACTION REQUIRED: Public HTTPS origin configured
+PASS: Public allowed host configured
+PASS: SMTP backend selected
+PASS: SMTP host and sender configured
+PASS: Production debug disabled
+PASS: Secure session cookies enabled
+PASS: Transactional notifications enabled
+PASS: Database migrations applied
+Database engine: sqlite
+External SMTP delivery, live API access and reverse proxy are not tested by this script.

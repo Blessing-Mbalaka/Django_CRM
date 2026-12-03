@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
@@ -9,10 +10,10 @@ from apps.academy.models import CourseCategory, LearningPath
 class AcademyManagementAPITests(APITestCase):
     def setUp(self):
         user_model = get_user_model()
-        self.manager = user_model.objects.create_user(
+        self.manager = verified_user(user_model.objects,
             username='academy-manager', password='test-pass', role='admin'
         )
-        self.learner = user_model.objects.create_user(
+        self.learner = verified_user(user_model.objects,
             username='academy-learner', password='test-pass', role='staff'
         )
 

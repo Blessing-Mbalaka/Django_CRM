@@ -1,6 +1,6 @@
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -10,11 +10,16 @@ from .serializers import InvoiceLineSerializer, InvoiceSerializer, PaymentSerial
 
 
 class InvoiceViewSet(viewsets.ModelViewSet):
+    @action(detail=False, methods=['get'], url_path='client-options')
+    def reference_options(self, request):
+        from apps.clients.models import Client
+        return Response(list(Client.objects.values('id', 'name')))
+
     serializer_class = InvoiceSerializer
     queryset = Invoice.objects.select_related('client', 'engagement', 'created_by').prefetch_related('lines', 'payments')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -38,7 +43,7 @@ class InvoiceLineViewSet(viewsets.ModelViewSet):
     queryset = InvoiceLine.objects.select_related('invoice')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
     def get_queryset(self):
         qs = super().get_queryset()
@@ -56,4 +61,4 @@ class PaymentViewSet(viewsets.ModelViewSet):
     queryset = Payment.objects.select_related('invoice', 'recorded_by')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]

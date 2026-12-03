@@ -95,8 +95,8 @@ class BrandKitViewSet(ManagementWriteViewSet):
     serializer_class = BrandKitSerializer
     http_method_names = ["get", "put", "patch", "head", "options"]
     def get_queryset(self):
-        BrandKit.load()
-        return BrandKit.objects.filter(pk=1).order_by("pk")
+        instance = BrandKit.load()
+        return BrandKit.objects.filter(pk=instance.pk).order_by("pk")
 
 
 class OutboundMessageViewSet(viewsets.ReadOnlyModelViewSet):
@@ -151,7 +151,7 @@ class MarketingWorkspaceViewSet(viewsets.ViewSet):
 
     @action(detail=False, methods=["post"], permission_classes=[IsCEODirectorOrAdmin])
     def send(self, request):
-        provider_name = {"email": "twilio_email", "sms": "twilio_sms", "whatsapp": "meta_whatsapp", "facebook": "meta_facebook", "instagram": "meta_instagram"}.get(request.data.get("channel"))
+        provider_name = {"email": "smtp_email", "sms": "twilio_sms", "whatsapp": "meta_whatsapp", "facebook": "meta_facebook", "instagram": "meta_instagram"}.get(request.data.get("channel"))
         status_item = provider_status().get(provider_name)
         if not status_item or status_item.state is not ProviderState.AVAILABLE:
             return Response({"detail": status_item.message if status_item else "Channel unavailable."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)

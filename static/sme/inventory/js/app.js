@@ -37,10 +37,11 @@ async function refresh(message = '') {
 }
 
 function topAction(current) {
-  if (!state.canManage) return '';
+  const scan = `<a class="btn secondary" href="${View.esc(config.urls.scan)}">Scan / enter code</a>`;
+  if (!state.canManage) return scan;
   const actions = {products:['＋ Add Product','add-product'], categories:['＋ Add Category','add-category'], suppliers:['＋ Add Supplier','add-supplier'], dashboard:['＋ Add Product','add-product']};
   const action = actions[current];
-  return action ? `<button class="btn" data-action="${action[1]}">${action[0]}</button>` : '';
+  return scan + (action ? `<button class="btn" data-action="${action[1]}">${action[0]}</button>` : '');
 }
 
 async function render() {

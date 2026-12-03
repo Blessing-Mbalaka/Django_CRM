@@ -35,7 +35,7 @@ def toggle_user_active(request, pk):
     if request.method != 'POST':
         return redirect('admin_panel:dashboard')
     user = get_object_or_404(User, pk=pk)
-    if user == request.user:
+    if user == request.user or user.is_superuser:
         messages.error(request, 'You cannot deactivate your own account.')
         return redirect('admin_panel:dashboard')
     user.is_active = not user.is_active

@@ -179,4 +179,5 @@
   .crm-sidebar.is-open .crm-nav-group h2 { opacity: 1; visibility: visible; }
   .crm-mobile-menu { display: grid; }
   .crm-sidebar-toggle { display: none; }
+  .topbar-right .company-team-link { display: none; }
 }

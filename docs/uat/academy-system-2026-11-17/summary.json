@@ -1,0 +1,11 @@
+{
+  "backend_tests": 276,
+  "backend_seconds": 177.981,
+  "targeted_tests": 19,
+  "browser_status": "PASS",
+  "browser_workflow_groups": 7,
+  "screenshots": 13,
+  "application_pages": 6,
+  "deployment": "local only",
+  "report": "system-report.html"
+}

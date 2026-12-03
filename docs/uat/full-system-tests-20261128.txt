@@ -1,0 +1,4 @@
+Creating test database for alias 'default'...
+
+
+BLOCKED: Automatic approval review rejected completion because the process attempted an unexpected Visual Studio telemetry connection with an unknown payload. The approved process-only PowerShell telemetry opt-out did not resolve the issue. No full-suite result is verified. See docs/Company_Email_Login_Deployment.md.

@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import date
 from io import StringIO
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -35,8 +37,7 @@ class CompanyAccessTests(TestCase):
         cls.rows = {}
         for company, marker in ((cls.a, 'ALPHA-DATA'), (cls.b, 'BRAVO-SECRET')):
             with company_context(company):
-                user = get_user_model().objects.create_user(username='owner', password='Review-Password-724!', first_name=marker, role='admin')
-                user.email = 'owner@example.test'; user.save()
+                user = verified_user(get_user_model().objects,username='owner', password='Review-Password-724!', first_name=marker, role='admin', email='owner@example.test')
                 centre = Centre.objects.create(name='Operations', code='OPS')
                 client = Client.objects.create(name=marker, centre=centre)
                 product = Product.objects.create(sku='SAME-SKU', name=marker)
@@ -87,19 +88,25 @@ class CompanyAccessTests(TestCase):
         response = self.client.post('/accounts/register/', {'company_name':'New Workspace', 'company_code':'new-workspace',
             'username':'owner', 'email':'new@example.test', 'password1':'New-Workspace-Password-827!', 'password2':'New-Workspace-Password-827!'})
         self.assertEqual(response.status_code, 302)
-        company = Company.objects.get(slug='new-workspace')
-        owner = get_user_model().objects.get(company=company, username='owner')
+        company = Company.objects.get(name='New Workspace')
+        owner = get_user_model().objects.get(company=company, email='new@example.test')
+        self.assertTrue(company.slug.startswith('company-'))
         self.assertEqual(owner.role, 'admin')
         self.assertFalse(owner.is_superuser)
         self.assertFalse(owner.is_staff)
+        self.assertFalse(owner.email_is_verified)
+        self.assertNotIn('_auth_user_id',self.client.session)
+        # This isolation fixture explicitly models the separately tested verification step.
+        owner.verified_email=owner.email;owner.email_verified_at=timezone.now();owner.save()
+        self.client.force_login(owner)
         self.assertEqual(self.client.get('/api/v1/products/').json()['count'], 0)
         self.assertEqual(self.client.get('/api/v1/academy/courses/').json()['count'], 1)
 
-    def test_registration_rejects_duplicate_company_code_and_weak_password(self):
+    def test_registration_rejects_weak_password_with_internal_company_ids(self):
         response = self.client.post('/accounts/register/', {'company_name':'Duplicate', 'company_code':'ALPHA',
             'username':'other', 'email':'other@example.test', 'password1':'123', 'password2':'123'})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'That company code is already in use.')
+        self.assertTrue(response.context['form'].errors.get('password2'))
         self.assertEqual(Company.objects.filter(slug='alpha').count(), 1)
 
     def test_same_username_authenticates_in_the_selected_company(self):
@@ -127,7 +134,8 @@ class CompanyAccessTests(TestCase):
     def test_all_business_models_have_company_ownership(self):
         domains = {'accounts','centres','clients','staff','engagements','finance','alerts','communication','documents','tasks','billing','expenses','accounting','products','inventory','purchasing','sales','payroll','marketing'}
         for model in apps.get_models():
-            if model._meta.app_label in domains:
+            # LoginAttempt is global authentication abuse telemetry, not business data.
+            if model._meta.app_label in domains and model._meta.label != 'accounts.LoginAttempt':
                 self.assertTrue(issubclass(model, CompanyOwnedModel), model._meta.label)
 
     def test_all_registered_api_lists_exclude_other_company(self):
@@ -199,7 +207,7 @@ class CompanyAccessTests(TestCase):
         self.assertEqual(len(response.json()['completed_modules']),1)
         self.assertEqual(len(self.client.get('/api/v1/academy/enrollments/').json()['results'][0]['completed_modules']),1)
         with company_context(self.a):
-            coworker = get_user_model().objects.create_user('coworker',password='Coworker-Password-817!')
+            coworker = verified_user(get_user_model().objects,'coworker',password='Coworker-Password-817!')
         self.client.force_login(coworker)
         self.assertEqual(self.client.get(f"/api/v1/academy/enrollments/{enrollment['id']}/").status_code,404)
         self.assertEqual(self.client.get('/api/v1/academy/enrollments/').json()['count'],0)
@@ -263,13 +271,14 @@ class CompanyAccessTests(TestCase):
         self.assertEqual(self.client.get('/api/v1/products/').status_code,403)
         self.assertEqual(self.client.post('/accounts/logout/').status_code,302)
 
-    def test_password_reset_uses_company_and_preserves_it_in_link(self):
-        self.client.post('/accounts/password-reset/',{'company':'bravo','email':'owner@example.test'})
-        self.assertEqual(len(mail.outbox),1)
-        url=next(line for line in mail.outbox[0].body.splitlines() if line.startswith('http://'))
-        self.assertIn('company=bravo',url)
+    def test_password_reset_uses_email_and_token_bound_company(self):
+        self.client.post('/accounts/password-reset/',{'email':'owner@example.test'})
+        self.assertEqual(len(mail.outbox),2)
+        message = next(message for message in mail.outbox if self.b.name in message.subject)
+        url=next(line for line in message.body.splitlines() if line.startswith('http://'))
+        self.assertNotIn('company=',url)
         response=self.client.get(url)
-        self.assertIn('company=bravo',response.url)
+        self.assertNotIn('company=',response.url)
         self.assertEqual(self.client.post(response.url,{'new_password1':'Reset-Password-729!','new_password2':'Reset-Password-729!'}).status_code,302)
         self.rows[self.b.pk]['user'].refresh_from_db()
         self.assertTrue(self.rows[self.b.pk]['user'].check_password('Reset-Password-729!'))
@@ -294,10 +303,18 @@ class CompanyAccessTests(TestCase):
             with company_context(company):
                 messages.append(OutboundMessage.objects.create(channel='sms',destination='+27721234567',content_snapshot='Hello',
                     status='accepted',provider='twilio_sms',provider_message_id=f'SM{company.pk}',created_by=self.rows[company.pk]['user']))
-        path='/growth/webhooks/twilio/sms/'
+        from cryptography.fernet import Fernet
+        from apps.companies.integrations import encrypt_values
+        from apps.companies.models import CompanyIntegration
+        encryption_key = Fernet.generate_key().decode()
+        with override_settings(COMPANY_INTEGRATION_ENCRYPTION_KEY=encryption_key):
+            with company_context(self.b):
+                CompanyIntegration.objects.create(provider='twilio_sms',encrypted_settings=encrypt_values(self.b.pk,'twilio_sms',{'TWILIO_AUTH_TOKEN':'test-provider-key'}))
+        path='/growth/webhooks/twilio/sms/?company=bravo'
         payload={'MessageSid':f'SM{self.b.pk}','MessageStatus':'delivered'}
         signature=RequestValidator('test-provider-key').compute_signature('http://testserver'+path,payload)
-        self.assertEqual(self.client.post(path,payload,HTTP_X_TWILIO_SIGNATURE=signature).status_code,204)
+        with override_settings(COMPANY_INTEGRATION_ENCRYPTION_KEY=encryption_key):
+            self.assertEqual(self.client.post(path,payload,HTTP_X_TWILIO_SIGNATURE=signature).status_code,204)
         messages[0].refresh_from_db();messages[1].refresh_from_db()
         self.assertEqual(messages[0].status,'accepted')
         self.assertEqual(messages[1].status,'delivered')

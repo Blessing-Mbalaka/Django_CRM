@@ -7,10 +7,9 @@ from functionalities.marketing.providers.status import ProviderState, provider_s
 
 
 EMPTY_PROVIDER_SETTINGS = {
-    "TWILIO_EMAIL_API_KEY": "",
-    "TWILIO_EMAIL_API_SECRET": "",
-    "TWILIO_EMAIL_FROM_ADDRESS": "",
-    "TWILIO_EMAIL_FROM_NAME": "",
+    "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "EMAIL_HOST": "",
+    "DEFAULT_FROM_EMAIL": "",
     "TWILIO_ACCOUNT_SID": "",
     "TWILIO_API_KEY": "",
     "TWILIO_API_SECRET": "",
@@ -50,22 +49,22 @@ class ProviderStatusTests(SimpleTestCase):
 
         self.assertEqual(
             set(statuses),
-            {"twilio_email", "twilio_sms", "meta_whatsapp", "meta_facebook", "meta_instagram"},
+            {"smtp_email", "twilio_sms", "meta_whatsapp", "meta_facebook", "meta_instagram"},
         )
         self.assertTrue(all(item.state is ProviderState.NOT_CONFIGURED for item in statuses.values()))
-        self.assertIn("TWILIO_EMAIL_API_KEY", statuses["twilio_email"].missing)
-        self.assertNotIn("TWILIO_EMAIL_API_KEY", statuses["meta_whatsapp"].missing)
+        self.assertIn("EMAIL_HOST", statuses["smtp_email"].missing)
+        self.assertNotIn("EMAIL_HOST", statuses["meta_whatsapp"].missing)
 
     @override_settings(**{
         **EMPTY_PROVIDER_SETTINGS,
-        "TWILIO_EMAIL_API_KEY": "SK_email",
-        "TWILIO_EMAIL_API_SECRET": "email-secret",
-        "TWILIO_EMAIL_FROM_ADDRESS": "verified@example.test",
-        "TWILIO_EMAIL_FROM_NAME": "Example Business",
+        "EMAIL_HOST": "SK_email",
+        "EMAIL_HOST_USER": "email-secret",
+        "DEFAULT_FROM_EMAIL": "verified@example.test",
+        "EMAIL_HOST_PASSWORD": "Example Business",
     })
     def test_complete_email_configuration_is_available_without_a_probe(self):
         with patch("functionalities.marketing.providers.status.requests.get") as request:
-            status = provider_status()["twilio_email"]
+            status = provider_status()["smtp_email"]
 
         self.assertIs(status.state, ProviderState.AVAILABLE)
         request.assert_not_called()
@@ -73,20 +72,18 @@ class ProviderStatusTests(SimpleTestCase):
     def test_each_missing_email_value_is_named_without_leaking_other_values(self):
         complete = {
             **EMPTY_PROVIDER_SETTINGS,
-            "TWILIO_EMAIL_API_KEY": "SK_email_private",
-            "TWILIO_EMAIL_API_SECRET": "email-secret-private",
-            "TWILIO_EMAIL_FROM_ADDRESS": "verified@example.test",
-            "TWILIO_EMAIL_FROM_NAME": "Example Business",
+            "EMAIL_HOST": "SK_email_private",
+            "EMAIL_HOST_USER": "email-secret-private",
+            "DEFAULT_FROM_EMAIL": "verified@example.test",
+            "EMAIL_HOST_PASSWORD": "Example Business",
         }
         for missing_name in (
-            "TWILIO_EMAIL_API_KEY",
-            "TWILIO_EMAIL_API_SECRET",
-            "TWILIO_EMAIL_FROM_ADDRESS",
-            "TWILIO_EMAIL_FROM_NAME",
+            "EMAIL_HOST",
+            "DEFAULT_FROM_EMAIL",
         ):
             configured = {**complete, missing_name: ""}
             with self.subTest(missing_name=missing_name), override_settings(**configured):
-                status = provider_status()["twilio_email"]
+                status = provider_status()["smtp_email"]
                 rendered = f"{status.message} {status.missing}"
                 self.assertIs(status.state, ProviderState.NOT_CONFIGURED)
                 self.assertIn(missing_name, status.missing)

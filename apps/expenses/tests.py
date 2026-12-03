@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -7,9 +8,13 @@ from .models import Expense, ExpenseCategory
 
 class ExpenseApiTests(APITestCase):
     def setUp(self):
-        self.staff = User.objects.create_user(username='expense-staff', password='test-pass-123')
-        self.manager = User.objects.create_user(username='expense-manager', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.staff = verified_user(User.objects,username='expense-staff', password='test-pass-123')
+        self.manager = verified_user(User.objects,username='expense-manager', password='test-pass-123', role=User.Role.DIRECTOR)
         self.category = ExpenseCategory.objects.create(name='Travel')
+        from apps.accounts.models import UserToolAccess
+        from apps.companies.tenancy import company_context
+        with company_context(self.staff.company_id):
+            UserToolAccess.objects.create(user=self.staff,tool='expenses',level='manage',granted_by=self.manager)
         self.client.force_authenticate(self.staff)
 
     def test_submit_and_manager_approve_workflow(self):

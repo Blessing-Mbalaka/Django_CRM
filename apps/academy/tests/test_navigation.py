@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
@@ -5,10 +6,10 @@ from apps.accounts.models import User
 
 class AcademyToolNavigationTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="academy-tool-navigation")
+        self.user = verified_user(User.objects,username="academy-tool-navigation", role=User.Role.DIRECTOR)
         self.client.force_login(self.user)
 
-    def test_business_tools_contains_only_six_ordered_primary_apps(self):
+    def test_business_tools_contains_ordered_primary_apps_and_sme_bot(self):
         response = self.client.get("/academy/")
 
         tools = response.context["academy_tools"]
@@ -21,6 +22,8 @@ class AcademyToolNavigationTests(TestCase):
                 ("Marketing", "/growth/"),
                 ("CRM", "/clients/"),
                 ("Documents", "/documents/"),
+                ("SME Bot & Agent Studio", "/ai/studio/"),
+                ("Find SMEs", "/find-smes/"),
             ],
         )
         secondary_labels = {

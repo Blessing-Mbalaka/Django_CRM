@@ -35,6 +35,28 @@
         {% else %}<div class="p-3 text-muted">No engagements linked.</div>{% endif %}
       </div>
     </div>
+    <div class="uj-card mb-4">
+      <div class="uj-card-header"><span>Contacts</span></div>
+      <div class="uj-card-body p-0">
+        {% if contacts %}
+        <div class="table-responsive">
+          <table class="table uj-table mb-0">
+            <thead><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Source</th></tr></thead>
+            <tbody>
+              {% for contact in contacts %}
+              <tr>
+                <td class="fw-semibold">{{ contact.name }}</td>
+                <td>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</td>
+                <td>{{ contact.mobile_number|default:"—" }}</td>
+                <td>{{ contact.source|default:"—" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}<div class="p-3 text-muted">No active contacts linked to this customer.</div>{% endif %}
+      </div>
+    </div>
   </div>
   <div class="col-lg-4">
     <div class="uj-card">

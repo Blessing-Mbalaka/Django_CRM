@@ -1,0 +1,2 @@
+# Optional CPU embedding backend. Download its model explicitly during setup.
+sentence-transformers>=3,<7

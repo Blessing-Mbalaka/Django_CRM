@@ -1334,7 +1334,8 @@ footer span {
 .skip-link:focus { top: 1rem; }
 .workspace-status { margin: .75rem 1.5rem 0; padding: .75rem 1rem; border-radius: .65rem; background: #fff4dc; color: #694d17; }
 .workspace-status.error { background: #fde8e8; color: #8c2525; }
-.topbar #pageActions { display: flex; gap: .5rem; }
+.topbar #pageActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.inventory-item-actions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 180px; max-width: 300px; }
 .error { display: none; padding: .7rem; border-radius: .5rem; background: #fde8e8; color: #8c2525; }
 .error:not(:empty) { display: block; }
 .field input[type="checkbox"] { width: auto; margin-right: .5rem; }

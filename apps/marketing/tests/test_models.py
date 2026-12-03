@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -20,7 +21,7 @@ from apps.marketing.models import (
 
 class MarketingModelTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(
+        self.user = verified_user(get_user_model().objects,
             username="marketing-owner",
             email="owner@example.test",
             password="not-used-in-tests",

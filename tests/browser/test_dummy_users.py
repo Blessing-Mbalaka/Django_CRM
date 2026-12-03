@@ -19,19 +19,19 @@ SMOKE_PATHS = (
     '/alerts/', '/communication/', '/staff/', '/departments/', '/growth/', '/system-admin/',
 )
 ACADEMY_SECTIONS = {
-    'dashboard': 'Welcome to the SME Academy',
-    'learning': 'My learning',
-    'paths': 'Learning paths',
+    'dashboard': 'Learn. Build. Grow.',
+    'learning': 'My Learning',
+    'paths': 'Learning Paths',
     'courses': 'Courses',
-    'resources': 'Templates & resources',
-    'diagnostics': 'Business diagnostics',
-    'tools': 'Business tools',
-    'funding': 'Funding opportunities',
-    'events': 'Events & webinars',
+    'resources': 'Templates & Resources',
+    'diagnostics': 'Business Diagnostic',
+    'tools': 'Business Tools',
+    'funding': 'Funding & Opportunities',
+    'events': 'Events & Webinars',
     'mentorship': 'Mentorship',
-    'community': 'Community forum',
-    'growth': 'Growth',
-    'certificates': 'Certificates',
+    'community': 'SME Community',
+    'growth': 'My Business Growth',
+    'certificates': 'Certificates & Achievements',
 }
 
 
@@ -70,7 +70,7 @@ def run():
 
             if username == 'ndlamini':
                 page.goto(f'{BASE_URL}/academy/', wait_until='networkidle')
-                assert page.locator('#pageTitle').inner_text() == 'Academy Dashboard'
+                assert page.locator('#pageTitle').inner_text() == 'SME Academy'
                 assert page.locator('#navigation [data-route]').count() == 14
                 assert page.locator('#navigation [data-route="manage"]').count() == 1
                 assert page.locator('#navigation [data-href]').count() == 3
@@ -88,9 +88,9 @@ def run():
                             f'rendered {rendered_heading!r}; page errors: {page_errors}'
                         ) from error
                 page.locator('[data-route="tools"]').click()
-                page.wait_for_selector('.academy-tool-card')
-                assert page.locator('.sme-tools-banner').count() == 1
-                tool_links = page.locator('.academy-tool-card a').evaluate_all(
+                page.wait_for_selector('.knowledge-card')
+                assert page.locator('.knowledge-grid').count() == 1
+                tool_links = page.locator('.knowledge-card a').evaluate_all(
                     "links => links.map(link => link.getAttribute('href'))"
                 )
                 assert tool_links

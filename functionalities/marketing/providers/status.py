@@ -3,6 +3,7 @@ from enum import Enum
 
 import requests
 from django.conf import settings
+from apps.companies.integrations import integration_value
 
 
 class ProviderState(str, Enum):
@@ -21,7 +22,7 @@ class ProviderStatus:
 
 
 PROVIDER_REQUIREMENTS = {
-    "twilio_email": ("TWILIO_EMAIL_API_KEY", "TWILIO_EMAIL_API_SECRET", "TWILIO_EMAIL_FROM_ADDRESS", "TWILIO_EMAIL_FROM_NAME"),
+    "smtp_email": ("EMAIL_HOST", "DEFAULT_FROM_EMAIL"),
     "twilio_sms": ("TWILIO_ACCOUNT_SID", "TWILIO_API_KEY", "TWILIO_API_SECRET", "TWILIO_AUTH_TOKEN", "TWILIO_STATUS_CALLBACK_URL"),
     "meta_whatsapp": ("META_GRAPH_API_VERSION", "META_ACCESS_TOKEN", "META_APP_SECRET", "META_WEBHOOK_VERIFY_TOKEN", "META_WHATSAPP_PHONE_NUMBER_ID", "META_WHATSAPP_BUSINESS_ACCOUNT_ID"),
     "meta_facebook": ("META_GRAPH_API_VERSION", "META_APP_SECRET", "META_FACEBOOK_PAGE_ID", "META_FACEBOOK_PAGE_ACCESS_TOKEN"),
@@ -30,9 +31,11 @@ PROVIDER_REQUIREMENTS = {
 
 
 def _missing_for(provider):
-    missing = [name for name in PROVIDER_REQUIREMENTS[provider] if not getattr(settings, name, "")]
+    missing = [name for name in PROVIDER_REQUIREMENTS[provider] if not (getattr(settings,name,"") if provider == "smtp_email" else integration_value(name,provider))]
+    if provider == "smtp_email" and settings.EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend":
+        missing.append("EMAIL_BACKEND")
     if provider == "twilio_sms" and not (
-        getattr(settings, "TWILIO_SMS_FROM_NUMBER", "") or getattr(settings, "TWILIO_MESSAGING_SERVICE_SID", "")
+        integration_value("TWILIO_SMS_FROM_NUMBER",provider) or integration_value("TWILIO_MESSAGING_SERVICE_SID",provider)
     ):
         missing.append("TWILIO_SMS_FROM_NUMBER|TWILIO_MESSAGING_SERVICE_SID")
     return tuple(missing)
@@ -41,11 +44,11 @@ def _missing_for(provider):
 def _probe(provider):
     version = settings.META_GRAPH_API_VERSION
     if provider == "meta_whatsapp":
-        resource_id, token = settings.META_WHATSAPP_PHONE_NUMBER_ID, settings.META_ACCESS_TOKEN
+        resource_id, token = integration_value("META_WHATSAPP_PHONE_NUMBER_ID",provider), integration_value("META_ACCESS_TOKEN",provider)
     elif provider == "meta_facebook":
-        resource_id, token = settings.META_FACEBOOK_PAGE_ID, settings.META_FACEBOOK_PAGE_ACCESS_TOKEN
+        resource_id, token = integration_value("META_FACEBOOK_PAGE_ID",provider), integration_value("META_FACEBOOK_PAGE_ACCESS_TOKEN",provider)
     elif provider == "meta_instagram":
-        resource_id, token = settings.META_INSTAGRAM_USER_ID, settings.META_INSTAGRAM_ACCESS_TOKEN
+        resource_id, token = integration_value("META_INSTAGRAM_USER_ID",provider), integration_value("META_INSTAGRAM_ACCESS_TOKEN",provider)
     else:
         return
     response = requests.get(
@@ -75,5 +78,5 @@ def provider_status(*, probe=False):
                     "Configured, but the provider is temporarily unavailable.",
                 )
                 continue
-        statuses[provider] = ProviderStatus(provider, ProviderState.AVAILABLE, "Configured and available.")
+        statuses[provider] = ProviderStatus(provider, ProviderState.AVAILABLE, "Configured. Delivery has not been tested.")
     return statuses

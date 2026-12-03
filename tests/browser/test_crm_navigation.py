@@ -24,8 +24,8 @@ def login(page, username="ndlamini"):
 
 def run_academy_order(page):
     page.goto(f"{BASE_URL}/academy/#tools", wait_until="networkidle")
-    page.wait_for_selector(".academy-tool-card")
-    headings = page.locator(".academy-tool-card h2").all_inner_texts()
+    page.wait_for_selector(".knowledge-card")
+    headings = page.locator(".knowledge-card h2").all_inner_texts()
     assert headings == PRIMARY_TOOLS, headings
 
 

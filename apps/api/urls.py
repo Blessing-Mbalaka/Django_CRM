@@ -205,7 +205,19 @@ def api_root(request, format=None):
     })
 
 
+# Always enforce explicit tool overrides, including view-only and revoked access.
+from apps.accounts.access_policy import ToolPermission
+
+def _tool_permissions(original):
+    def permissions(self):
+        return [ToolPermission()] + original(self)
+    return permissions
+
+for _, tool_viewset, _ in router.registry:
+    tool_viewset.get_permissions = _tool_permissions(tool_viewset.get_permissions)
+
 urlpatterns = [
+    path('ai/studio/', include('apps.ai.studio_urls')),
     path('', api_root, name='api-root'),
     path('accounting/reports/trial-balance/', trial_balance_report, name='trial-balance-report'),
     path('accounting/reports/income-statement/', income_statement_report, name='income-statement-report'),

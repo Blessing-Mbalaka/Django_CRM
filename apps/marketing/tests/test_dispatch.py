@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -16,8 +17,8 @@ from functionalities.marketing.scheduling import dispatch_due_marketing
 class DispatchTests(TestCase):
     def setUp(self):
         User = get_user_model()
-        self.manager = User.objects.create_user(username="manager", role=User.Role.ADMIN)
-        self.reader = User.objects.create_user(username="reader", role=User.Role.STAFF)
+        self.manager = verified_user(User.objects,username="manager", role=User.Role.ADMIN)
+        self.reader = verified_user(User.objects,username="reader", role=User.Role.STAFF)
         self.contact = MarketingContact.objects.create(
             name="Recipient",
             email="person@example.test",
@@ -116,7 +117,7 @@ class SchedulerTests(TransactionTestCase):
 
     def setUp(self):
         User = get_user_model()
-        self.manager = User.objects.create_user(username="scheduler-manager", role=User.Role.ADMIN)
+        self.manager = verified_user(User.objects,username="scheduler-manager", role=User.Role.ADMIN)
 
     @patch("functionalities.marketing.dispatch.PROVIDERS")
     def test_due_messages_are_ordered_limited_and_not_sent_twice(self, providers):

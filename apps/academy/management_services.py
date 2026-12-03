@@ -41,24 +41,24 @@ def safe_remove(instance):
     if isinstance(instance, LearningPath) and instance.courses.exists():
         return _archive(instance, 'is_published')
     if isinstance(instance, Course) and (
-        instance.enrollments.exists() or instance.diagnostic_recommendations.exists()
+        instance.enrollments.model.all_companies.filter(course=instance).exists() or instance.diagnostic_recommendations.exists()
     ):
         return _archive(instance, 'is_published')
     if isinstance(instance, CourseModule) and (
-        instance.learner_progress.exists() or instance.quiz_attempts.exists()
+        instance.learner_progress.model.all_companies.filter(module=instance).exists() or instance.quiz_attempts.model.all_companies.filter(module=instance).exists()
     ):
         return _archive(instance, 'is_published')
-    if isinstance(instance, Diagnostic) and instance.submissions.exists():
+    if isinstance(instance, Diagnostic) and instance.submissions.model.all_companies.filter(diagnostic=instance).exists():
         return _archive(instance, 'is_published')
-    if isinstance(instance, DiagnosticQuestion) and instance.diagnostic.submissions.exists():
+    if isinstance(instance, DiagnosticQuestion) and instance.diagnostic.submissions.model.all_companies.filter(diagnostic=instance.diagnostic).exists():
         return _archive(instance, 'is_active')
-    if isinstance(instance, DiagnosticOption) and instance.question.diagnostic.submissions.exists():
+    if isinstance(instance, DiagnosticOption) and instance.question.diagnostic.submissions.model.all_companies.filter(diagnostic=instance.question.diagnostic).exists():
         return _archive(instance, 'is_active')
-    if isinstance(instance, DiagnosticRecommendation) and instance.diagnostic.submissions.exists():
+    if isinstance(instance, DiagnosticRecommendation) and instance.diagnostic.submissions.model.all_companies.filter(diagnostic=instance.diagnostic).exists():
         return _archive(instance, 'is_active')
-    if isinstance(instance, AcademyEvent) and instance.registrations.exists():
+    if isinstance(instance, AcademyEvent) and instance.registrations.model.all_companies.filter(event=instance).exists():
         return _archive(instance, 'is_published')
-    if isinstance(instance, MentorProfile) and instance.bookings.exists():
+    if isinstance(instance, MentorProfile) and (instance.bookings.model.all_companies.filter(mentor=instance).exists() or instance.approaches.exists()):
         return _archive(instance, 'is_active')
     if isinstance(instance, ForumPost):
         return _archive(instance, 'status', ForumPost.Status.HIDDEN)

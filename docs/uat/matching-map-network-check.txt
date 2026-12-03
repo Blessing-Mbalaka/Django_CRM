@@ -1,0 +1,11 @@
+Map diagnostics: {"errors":[],"tileStatuses":[],"failedRequests":[{"url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/5/18/18","reason":"net::ERR_NETWORK_ACCESS_DENIED"},{"url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/5/18/17","reason":"net::ERR_NETWORK_ACCESS_DENIED"},{"url":"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/5/19/17","reason":"net::ERR_NETWORK_ACCESS_DENIED"}],"status":"Map tiles could not load. You can still capture GPS or enter coordinates manually."}
+locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('.leaflet-tile-loaded').first() to be visible
+
+    at main (C:\Users\Bjmba\Desktop\Python WebApps\CRM\tests\browser\test_matching_map.cjs:58:62) {
+  log: [
+    "  - waiting for locator('.leaflet-tile-loaded').first() to be visible"
+  ],
+  name: 'TimeoutError'
+}

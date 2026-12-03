@@ -1,10 +1,12 @@
 from django.urls import reverse
+from apps.accounts.access_policy import filter_navigation
 
 
 # Inline paths adapted from the original SME prototype icon set. Keeping the
 # geometry in the server-owned registry makes every launcher independent of an
 # icon CDN and lets Academy reuse the exact same icon and URL contract.
 SME_ICON_PATHS = {
+    'bi-geo-alt': 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
     'bi-people': 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 11a3 3 0 1 0 0-6M15 21v-4a6 4 0 0 1 7-4',
     'bi-briefcase': 'M4 7h16v13H4zM9 7V4h6v3M4 12h16M10 12v2h4v-2',
     'bi-bag-check': 'M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2M9 14l2 2 4-4',
@@ -96,15 +98,17 @@ def _direct_item(label, icon, url, description, **extra):
 
 
 def get_academy_primary_tools(user):
-    """Return the six canonical applications shown by the Academy launcher."""
-    return [
+    """Return the canonical applications shown by the Academy launcher."""
+    return filter_navigation([
         _item('Invoicing', 'bi-receipt', 'billing:invoices', 'Create invoices and record customer payments.'),
         _item('Inventory', 'bi-boxes', 'inventory:inventory', 'Monitor stock, movements, availability and reorder levels.'),
         _item('Project Management', 'bi-kanban', 'tasks:board', 'Plan projects and move work through collaborative boards.'),
         _item('Marketing', 'bi-megaphone', 'marketing:index', 'Plan campaigns, publish content and manage channel delivery.'),
         _item('CRM', 'bi-people', 'clients:list', 'Manage customers and the business tools connected to them.'),
         _item('Documents', 'bi-folder2-open', 'documents:library', 'Store controlled documents, folders and file versions.'),
-    ]
+        _item('SME Bot & Agent Studio', 'bi-cpu', 'ai:studio', 'Configure company agents and ask questions using live SME data and verified sources.'),
+        _item('Find SMEs', 'bi-geo-alt', 'find_smes:index', 'Find businesses on the map, filter by province or service and navigate to nearby SMEs.'),
+    ], user)
 
 
 def get_crm_navigation(user):
@@ -115,6 +119,7 @@ def get_crm_navigation(user):
             'label': 'Customers & Revenue',
             'items': [
                 _item('Customers', 'bi-people', 'clients:list', 'Keep customer profiles, ownership and relationship information together.'),
+                _item('Find SMEs', 'bi-geo-alt', 'find_smes:index', 'Explore the SME directory, nearby businesses and travel directions.'),
                 _item('Engagements', 'bi-briefcase', 'engagements:list', 'Track opportunities, active work, owners and engagement progress.'),
                 _item('Sales Orders', 'bi-bag-check', 'sales:orders', 'Create, confirm, fulfil and invoice customer orders.'),
             ],
@@ -145,6 +150,7 @@ def get_crm_navigation(user):
                 _item('Alerts', 'bi-bell', 'alerts:list', 'Review unresolved risks and operational warnings.'),
                 _item('Communication Health', 'bi-chat-dots', 'communication:health', 'Monitor relationship contact history and communication coverage.'),
                 _item('AI Insights', 'bi-cpu', 'ai:insights', 'Use assisted insights, forecasts and readiness indicators.'),
+                _item('SME Bot & Agent Studio', 'bi-cpu', 'ai:studio', 'Build company agents, review knowledge and run evidence-based advice.'),
             ],
         },
         {
@@ -175,6 +181,8 @@ def get_crm_navigation(user):
         groups[4]['items'].append(
             _item('System Admin', 'bi-shield-check', 'admin_panel:dashboard', 'Manage users, access and system settings.')
         )
+    for group in groups:
+        group['items'] = filter_navigation(group['items'], user)
     return [group for group in groups if group['items']]
 
 
@@ -220,6 +228,7 @@ def get_suite_navigation(user):
                 _item('Alerts', 'bi-bell', 'alerts:list', 'Review unresolved risks, overdue payments and operational warnings.'),
                 _item('Comms Health', 'bi-chat-dots', 'communication:health', 'Monitor relationship contact history and communication coverage.'),
                 _item('AI Insights', 'bi-cpu', 'ai:insights', 'Use rule-based intelligence, forecasts and readiness indicators.'),
+                _item('SME Bot & Agent Studio', 'bi-cpu', 'ai:studio', 'Configure your company advisor, verified sources, website policy and workflows.'),
             ],
         },
         {
@@ -258,6 +267,9 @@ def get_suite_navigation(user):
         'items': [_direct_item('API Explorer', 'bi-braces', '/api/v1/', 'Open the browsable REST API.', external=True)],
     })
     for group in groups:
+        group['items'] = filter_navigation(group['items'], user)
+        if 'catalogue_items' in group:
+            group['catalogue_items'] = filter_navigation(group['catalogue_items'], user)
         group['svg_path'] = SME_ICON_PATHS.get(group['icon'], DEFAULT_SME_ICON)
         group.setdefault('catalogue_items', group['items'])
-    return groups
+    return [group for group in groups if group['items'] or group.get('catalogue_items')]

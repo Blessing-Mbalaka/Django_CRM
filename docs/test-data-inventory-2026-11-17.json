@@ -1,0 +1,863 @@
+{
+  "companies": [
+    {
+      "name": "UAT Alpha Trading",
+      "code": "system-uat-alpha",
+      "active": true
+    },
+    {
+      "name": "UAT Bravo Consulting",
+      "code": "system-uat-bravo",
+      "active": true
+    }
+  ],
+  "models": {
+    "companies.CompanyIntegration": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "companies.EmailNotification": {
+      "system-uat-alpha": 18,
+      "system-uat-bravo": 4
+    },
+    "accounts.User": {
+      "system-uat-alpha": 9,
+      "system-uat-bravo": 9
+    },
+    "accounts.EmailVerification": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "accounts.EmployeeInvitation": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "accounts.UserToolAccess": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 3
+    },
+    "accounts.ToolAccessAudit": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "accounts.MentorIdentity": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "staff.StaffProfile": {
+      "system-uat-alpha": 4,
+      "system-uat-bravo": 4
+    },
+    "centres.Centre": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "clients.Client": {
+      "system-uat-alpha": 7,
+      "system-uat-bravo": 5
+    },
+    "engagements.Engagement": {
+      "system-uat-alpha": 4,
+      "system-uat-bravo": 4
+    },
+    "finance.FinancialRecord": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 2
+    },
+    "alerts.Alert": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "communication.CommunicationLog": {
+      "system-uat-alpha": 4,
+      "system-uat-bravo": 4
+    },
+    "documents.DocumentLibrary": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "documents.Folder": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "documents.Document": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "documents.DocumentVersion": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "documents.DocumentActivity": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "tasks.Board": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 1
+    },
+    "tasks.BoardColumn": {
+      "system-uat-alpha": 6,
+      "system-uat-bravo": 3
+    },
+    "tasks.Task": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 1
+    },
+    "tasks.TaskComment": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "tasks.TaskActivity": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "tasks.TaskAttachment": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "tasks.Project": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "tasks.ProjectNotification": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "billing.NumberSequence": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "billing.Invoice": {
+      "system-uat-alpha": 6,
+      "system-uat-bravo": 2
+    },
+    "billing.InvoiceLine": {
+      "system-uat-alpha": 8,
+      "system-uat-bravo": 4
+    },
+    "billing.Payment": {
+      "system-uat-alpha": 7,
+      "system-uat-bravo": 1
+    },
+    "billing.InvoicingProfile": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "billing.BillingCustomer": {
+      "system-uat-alpha": 7,
+      "system-uat-bravo": 0
+    },
+    "expenses.ExpenseCategory": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 1
+    },
+    "expenses.Expense": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 1
+    },
+    "expenses.ExpenseApproval": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "accounting.Account": {
+      "system-uat-alpha": 14,
+      "system-uat-bravo": 13
+    },
+    "accounting.AccountingPeriod": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "accounting.JournalEntry": {
+      "system-uat-alpha": 19,
+      "system-uat-bravo": 1
+    },
+    "accounting.JournalLine": {
+      "system-uat-alpha": 48,
+      "system-uat-bravo": 2
+    },
+    "accounting.BankStatement": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "accounting.BankStatementLine": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "products.Product": {
+      "system-uat-alpha": 32,
+      "system-uat-bravo": 30
+    },
+    "inventory.InventoryCategory": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "inventory.InventorySettings": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "inventory.StockLocation": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 1
+    },
+    "inventory.StockMovement": {
+      "system-uat-alpha": 121,
+      "system-uat-bravo": 116
+    },
+    "inventory.ReorderRule": {
+      "system-uat-alpha": 25,
+      "system-uat-bravo": 25
+    },
+    "inventory.ProductInventoryProfile": {
+      "system-uat-alpha": 25,
+      "system-uat-bravo": 25
+    },
+    "purchasing.Supplier": {
+      "system-uat-alpha": 10,
+      "system-uat-bravo": 8
+    },
+    "purchasing.PurchaseSequence": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "purchasing.PurchaseOrder": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 1
+    },
+    "purchasing.PurchaseOrderLine": {
+      "system-uat-alpha": 15,
+      "system-uat-bravo": 14
+    },
+    "purchasing.GoodsReceipt": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 1
+    },
+    "purchasing.GoodsReceiptLine": {
+      "system-uat-alpha": 15,
+      "system-uat-bravo": 14
+    },
+    "purchasing.SupplierBill": {
+      "system-uat-alpha": 2,
+      "system-uat-bravo": 1
+    },
+    "purchasing.SupplierPayment": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "sales.SalesSequence": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "sales.SalesOrder": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 1
+    },
+    "sales.SalesOrderLine": {
+      "system-uat-alpha": 5,
+      "system-uat-bravo": 3
+    },
+    "sales.Fulfilment": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 1
+    },
+    "sales.FulfilmentLine": {
+      "system-uat-alpha": 5,
+      "system-uat-bravo": 3
+    },
+    "payroll.PayrollEmployee": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "payroll.PayRun": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "payroll.Payslip": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "academy.CourseEnrollment": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.ModuleProgress": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.QuizAttempt": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.Certificate": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.DiagnosticSubmission": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.EventRegistration": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.MentorshipBooking": {
+      "system-uat-alpha": 4,
+      "system-uat-bravo": 1
+    },
+    "academy.Conversation": {
+      "system-uat-alpha": 3,
+      "system-uat-bravo": 0
+    },
+    "academy.ChatMessage": {
+      "system-uat-alpha": 4,
+      "system-uat-bravo": 0
+    },
+    "academy.ForumPost": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "academy.ForumReply": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.MarketingCampaign": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "marketing.MarketingAdvert": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.MarketingContent": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.MarketingContact": {
+      "system-uat-alpha": 5,
+      "system-uat-bravo": 5
+    },
+    "marketing.MarketingLead": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 1
+    },
+    "marketing.MarketingActivity": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.MarketingMetric": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.BrandKit": {
+      "system-uat-alpha": 1,
+      "system-uat-bravo": 0
+    },
+    "marketing.OutboundMessage": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.DeliveryAttempt": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    },
+    "marketing.ProviderWebhookEvent": {
+      "system-uat-alpha": 0,
+      "system-uat-bravo": 0
+    }
+  },
+  "logins": [
+    {
+      "company": "system-uat-alpha",
+      "username": "uat.admin",
+      "role": "admin",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "manage",
+        "tasks": "manage",
+        "clients": "manage",
+        "engagements": "manage",
+        "documents": "manage",
+        "communication": "manage",
+        "expenses": "manage",
+        "accounting": "manage",
+        "finance": "manage",
+        "billing": "manage",
+        "inventory": "manage",
+        "products": "manage",
+        "purchasing": "manage",
+        "sales": "manage",
+        "analytics": "manage",
+        "ai": "manage",
+        "alerts": "manage",
+        "centres": "manage",
+        "payroll": "manage"
+      }
+    },
+    {
+      "company": "system-uat-alpha",
+      "username": "uat.viewer",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "view",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-alpha",
+      "username": "uat.worker",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "manage",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-alpha",
+      "username": "uat.staff",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-alpha",
+      "username": "uat.peer",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-bravo",
+      "username": "uat.admin",
+      "role": "admin",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "manage",
+        "tasks": "manage",
+        "clients": "manage",
+        "engagements": "manage",
+        "documents": "manage",
+        "communication": "manage",
+        "expenses": "manage",
+        "accounting": "manage",
+        "finance": "manage",
+        "billing": "manage",
+        "inventory": "manage",
+        "products": "manage",
+        "purchasing": "manage",
+        "sales": "manage",
+        "analytics": "manage",
+        "ai": "manage",
+        "alerts": "manage",
+        "centres": "manage",
+        "payroll": "manage"
+      }
+    },
+    {
+      "company": "system-uat-bravo",
+      "username": "uat.viewer",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "view",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-bravo",
+      "username": "uat.worker",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "manage",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-bravo",
+      "username": "uat.staff",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    },
+    {
+      "company": "system-uat-bravo",
+      "username": "uat.peer",
+      "role": "staff",
+      "active": true,
+      "verified": true,
+      "documented_password_valid": true,
+      "permissions": {
+        "marketing": "view",
+        "tasks": "manage",
+        "clients": "view",
+        "engagements": "view",
+        "documents": "manage",
+        "communication": "view",
+        "expenses": "none",
+        "accounting": "none",
+        "finance": "none",
+        "billing": "none",
+        "inventory": "none",
+        "products": "none",
+        "purchasing": "none",
+        "sales": "none",
+        "analytics": "none",
+        "ai": "none",
+        "alerts": "none",
+        "centres": "none",
+        "payroll": "none"
+      }
+    }
+  ],
+  "snapshot_date": "2026-11-17",
+  "environment": "Isolated local UAT at http://127.0.0.1:5052; current records, not a promise of complete fixture coverage",
+  "transactions": [
+    {
+      "company": "system-uat-alpha",
+      "kind": "Customer invoice",
+      "reference": "DEMO-INV-0001",
+      "status": "Part Paid",
+      "currency": "ZAR",
+      "total": "89700.00",
+      "paid": "10000",
+      "balance": "79700.00"
+    },
+    {
+      "company": "system-uat-alpha",
+      "kind": "Purchase order",
+      "reference": "DEMO-PO-0001",
+      "status": "Received",
+      "currency": "ZAR",
+      "total": "1212940.00"
+    },
+    {
+      "company": "system-uat-alpha",
+      "kind": "Sales order",
+      "reference": "DEMO-SO-0001",
+      "status": "Fulfilled",
+      "currency": "ZAR",
+      "total": "89700.00"
+    },
+    {
+      "company": "system-uat-alpha",
+      "kind": "Supplier bill",
+      "reference": "DEMO-CCS-1042",
+      "status": "Part Paid",
+      "currency": "ZAR",
+      "total": "1394881.00",
+      "paid": "50000",
+      "balance": "1344881.00"
+    },
+    {
+      "company": "system-uat-alpha",
+      "kind": "Payment",
+      "reference": "DEMO-EFT-INV-0001",
+      "status": "Recorded",
+      "currency": "ZAR",
+      "amount": "10000.00"
+    },
+    {
+      "company": "system-uat-alpha",
+      "kind": "Supplier Payment",
+      "reference": "DEMO-EFT-PO-0001",
+      "status": "Recorded",
+      "currency": "ZAR",
+      "amount": "50000.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Customer invoice",
+      "reference": "BRAVO-SECRET-INVOICE",
+      "status": "Draft",
+      "currency": "ZAR",
+      "total": "575.00",
+      "paid": "0.00",
+      "balance": "575.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Customer invoice",
+      "reference": "DEMO-INV-0001",
+      "status": "Part Paid",
+      "currency": "ZAR",
+      "total": "89700.00",
+      "paid": "10000",
+      "balance": "79700.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Purchase order",
+      "reference": "DEMO-PO-0001",
+      "status": "Received",
+      "currency": "ZAR",
+      "total": "1212940.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Sales order",
+      "reference": "DEMO-SO-0001",
+      "status": "Fulfilled",
+      "currency": "ZAR",
+      "total": "89700.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Supplier bill",
+      "reference": "DEMO-CCS-1042",
+      "status": "Part Paid",
+      "currency": "ZAR",
+      "total": "1394881.00",
+      "paid": "50000",
+      "balance": "1344881.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Payment",
+      "reference": "DEMO-EFT-INV-0001",
+      "status": "Recorded",
+      "currency": "ZAR",
+      "amount": "10000.00"
+    },
+    {
+      "company": "system-uat-bravo",
+      "kind": "Supplier Payment",
+      "reference": "DEMO-EFT-PO-0001",
+      "status": "Recorded",
+      "currency": "ZAR",
+      "amount": "50000.00"
+    }
+  ],
+  "mentor": {
+    "name": "Nandi Calendar",
+    "email": "calendar.mentor@example.test",
+    "active": true,
+    "verified": true,
+    "approved": true,
+    "visible": true,
+    "documented_password_valid": true
+  },
+  "mentor_slots": [
+    {
+      "date": "2026-11-24",
+      "time_sast": "10:00\u201311:00",
+      "state": "Reserved or past"
+    },
+    {
+      "date": "2026-11-24",
+      "time_sast": "11:00\u201312:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-24",
+      "time_sast": "13:00\u201314:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-25",
+      "time_sast": "10:00\u201311:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-25",
+      "time_sast": "11:00\u201312:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-25",
+      "time_sast": "13:00\u201314:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-26",
+      "time_sast": "10:00\u201311:00",
+      "state": "Reserved or past"
+    },
+    {
+      "date": "2026-11-26",
+      "time_sast": "11:00\u201312:00",
+      "state": "Available"
+    },
+    {
+      "date": "2026-11-26",
+      "time_sast": "13:00\u201314:00",
+      "state": "Withdrawn"
+    }
+  ],
+  "shared_academy": {
+    "LearningPath": 9,
+    "LearningPath_uat_examples": [
+      "UAT Business Basics"
+    ],
+    "Course": 73,
+    "Course_uat_examples": [
+      "UAT Cash Flow Essentials"
+    ],
+    "CourseModule": 649,
+    "CourseModule_uat_examples": [],
+    "AcademyResource": 2,
+    "AcademyResource_uat_examples": [
+      "UAT Cash Flow Checklist"
+    ],
+    "AcademyEvent": 2,
+    "AcademyEvent_uat_examples": [
+      "UAT Growth Workshop",
+      "UAT One-seat Clinic"
+    ],
+    "FundingOpportunity": 1,
+    "FundingOpportunity_uat_examples": [
+      "UAT Funding Readiness"
+    ],
+    "Diagnostic": 2,
+    "Diagnostic_uat_examples": [
+      "UAT Business Check"
+    ]
+  }
+}

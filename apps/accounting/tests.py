@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from decimal import Decimal
 
 from django.utils import timezone
@@ -17,7 +18,7 @@ from .models import Account, AccountingPeriod, BankStatement, JournalEntry
 
 class AccountingApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='accountant', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='accountant', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.bank = Account.objects.create(code='1000', name='Bank', account_type=Account.Type.ASSET, system_role=Account.SystemRole.BANK)
         self.sales = Account.objects.create(code='4000', name='Sales', account_type=Account.Type.REVENUE)
@@ -106,7 +107,7 @@ class AccountingApiTests(APITestCase):
 
 class AutomaticPostingTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='posting-manager', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='posting-manager', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.customer = Client.objects.create(name='Posting Customer')
         for code, name, account_type, role in [
@@ -158,7 +159,7 @@ class AutomaticPostingTests(APITestCase):
 
 class CanonicalFinancialIntegrationTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='canonical-ceo', password='test-pass-123', role=User.Role.CEO)
+        self.user = verified_user(User.objects,username='canonical-ceo', password='test-pass-123', role=User.Role.CEO)
         self.client.force_authenticate(self.user)
         self.customer = Client.objects.create(name='Canonical Customer')
         self.location = StockLocation.objects.create(code='CANON', name='Canonical stock')
@@ -219,7 +220,7 @@ class CanonicalFinancialIntegrationTests(APITestCase):
         paid_expense = self.client.post(f"/api/v1/expenses/{expense['id']}/pay/", {'paid_on': today}, format='json')
         self.assertEqual(paid_expense.data['status'], 'paid')
 
-        staff = User.objects.create_user(username='canonical-staff', role=User.Role.STAFF)
+        staff = verified_user(User.objects,username='canonical-staff', role=User.Role.STAFF)
         employee = self.client.post('/api/v1/payroll-employees/', {'user': staff.id, 'employee_number': 'CAN-E1', 'monthly_basic': '1000.00'}, format='json').data
         pay_run = self.client.post('/api/v1/pay-runs/', {'period_start': today.replace(day=1), 'period_end': today, 'payment_date': today, 'initial_payslip': {'employee': employee['id'], 'basic_salary': '1000.00', 'paye': '100.00', 'uif_employee': '10.00', 'uif_employer': '10.00'}}, format='json').data
         self.client.post(f"/api/v1/pay-runs/{pay_run['id']}/approve/", {}, format='json')
@@ -239,7 +240,7 @@ class CanonicalFinancialIntegrationTests(APITestCase):
 
 class FinancialReportingTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='report-user', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='report-user', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.bank = Account.objects.create(code='1000', name='Bank', account_type=Account.Type.ASSET)
         self.equity = Account.objects.create(code='3000', name='Capital', account_type=Account.Type.EQUITY)
@@ -276,7 +277,7 @@ class FinancialReportingTests(APITestCase):
 
 class BankReconciliationTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='reconcile-user', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='reconcile-user', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.bank = Account.objects.create(code='1000', name='Bank', account_type=Account.Type.ASSET, system_role=Account.SystemRole.BANK)
         self.sales = Account.objects.create(code='4000', name='Sales', account_type=Account.Type.REVENUE)

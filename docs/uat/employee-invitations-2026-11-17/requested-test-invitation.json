@@ -1,0 +1,12 @@
+{
+  "recipient": "bjmbalaka@gmail.com",
+  "company_name": "Employee Invitation Test",
+  "company_code": "employee-invitation-test-20261117",
+  "username": "bj.staff",
+  "role": "General Staff",
+  "status": "sent",
+  "attempts": 1,
+  "origin": "http://127.0.0.1:5051",
+  "sent_at": "2026-11-17 17:28:52.678257+00:00",
+  "expires_at": "2026-11-20 17:28:46.834122+00:00"
+}

@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
@@ -36,7 +37,7 @@ class InventoryMetadataTests(TestCase):
 
 class InventoryServiceTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='service-stock', password='test-pass-123')
+        self.user = verified_user(User.objects,username='service-stock', password='test-pass-123')
         self.product = Product.objects.create(sku='SERVICE-1', name='Service stock', product_type=Product.Type.STOCK, cost_price='12.50')
         self.location = StockLocation.objects.create(code='SVC', name='Service location')
 
@@ -50,7 +51,7 @@ class InventoryServiceTests(TestCase):
 
 class InventoryQueryTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='query-stock', password='test-pass-123')
+        self.user = verified_user(User.objects,username='query-stock', password='test-pass-123')
         self.product = Product.objects.create(sku='QUERY-1', name='Query stock', product_type=Product.Type.STOCK, cost_price='10.00')
         self.location = StockLocation.objects.create(code='QUERY', name='Query location')
 
@@ -82,7 +83,7 @@ class InventoryReportTests(InventoryQueryTests):
 
 class InventoryApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='stock-manager', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='stock-manager', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.product = Product.objects.create(sku='WIDGET-1', name='Widget', product_type=Product.Type.STOCK)
         self.location = StockLocation.objects.create(code='MAIN', name='Main warehouse')
@@ -107,8 +108,8 @@ class InventoryApiTests(APITestCase):
 
 class InventoryWorkspaceApiTests(APITestCase):
     def setUp(self):
-        self.manager = User.objects.create_user(username='inventory-director', password='test-pass-123', role=User.Role.DIRECTOR)
-        self.reader = User.objects.create_user(username='inventory-reader', password='test-pass-123', role=User.Role.STAFF)
+        self.manager = verified_user(User.objects,username='inventory-director', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.reader = verified_user(User.objects,username='inventory-reader', password='test-pass-123', role=User.Role.STAFF)
         self.location = StockLocation.objects.create(code='API', name='API warehouse')
         self.client.force_authenticate(self.manager)
 
@@ -126,9 +127,9 @@ class InventoryWorkspaceApiTests(APITestCase):
         self.assertEqual(updated.data['business_name'], 'API Business')
         self.assertEqual(self.client.get('/api/v1/inventory/backup/').status_code, status.HTTP_200_OK)
 
-    def test_reader_can_read_but_cannot_mutate(self):
+    def test_reader_cannot_read_valuations_or_mutate(self):
         self.client.force_authenticate(self.reader)
-        self.assertEqual(self.client.get('/api/v1/inventory/summary/').status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get('/api/v1/inventory/summary/').status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(self.client.post('/api/v1/inventory-categories/', {'name': 'Denied'}, format='json').status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(self.client.get('/api/v1/inventory/backup/').status_code, status.HTTP_403_FORBIDDEN)
 
@@ -150,7 +151,7 @@ class InventoryWorkspaceApiTests(APITestCase):
 
 class InventoryWorkspaceTemplateTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='inventory-shell', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='inventory-shell', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_login(self.user)
 
     def test_complete_inventory_workspace_shell_renders(self):

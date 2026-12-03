@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Employee tool access{% endblock %}
+{% block content %}
+<h1>Tool access for {{ member.get_full_name|default:member.username }}</h1>
+<p>{{ request.company.name }} · {{ member.get_role_display }}. Grant several tools independently. Manage includes View. Payroll is always a separate permission.</p>
+<p>These settings do not grant company administration, change company membership, or bypass project/document ownership and approval rules. No access also overrides a role's usual tool access.</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}<div class="row g-3">{% for field in form %}<div class="col-md-6"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div><button class="btn-uj mt-3" type="submit">Save tool access</button> <a href="{% url 'accounts:company_users' %}">Back to team</a></form>
+<h2 class="mt-4">Recent permission changes</h2><ul>{% for entry in audit %}<li>{{ entry.created_at }} · {{ entry.actor.username }} · {{ entry.tool }}: {{ entry.old_level }} → {{ entry.new_level }}</li>{% empty %}<li>No individual overrides saved.</li>{% endfor %}</ul>
+{% endblock %}

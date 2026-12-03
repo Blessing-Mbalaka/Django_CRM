@@ -1,0 +1,12 @@
+{
+  "results": [
+    "PASS admin sets Marketing Manage, Accounting View, Projects Manage and Payroll No access for the same employee.",
+    "PASS staff creates a Marketing campaign using the UI and it persists after reload.",
+    "PASS non-original company brand edits save correctly.",
+    "PASS Accounting View permits reads but rejects create; Payroll remains denied.",
+    "PASS project creation, assignment, task creation, coworker completion and reload persistence.",
+    "PASS revoking Marketing blocks the existing employee session immediately.",
+    "PASS all 20 main tool pages load for company administrator. External delivery actions were not triggered."
+  ],
+  "errors": []
+}

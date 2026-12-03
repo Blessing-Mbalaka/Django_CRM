@@ -1,0 +1,725 @@
+Creating test database for alias 'default'...
+
+EEEEE.EEEEEE
+======================================================================
+ERROR: test_failure_retries_then_becomes_visible_failure (apps.ai.test_background.BackgroundTests.test_failure_retries_then_becomes_visible_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_background.py", line 17, in setUp
+    AIConfiguration.objects.create(company=self.company, provider='local')
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_ollama_response_is_validated (apps.ai.test_background.BackgroundTests.test_ollama_response_is_validated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_background.py", line 17, in setUp
+    AIConfiguration.objects.create(company=self.company, provider='local')
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_revoked_user_cannot_execute_queued_work (apps.ai.test_background.BackgroundTests.test_revoked_user_cannot_execute_queued_work)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_background.py", line 17, in setUp
+    AIConfiguration.objects.create(company=self.company, provider='local')
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_run_completes_and_job_payload_is_cleared (apps.ai.test_background.BackgroundTests.test_run_completes_and_job_payload_is_cleared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_background.py", line 17, in setUp
+    AIConfiguration.objects.create(company=self.company, provider='local')
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_seed_is_idempotent_and_isolated (apps.ai.test_studio.SeedTests.test_seed_is_idempotent_and_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: ai_aiconfiguration.embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\test\utils.py", line 458, in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 336, in test_seed_is_idempotent_and_isolated
+    call_command('seed_sme_bot', stdout=io.StringIO())
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\core\management\__init__.py", line 195, in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\core\management\base.py", line 464, in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\management\commands\seed_sme_bot.py", line 57, in handle
+    self.seed_company(company, admin, scale)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\management\commands\seed_sme_bot.py", line 89, in seed_company
+    AIConfiguration.objects.get_or_create(company=company, defaults={'provider': 'local', 'web_enabled': False})
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 987, in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 635, in get
+    num = len(clone)
+          ^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 372, in __len__
+    self._fetch_all()
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\tenancy.py", line 90, in _fetch_all
+    return super()._fetch_all()
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 2000, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 95, in __iter__
+    results = compiler.execute_sql(
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1624, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 122, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: no such column: ai_aiconfiguration.embedding_model
+
+======================================================================
+ERROR: setUpClass (apps.ai.test_studio.StudioTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_knowledgesource has no column named domain_id
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 50, in setUpTestData
+    cls.source = ingest_source(cls.admin, {'title': 'Alpha procedure', 'kind': 'procedure', 'license': 'Internal permission', 'rights_confirmed': True}, [('text', 'Alpha invoice collection procedure: review overdue balances every Friday. Reconcile customer payments and ledger records before issuing reminders.')])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 81, in inner
+    return func(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\functionalities\ai\knowledge.py", line 104, in ingest_source
+    source = KnowledgeSource.objects.create(company_id=user.company_id, uploaded_by=user, cleaned_text=combined,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_knowledgesource has no column named domain_id
+
+======================================================================
+ERROR: test_all_dns_addresses_checked (apps.ai.test_studio.WebsitePolicyTests.test_all_dns_addresses_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 285, in setUp
+    AIConfiguration.objects.create(company=self.company, web_enabled=True)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_allowed_html_fetch_removes_navigation_and_scripts (apps.ai.test_studio.WebsitePolicyTests.test_allowed_html_fetch_removes_navigation_and_scripts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 285, in setUp
+    AIConfiguration.objects.create(company=self.company, web_enabled=True)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_exact_hostname_scheme_port_credentials_and_ip_checks (apps.ai.test_studio.WebsitePolicyTests.test_exact_hostname_scheme_port_credentials_and_ip_checks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 285, in setUp
+    AIConfiguration.objects.create(company=self.company, web_enabled=True)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_redirect_to_unapproved_host_blocked (apps.ai.test_studio.WebsitePolicyTests.test_redirect_to_unapproved_host_blocked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 285, in setUp
+    AIConfiguration.objects.create(company=self.company, web_enabled=True)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+======================================================================
+ERROR: test_website_policy_company_specific (apps.ai.test_studio.WebsitePolicyTests.test_website_policy_company_specific)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\ai\test_studio.py", line 285, in setUp
+    AIConfiguration.objects.create(company=self.company, web_enabled=True)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 669, in create
+    obj.save(force_insert=True, using=self.db)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\companies\models.py", line 58, in save
+    return super().save(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 874, in save
+    self.save_base(
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 966, in save_base
+    updated = self._save_table(
+              ^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1169, in _save_table
+    results = self._do_insert(
+              ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\base.py", line 1220, in _do_insert
+    return manager._insert(
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\query.py", line 1918, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1925, in execute_sql
+    cursor.execute(sql, params)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\utils.py", line 94, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\db\backends\sqlite3\base.py", line 359, in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+django.db.utils.OperationalError: table ai_aiconfiguration has no column named embedding_model
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.834s
+
+FAILED (errors=11)
+Destroying test database for alias 'default'...
+
+Found 34 test(s).
+System check identified no issues (1 silenced).

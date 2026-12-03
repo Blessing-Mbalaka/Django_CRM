@@ -1,0 +1,12 @@
+Provider: ollama_tinyllama_rag Elapsed seconds: 5.3
+Question: When should overdue invoices be reviewed?
+
+Evidence:
+[TEST2] Synthetiic invoice policy (test paragraph): Overdue invoices should be reviewed every Friday.
+
+Question: When should overdue invoices be reviewed?
+
+Answer: Overdue invoices should be reviewed every Friday.
+
+Retrieved evidence:
+[TEST1] Synthetic invoice policy (test paragraph): Overdue invoices should be reviewed every Friday.

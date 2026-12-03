@@ -1,0 +1,15 @@
+<dialog class="mentor-dialog" id="mentor-details-{{ mentor.pk }}" aria-labelledby="mentor-title-{{ mentor.pk }}">
+  <div class="mentor-dialog-heading">
+    <div><span class="matching-status">{{ mentor.get_mentor_type_display }}</span><h2 id="mentor-title-{{ mentor.pk }}">{{ mentor }}</h2></div>
+    <form method="dialog"><button class="mentor-dialog-close" aria-label="Close mentor details" title="Close">&times;</button></form>
+  </div>
+  <p class="mentor-location">{{ mentor.location|default:'Location not provided' }}</p>
+  <dl class="mentor-facts">
+    <div><dt>Specialist support</dt><dd>{{ mentor.technical_expertise|default:mentor.expertise|default:'Not provided' }}</dd></div>
+    <div><dt>{% if mentor.mentor_type == 'academic' %}Academic discipline{% else %}Industry{% endif %}</dt><dd>{% if mentor.mentor_type == 'academic' %}{{ mentor.academic_discipline|default:'Not provided' }}{% else %}{{ mentor.industry_sector|default:mentor.industries|default:'Not provided' }}{% endif %}</dd></div>
+    <div><dt>Years of experience</dt><dd>{{ mentor.years_of_experience|default_if_none:'Not provided' }}</dd></div>
+  </dl>
+  {% if mentor.biography %}<h3>About this mentor</h3><div class="mentor-detail-text">{{ mentor.biography|linebreaksbr }}</div>{% endif %}
+  {% if mentor.experience %}<h3>Experience</h3><div class="mentor-detail-text">{{ mentor.experience|linebreaksbr }}</div>{% endif %}
+  <div class="matching-actions mt-4"><a class="btn btn-outline-success" href="{% url 'academy:mentor_matching_profile' mentor.pk %}">Full mentor profile</a><form method="dialog"><button class="btn btn-success">Done</button></form></div>
+</dialog>

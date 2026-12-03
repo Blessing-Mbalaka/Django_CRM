@@ -68,6 +68,7 @@ def academy_index(request):
         'academy_forum_replies_url': _api_v1('academy-forum-reply-list'),
         'academy_tools': academy_tools,
         'can_manage_academy': can_manage,
+        'is_mentor': hasattr(request.user, 'mentor_profile'),
         'academy_management_data': management_data,
     })
     response.headers['Content-Security-Policy'] = (

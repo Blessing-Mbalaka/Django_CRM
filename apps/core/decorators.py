@@ -24,7 +24,11 @@ def role_required(*allowed_roles):
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped(request, *args, **kwargs):
-            if request.user.is_superuser or request.user.role in allowed_roles:
+            from apps.accounts.access_policy import TOOLS, can_manage_tool
+            module = view_func.__module__.split('.')
+            tool = module[1] if len(module) > 1 and module[0] == 'apps' else ''
+            granted = tool in TOOLS and can_manage_tool(request.user, tool)
+            if granted or request.user.is_superuser or request.user.role in allowed_roles:
                 return view_func(request, *args, **kwargs)
             messages.error(
                 request,

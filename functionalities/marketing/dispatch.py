@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
+from apps.companies.tenancy import company_context
 
 from apps.marketing.models import DeliveryAttempt, OutboundMessage
 
@@ -11,7 +12,7 @@ from .providers.base import ProviderError
 from .providers.meta_facebook import publish_facebook_post
 from .providers.meta_instagram import publish_instagram_post
 from .providers.meta_whatsapp import send_whatsapp
-from .providers.twilio_email import send_email
+from .providers.smtp_email import send_email
 from .providers.twilio_sms import send_sms
 
 
@@ -19,7 +20,7 @@ MAX_ATTEMPTS = 3
 E164_PATTERN = re.compile(r"^\+[1-9]\d{7,14}$")
 MANAGER_ROLES = {"dean", "director", "admin"}
 PROVIDERS = {
-    OutboundMessage.Channel.EMAIL: ("twilio_email", send_email),
+    OutboundMessage.Channel.EMAIL: ("smtp_email", send_email),
     OutboundMessage.Channel.SMS: ("twilio_sms", send_sms),
     OutboundMessage.Channel.WHATSAPP: ("meta_whatsapp", send_whatsapp),
     OutboundMessage.Channel.FACEBOOK: ("meta_facebook", publish_facebook_post),
@@ -28,9 +29,8 @@ PROVIDERS = {
 
 
 def require_manager(actor):
-    if not actor or not getattr(actor, "is_authenticated", False) or (
-        not getattr(actor, "is_superuser", False) and getattr(actor, "role", "") not in MANAGER_ROLES
-    ):
+    from apps.accounts.access_policy import can_manage_tool
+    if not can_manage_tool(actor, 'marketing'):
         raise PermissionDenied("Marketing management permission is required.")
 
 
@@ -119,7 +119,10 @@ def dispatch_message(message_id):
     provider_name, adapter = PROVIDERS[message.channel]
     try:
         message.refresh_from_db()
-        result = adapter(message)
+        if not message.company.is_active:
+            raise ProviderError('The company has been deactivated.',retryable=False)
+        with company_context(message.company_id):
+            result = adapter(message)
     except ProviderError as exc:
         with transaction.atomic():
             DeliveryAttempt.objects.filter(pk=attempt.pk).update(

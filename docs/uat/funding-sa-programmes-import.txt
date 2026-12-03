@@ -1,0 +1,2 @@
+sa_programmes: failed; The public source could not be reached. Existing opportunities were retained.
+CommandError: Some sources could not be fully imported: sa_programmes. See the source history; successful imports were retained.

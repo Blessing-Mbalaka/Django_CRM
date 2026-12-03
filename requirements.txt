@@ -10,3 +10,9 @@ sqlparse==0.5.5
 twilio==9.11.1
 tzdata==2026.2
 django-environ==0.13.0
+
+cryptography==50.0.2
+
+reportlab==5.1.0
+pypdf>=5.9,<7
+qrcode[pil]==8.2

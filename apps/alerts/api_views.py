@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -29,7 +29,7 @@ class AlertViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
         if self.action in ('create', 'update', 'partial_update', 'destroy'):
             return [IsCEODirectorOrAdmin()]
-        return [IsAuthenticated()]
+        return [FinancialAccess()]
 
     def get_queryset(self):
         qs = super().get_queryset()

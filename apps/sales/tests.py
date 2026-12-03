@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import timedelta
 
 from django.utils import timezone
@@ -13,7 +14,7 @@ from apps.sales.models import SalesOrder
 
 class SalesApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='sales-manager', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='sales-manager', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.customer = Client.objects.create(name='Retail Customer')
         self.location = StockLocation.objects.create(code='SALE', name='Sales stock')

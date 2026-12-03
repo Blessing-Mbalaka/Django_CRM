@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "status": "PASS",
+      "detail": "Fresh mentor registers through the form, with email/password and no company code; account starts unverified, unapproved and hidden."
+    },
+    {
+      "status": "PASS",
+      "detail": "A correct password cannot bypass email verification; the unverified mentor cannot enter the academy."
+    },
+    {
+      "status": "PASS",
+      "detail": "Pending mentor is absent from both companies; a company administrator receives 403 when attempting global mentor approval."
+    },
+    {
+      "status": "PASS",
+      "detail": "Generated verification email links to the confirmation page; GET does not verify, confirmation POST verifies, and a reused link is rejected. Email was captured locally, not delivered to an external inbox."
+    },
+    {
+      "status": "PASS",
+      "detail": "Verified but unapproved mentor can prepare two dated slots, including adjacent sessions; the slots remain unbookable and self-approval is denied."
+    },
+    {
+      "status": "PASS",
+      "detail": "Platform reviewer approves through Manage Academy; keeping visibility off still prevents directory exposure and queues the approval notification."
+    },
+    {
+      "status": "PASS",
+      "detail": "Reviewer makes the approved mentor visible; the same profile and published slots become available to Alpha and Bravo."
+    },
+    {
+      "status": "PASS",
+      "detail": "Alpha staff books the freshly onboarded mentor; booking persists and another company cannot read it through a forged company query."
+    },
+    {
+      "status": "PASS",
+      "detail": "Hiding an approved mentor immediately blocks new calendar access and forged booking requests; reviewer restores visibility for the demo."
+    },
+    {
+      "status": "PASS",
+      "detail": "Fresh mentor signs in, accepts the first booking and exchanges private messages with the learner; this completes onboarding into real use."
+    },
+    {
+      "status": "PASS",
+      "detail": "Bravo staff independently books the second slot; Alpha cannot read Bravo’s booking, and visibility toggles do not duplicate the approval notification."
+    },
+    {
+      "status": "PASS",
+      "detail": "No browser script errors were observed during the fresh onboarding workflow."
+    }
+  ],
+  "errors": []
+}

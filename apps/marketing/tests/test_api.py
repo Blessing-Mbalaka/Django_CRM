@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import patch
@@ -15,8 +16,8 @@ from apps.marketing.models import BrandKit, MarketingCampaign, MarketingContact,
 class MarketingApiTests(APITestCase):
     def setUp(self):
         User = get_user_model()
-        self.manager = User.objects.create_user(username="api-manager", role=User.Role.ADMIN)
-        self.reader = User.objects.create_user(username="api-reader", role=User.Role.STAFF)
+        self.manager = verified_user(User.objects,username="api-manager", role=User.Role.ADMIN)
+        self.reader = verified_user(User.objects,username="api-reader", role=User.Role.STAFF)
 
     def campaign_payload(self, **overrides):
         payload = {
@@ -103,8 +104,8 @@ class MarketingApiTests(APITestCase):
         self.assertEqual(analytics["roas"], 4.0)
 
     @override_settings(
-        TWILIO_EMAIL_API_KEY="SK", TWILIO_EMAIL_API_SECRET="secret",
-        TWILIO_EMAIL_FROM_ADDRESS="sender@example.test", TWILIO_EMAIL_FROM_NAME="Business",
+        EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend", EMAIL_HOST="smtp.example.test",
+        DEFAULT_FROM_EMAIL="System <sender@example.test>",
     )
     @patch("apps.marketing.api_views.dispatch_message")
     def test_preview_send_schedule_retry_and_cancel_actions(self, dispatch):

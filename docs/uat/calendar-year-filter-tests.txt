@@ -1,0 +1,1 @@
+PASS: all 55 events; 2026/2027 selection; type filters 17/17/19; search/reset; pagination; month/week; cross-year events; mobile layout; no JavaScript errors.

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Find SMEs{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'sme/find_smes/explorer.css' %}">{% endblock %}
+{% block content %}<div id="sme-explorer" data-preference-scope="{{ request.user.company_id }}:{{ request.user.pk }}">{% csrf_token %}
+
+<header>
+  <strong>Find SMEs</strong>
+  <button id="toolsToggle" type="button">☰ Data tools</button>
+  <div class="tools" id="tools">
+    <input id="search" placeholder="Search business or area">
+    <button onclick="FindSMEs.load()">Search</button>
+    {% if can_import %}<input id="file" type="file" accept=".csv">
+    <button onclick="FindSMEs.upload()">Import CSV</button>
+    <button onclick="location.href='/find-smes/api/template.csv'">CSV template</button>
+    {% endif %}
+    <a href="{% url 'find_smes:my-business' %}" style="color:white">Add / update my business</a>
+    <label>Radius (m) <input id="radius" type="number" min="100" max="20000" value="2000" style="width:85px"></label>
+    <button onclick="FindSMEs.afrigis()">Find nearby via AfriGIS</button>
+    <button onclick="FindSMEs.enrich()">Enrich results &amp; map</button>
+    <button onclick="FindSMEs.exportLive()">Export live results CSV</button>
+  </div>
+</header>
+<div id="info">Loading local businesses…</div>
+
+<div id="wrap">
+  <div id="map"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <button id="recentre" type="button">⌖ Follow me</button>
+
+  <section id="ctrl" aria-label="Navigation">
+    <div class="head"><b>Navigate</b><button id="collapse" type="button" aria-label="Collapse panel">–</button></div>
+    <div class="body">
+      <button id="btnFilter" class="big" type="button">🗂️ Filter SMEs: all</button>
+      <div id="filterBox" hidden>
+        <h4>Provinces <span><button type="button" data-all="prov">All</button><button type="button" data-none="prov">None</button></span></h4>
+        <div id="provList" class="flist"></div>
+        <h4>Services <span><button type="button" data-all="svc">All</button><button type="button" data-none="svc">None</button></span></h4>
+        <div id="svcList" class="flist"></div>
+        <div class="sub">Ticking nothing in a list means "all". Nearby alerts follow these filters too.</div>
+      </div>
+
+      <div class="seg" role="group" aria-label="Travel mode">
+        <button type="button" data-mode="walk">🚶 Walking</button>
+        <button type="button" data-mode="drive">🚗 Driving</button>
+      </div>
+
+      <button id="btnLive" class="big" type="button">📍 Live location: off</button>
+      <div id="gpsStatus" class="small">Tap to show your position as a red dot.</div>
+
+      <button id="btnDest" class="big" type="button">🏁 Choose destination</button>
+      <div id="destBox" hidden>
+        <div class="row"><input id="destQ" placeholder="Address, place or SME name" autocomplete="off"><button id="destGo" type="button">Search</button></div>
+        <button id="destTap" type="button" style="margin-top:6px;width:100%">📌 Tap a point on the map instead</button>
+        <ul id="destResults"></ul>
+        <div class="sub">Address search © OpenStreetMap contributors (Nominatim).</div>
+      </div>
+
+      <div id="routeBox" hidden>
+        <div id="routeSummary"></div>
+        <div id="routeMsg" class="small"></div>
+        <div id="nextStep" hidden></div>
+        <details><summary>Turn-by-turn directions</summary><ol id="steps"></ol></details>
+        <div class="row"><button id="clearRoute" type="button" style="flex:1">✕ Clear route</button></div>
+        <div id="routeProvider" class="sub"></div>
+      </div>
+
+      <details id="nearDetails">
+        <summary id="nearSummary">Nearby SMEs</summary>
+        <ul id="nearList"><li class="small">Turn on live location to see SMEs around you.</li></ul>
+      </details>
+
+      <div class="row small">
+        <label>Alert radius <input id="alertKm" type="number" min="0.5" max="50" step="0.5" value="5" style="width:64px"> km</label>
+        <button id="btnVoice" type="button" style="margin-left:auto">🔇 Voice off</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+</div>{% endblock %}
+{% block extra_js %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script><script src="{% static 'sme/find_smes/explorer.js' %}"></script>{% endblock %}

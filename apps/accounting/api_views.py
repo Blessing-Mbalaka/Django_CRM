@@ -1,7 +1,7 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -16,7 +16,7 @@ from .serializers import AccountSerializer, AccountingPeriodSerializer, BankStat
 
 class ManagementWriteViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 class AccountViewSet(ManagementWriteViewSet):
@@ -59,7 +59,7 @@ class BankStatementViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'post', 'head', 'options']
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 class BankStatementLineViewSet(viewsets.ReadOnlyModelViewSet):
@@ -67,7 +67,7 @@ class BankStatementLineViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = BankStatementLine.objects.select_related('statement__bank_account', 'matched_journal_line__entry', 'reconciled_by')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve', 'candidates') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve', 'candidates') else [IsCEODirectorOrAdmin()]
 
     @action(detail=True, methods=['get'])
     def candidates(self, request, pk=None):
@@ -106,19 +106,19 @@ def report_response(builder, **kwargs):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def trial_balance_report(request):
     return report_response(trial_balance, as_of=request.query_params.get('as_of') or timezone.localdate())
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def income_statement_report(request):
     today = timezone.localdate()
     return report_response(income_statement, start_date=request.query_params.get('start_date') or today.replace(month=1, day=1), end_date=request.query_params.get('end_date') or today)
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def balance_sheet_report(request):
     return report_response(balance_sheet, as_of=request.query_params.get('as_of') or timezone.localdate())

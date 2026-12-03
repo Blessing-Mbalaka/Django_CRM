@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from datetime import timedelta
 from decimal import Decimal
 
@@ -12,7 +13,7 @@ from .models import Invoice
 
 class BillingApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='billing', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='billing', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.customer = Client.objects.create(name='Acme SME')
 
@@ -40,7 +41,7 @@ class BillingApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_regular_staff_cannot_create_invoice(self):
-        staff = User.objects.create_user(username='billing-staff', password='test-pass-123')
+        staff = verified_user(User.objects,username='billing-staff', password='test-pass-123')
         self.client.force_authenticate(staff)
         response = self.client.post('/api/invoices/', {'client': self.customer.id, 'due_date': timezone.localdate()}, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
@@ -65,4 +66,4 @@ class BillingApiTests(APITestCase):
         self.client.force_login(self.user)
         response = self.client.get('/billing/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertContains(response, 'Invoicing &amp; Billing')
+        self.assertContains(response, 'EIEAAS Invoicing')

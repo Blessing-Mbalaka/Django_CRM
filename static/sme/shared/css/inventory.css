@@ -1723,3 +1723,14 @@ footer span {
     grid-column: auto;
   }
 }
+
+/* Keep the application shell on screen; long pages scroll inside the workspace. */
+@media screen {
+  body.inventory-sidebar { height: 100dvh; overflow: hidden; }
+  .inventory-sidebar .shell { height: 100dvh; min-height: 0; grid-template-rows: minmax(0, 1fr); overflow: hidden; }
+  .inventory-sidebar .main { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+  .inventory-sidebar .main > .topbar,
+  .inventory-sidebar .main > .provider-strip,
+  .inventory-sidebar .main > footer { flex: 0 0 auto; }
+  .inventory-sidebar .main > main { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; overscroll-behavior-y: contain; }
+}

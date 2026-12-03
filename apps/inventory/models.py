@@ -108,3 +108,17 @@ class ProductInventoryProfile(CompanyOwnedModel):
     class Meta:
         ordering = ['product__name']
 
+
+class InventoryScanOperation(CompanyOwnedModel):
+    """One confirmed action, including retries, with a durable audit receipt."""
+    product = models.ForeignKey('products.Product', on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    request_key = models.UUIDField()
+    input_digest = models.CharField(max_length=64)
+    action = models.CharField(max_length=20)
+    result = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['company', 'actor', 'request_key'], name='inventory_scan_request_unique')]
+

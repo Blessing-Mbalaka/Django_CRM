@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "check": "Live basemap tiles",
+      "result": "Esri raster tiles loaded through the configured test-network proxy."
+    },
+    {
+      "check": "Desktop map and business-owner import restrictions",
+      "result": "Showing 19,064 of 19,064 SMEs."
+    },
+    {
+      "check": "Map search",
+      "result": "Showing 208 of 19,064 SMEs matching \"Coffee\"."
+    },
+    {
+      "check": "GPS business registration",
+      "result": "Your business is published in the shared SME registry."
+    },
+    {
+      "check": "Shared pool, separate entry ownership",
+      "result": "Second company can find the published entry; it does not become that company\u2019s editable entry."
+    },
+    {
+      "check": "Mobile layout",
+      "result": "Map, navigation controls and collapsible data tools visible at 390 px."
+    }
+  ],
+  "page_errors": []
+}

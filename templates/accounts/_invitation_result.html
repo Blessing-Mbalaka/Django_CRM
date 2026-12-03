@@ -1,0 +1,12 @@
+<div class="login-wrapper"><section class="login-card">
+{% if state == 'confirm' %}
+<h1 class="login-title">Join {{ invitation.user.company.name }}</h1>
+<p>Email: <strong>{{ invitation.user.email }}</strong><br>Role selected by your administrator: <strong>{{ invitation.user.get_role_display }}</strong></p>
+<p>Choose your own password. Accepting this emailed invitation verifies your address and enables sign-in. Your assigned company and role cannot be changed here.</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{{ field.errors }}</div>{% endfor %}<button class="btn-uj w-100" type="submit">Accept invitation and set password</button></form>
+{% elif state == 'accepted' %}
+<h1 class="login-title">Invitation accepted</h1><p>Your email is verified and your password has been saved. Sign in with your company code, username and new password.</p><a class="btn-uj" href="{% url 'accounts:login' %}">Sign in</a>
+{% else %}
+<h1 class="login-title">Invitation unavailable</h1><p>This invitation may have expired, been cancelled, replaced or already accepted. Ask your company administrator for a new invitation.</p>
+{% endif %}
+</section></div>

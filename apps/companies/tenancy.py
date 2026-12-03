@@ -53,6 +53,17 @@ def validate_company_links(model, company_id, values):
         if value is None:
             continue
         value = getattr(value, 'pk', value)
+        # A mentor may message only their explicitly assigned conversation, whose
+        # data continues to belong to the learner's business.
+        if model._meta.label == 'academy.ChatMessage' and field.name == 'sender':
+            from apps.academy.models import Conversation
+            conversation_id = values.get('conversation_id', values.get('conversation'))
+            conversation_id = getattr(conversation_id, 'pk', conversation_id)
+            if Conversation.all_companies.filter(pk=conversation_id, company_id=company_id).filter(
+                models.Q(booking__learner_id=value) | models.Q(booking__mentor__user_id=value)
+            ).exists():
+                continue
+            raise ValidationError({'sender': 'Only a conversation participant may send a message.'})
         if not related_model._base_manager.filter(pk=value, company_id=company_id).exists():
             raise ValidationError({field.name: 'Choose a record belonging to this company.'})
 
@@ -134,5 +145,5 @@ def validate_company_m2m(sender, instance, action, model, pk_set, **kwargs):
 
 
 def require_company_admin(user):
-    if not user.is_authenticated or user.role not in ('admin', 'dean'):
+    if not user.is_authenticated or not (user.is_superuser or user.role in ('admin', 'dean')):
         raise PermissionDenied('Company administrator access is required.')

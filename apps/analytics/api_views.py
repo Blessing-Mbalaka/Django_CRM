@@ -3,7 +3,7 @@ apps/analytics/api_views.py
 Read-only analytics/reporting API endpoint.
 """
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 from rest_framework import serializers
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -12,7 +12,7 @@ from functionalities.analytics import services
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def analytics_report(request):
     """
     GET /api/analytics/
@@ -59,7 +59,7 @@ def analytics_report(request):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([FinancialAccess])
 def business_activity(request):
     def optional_id(name):
         value = request.query_params.get(name)

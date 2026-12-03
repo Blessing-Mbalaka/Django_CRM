@@ -1,4 +1,5 @@
 from decimal import Decimal
+from django.urls import reverse
 
 from django.db.models import Case, DecimalField, F, Q, Sum, Value, When
 
@@ -32,6 +33,9 @@ def product_stock_rows(queryset=None):
         category = profile.category if profile else None
         rows.append({
             'id': product.id, 'name': product.name, 'sku': product.sku,
+            'item_code': product.item_code,
+            'scan_url': reverse('inventory:scan_item', kwargs={'scan_id': product.scan_id}),
+            'label_url': reverse('inventory:item_label', kwargs={'scan_id': product.scan_id}),
             'description': product.description, 'cost_price': product.cost_price,
             'sales_price': product.sales_price, 'quantity': quantity, 'unit': unit,
             'minimum': minimum, 'status': status,

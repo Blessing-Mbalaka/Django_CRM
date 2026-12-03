@@ -1,0 +1,6 @@
+PASS admin invites General Staff without setting a password.
+PASS branded invitation email captured locally without SMTP.
+PASS employee confirms email and sets own password through single-use link.
+PASS employee signs in to Academy and sees role-filtered tools.
+PASS staff denied payroll/accounting pages and APIs (403).
+Isolated database; no live accounts changed.

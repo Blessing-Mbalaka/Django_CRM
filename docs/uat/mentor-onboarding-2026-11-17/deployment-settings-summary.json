@@ -1,0 +1,21 @@
+{
+  "settings_module": "jbs_crm.settings.production",
+  "debug_off": true,
+  "strong_application_secret": false,
+  "allowed_hosts_configured": true,
+  "wildcard_host_allowed": false,
+  "nonlocal_host_configured": true,
+  "public_email_link_origin_configured": false,
+  "email_link_origin_https": false,
+  "email_link_origin_is_local": false,
+  "smtp_backend_selected": true,
+  "smtp_host_configured": true,
+  "smtp_sender_configured": true,
+  "smtp_auth_configured": true,
+  "smtp_tls_or_ssl": true,
+  "secure_session_cookie": true,
+  "secure_csrf_cookie": true,
+  "https_redirect_enabled": true,
+  "database_engine": "django.db.backends.sqlite3",
+  "scope": "Local configured settings only. No deployed host or SMTP inbox delivery was verified."
+}

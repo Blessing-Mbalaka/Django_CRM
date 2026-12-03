@@ -1,7 +1,6 @@
 import { collection } from '../../api/client.js';
-import { listProducts } from '../../api/products-api.js';
-import { listLocations } from '../../api/inventory-api.js';
 import { addPurchaseOrderLine, approvePurchaseOrder, createPurchaseOrder, createSupplier, createSupplierBill, listPurchaseOrders, listSuppliers, postSupplierBill, receivePurchaseOrder } from '../../api/purchasing-api.js';
+import { referenceOptions } from '../../api/purchasing-api.js';
 import { escapeHtml, formatDate, formatMoney, setBusy, setFeedback } from '../ui.js';
 
 const state = { orders: [], suppliers: [], products: [], locations: [], query: '' };
@@ -15,7 +14,7 @@ function render() {
 }
 
 function options() { document.getElementById('purchaseSupplier').innerHTML = '<option value="">Choose supplier</option>' + state.suppliers.map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join(''); document.getElementById('purchaseLocation').innerHTML = '<option value="">Choose location</option>' + state.locations.map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`).join(''); document.getElementById('purchaseProduct').innerHTML = '<option value="">Choose product</option>' + state.products.map((item) => `<option value="${item.id}">${escapeHtml(item.sku)} · ${escapeHtml(item.name)}</option>`).join(''); }
-async function loadReferences() { const [suppliers, products, locations] = await Promise.all([listSuppliers(), listProducts(), listLocations()]); state.suppliers = collection(suppliers); state.products = collection(products); state.locations = collection(locations); options(); if (!state.suppliers.length || !state.products.length || !state.locations.length) setFeedback('Purchasing setup: create a supplier, product, and stock location before adding a purchase order.', 'warning'); }
+async function loadReferences() { const [suppliers, refs] = await Promise.all([listSuppliers(), referenceOptions()]); state.suppliers = collection(suppliers); state.products = refs.products; state.locations = refs.locations; options(); if (!state.suppliers.length || !state.products.length || !state.locations.length) setFeedback('Purchasing setup: create a supplier, product, and stock location before adding a purchase order.', 'warning'); }
 async function load() { try { state.orders = collection(await listPurchaseOrders()); render(); } catch (error) { setFeedback(error.message, 'danger'); } }
 document.getElementById('purchaseSearch').addEventListener('input', (event) => { state.query = event.target.value.trim().toLowerCase(); render(); });
 document.getElementById('purchaseProduct').addEventListener('change', (event) => { const product = state.products.find((item) => item.id === Number(event.target.value)); if (product) document.getElementById('purchaseUnitCost').value = product.cost_price; });

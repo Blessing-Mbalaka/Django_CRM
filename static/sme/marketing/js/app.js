@@ -44,7 +44,7 @@ function closeDialog() {
 
 function providerStrip() {
   const providers = {
-    twilio_email: { label: 'Email', url: 'https://console.twilio.com/us1/account/keys-credentials/api-keys' },
+    smtp_email: { label: 'System email', url: '' },
     twilio_sms: { label: 'SMS', url: 'https://console.twilio.com/us1/account/keys-credentials/api-keys' },
     meta_whatsapp: { label: 'WhatsApp', url: 'https://developers.facebook.com/apps/' },
     meta_facebook: { label: 'Facebook', url: 'https://developers.facebook.com/apps/' },
@@ -54,7 +54,7 @@ function providerStrip() {
     const provider = providers[name];
     if (!provider) return '';
     const label = Views.esc(provider.label);
-    return `<article class="provider-status ${Views.esc(value.state)}" title="${Views.esc(value.message)}"><span class="provider-status-copy"><strong>${label}</strong><small>${Views.esc(value.state.replaceAll('_', ' '))}</small></span><a class="provider-setup-link" href="${provider.url}" target="_blank" rel="noopener noreferrer" aria-label="Get ${label} API key">Get API key <span aria-hidden="true">↗</span></a></article>`;
+    return `<article class="provider-status ${Views.esc(value.state)}" title="${Views.esc(value.message)}"><span class="provider-status-copy"><strong>${label}</strong><small>${Views.esc(value.state.replaceAll('_', ' '))}</small></span></article>`;
   }).join('');
 }
 
@@ -69,8 +69,10 @@ async function loadState() {
 }
 
 function render() {
+  const previousRoute = currentRoute;
   currentRoute = location.hash.slice(1) || 'dashboard';
   if (!pages[currentRoute]) currentRoute = 'dashboard';
+  if (previousRoute !== currentRoute) $('#content').scrollTop = 0;
   $('#pageTitle').textContent = pages[currentRoute];
   document.title = `${pages[currentRoute]} · SME Business Suite`;
   document.querySelectorAll('[data-route]').forEach(link => {
@@ -92,6 +94,7 @@ function findItem(kind, id) {
 }
 
 function openForm(kind, item = {}) {
+  if (kind === 'brand') item = state.brand;
   if (!state.canManage) return;
   const renderer = Forms[kind];
   if (!renderer) return;

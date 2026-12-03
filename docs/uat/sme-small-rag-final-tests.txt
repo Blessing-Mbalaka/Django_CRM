@@ -1,0 +1,7 @@
+Found 6 test(s).
+System check identified no issues (1 silenced).
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK

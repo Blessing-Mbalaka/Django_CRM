@@ -1,0 +1,41 @@
+Creating test database for alias 'default'...
+
+....F.............................C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.academy.models.MentorProfile'> QuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+............C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.inventory.models.ReorderRule'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.purchasing.models.PurchaseOrderLine'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.purchasing.models.GoodsReceipt'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.sales.models.SalesOrderLine'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.sales.models.Fulfilment'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.academy.models.CourseEnrollment'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.academy.models.Diagnostic'> QuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+.................................................
+======================================================================
+FAIL: test_preview_send_schedule_retry_and_cancel_actions (apps.marketing.tests.test_api.MarketingApiTests.test_preview_send_schedule_retry_and_cancel_actions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\test\utils.py", line 458, in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\AppData\Local\Programs\Python\Python312\Lib\unittest\mock.py", line 1396, in patched
+    return func(*newargs, **newkeywargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\marketing\tests\test_api.py", line 124, in test_preview_send_schedule_retry_and_cancel_actions
+    self.assertEqual(sent.status_code, 202)
+AssertionError: 503 != 202
+
+----------------------------------------------------------------------
+Ran 95 tests in 33.982s
+
+FAILED (failures=1)
+Destroying test database for alias 'default'...
+
+Found 95 test(s).
+System check identified no issues (1 silenced).

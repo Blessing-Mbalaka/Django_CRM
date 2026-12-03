@@ -6,6 +6,7 @@ from django.urls import reverse
 from pathlib import Path
 
 from functionalities.tasks.queries import accessible_tasks
+from apps.accounts.access_policy import can_manage_tool
 from .models import ProjectNotification, TaskAttachment
 
 
@@ -20,6 +21,7 @@ def board_view(request):
         for user in get_user_model().objects.filter(is_active=True).order_by('last_name', 'first_name', 'id')
     ]
     config = {
+        'canManage': can_manage_tool(request.user, 'tasks'),
         'user': {
             'id': request.user.id,
             'name': request.user.get_full_name() or request.user.username,

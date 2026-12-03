@@ -1,6 +1,7 @@
 import re
 
 from django.conf import settings
+from apps.companies.integrations import integration_value
 from twilio.request_validator import RequestValidator
 from twilio.rest import Client
 
@@ -24,25 +25,32 @@ def _normalized_status(status):
 def send_sms(message):
     if not E164_PATTERN.fullmatch(message.destination or ""):
         raise ProviderError("SMS destination must use E.164 format.", retryable=False)
-    required = (settings.TWILIO_ACCOUNT_SID, settings.TWILIO_API_KEY, settings.TWILIO_API_SECRET)
+    required = (integration_value('TWILIO_ACCOUNT_SID', 'twilio_sms'), integration_value('TWILIO_API_KEY', 'twilio_sms'), integration_value('TWILIO_API_SECRET', 'twilio_sms'))
     if not all(required):
         raise ProviderError("Twilio SMS is not configured.", retryable=False)
-    sender_number = settings.TWILIO_SMS_FROM_NUMBER
-    messaging_service = settings.TWILIO_MESSAGING_SERVICE_SID
+    sender_number = integration_value('TWILIO_SMS_FROM_NUMBER', 'twilio_sms')
+    messaging_service = integration_value('TWILIO_MESSAGING_SERVICE_SID', 'twilio_sms')
     if not sender_number and not messaging_service:
         raise ProviderError("Twilio SMS has no configured sender.", retryable=False)
 
+    callback = integration_value('TWILIO_STATUS_CALLBACK_URL', 'twilio_sms')
+    if getattr(message,'company_id',1) != 1:
+        from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+        parts = urlsplit(callback)
+        query = dict(parse_qsl(parts.query))
+        query['company'] = message.company.slug
+        callback = urlunsplit((parts.scheme,parts.netloc,parts.path,urlencode(query),parts.fragment))
     kwargs = {
         "to": message.destination,
         "body": message.content_snapshot,
-        "status_callback": settings.TWILIO_STATUS_CALLBACK_URL,
+        "status_callback": callback,
     }
     if messaging_service:
         kwargs["messaging_service_sid"] = messaging_service
     else:
         kwargs["from_"] = sender_number
     try:
-        client = Client(settings.TWILIO_API_KEY, settings.TWILIO_API_SECRET, account_sid=settings.TWILIO_ACCOUNT_SID)
+        client = Client(integration_value('TWILIO_API_KEY', 'twilio_sms'), integration_value('TWILIO_API_SECRET', 'twilio_sms'), account_sid=integration_value('TWILIO_ACCOUNT_SID', 'twilio_sms'))
         response = client.messages.create(**kwargs)
     except Exception as exc:
         status_code = getattr(exc, "status", None)
@@ -63,6 +71,6 @@ def send_sms(message):
 
 
 def validate_twilio_request(*, url, params, signature):
-    if not settings.TWILIO_AUTH_TOKEN or not signature:
+    if not integration_value('TWILIO_AUTH_TOKEN', 'twilio_sms') or not signature:
         return False
-    return RequestValidator(settings.TWILIO_AUTH_TOKEN).validate(url, params, signature)
+    return RequestValidator(integration_value('TWILIO_AUTH_TOKEN', 'twilio_sms')).validate(url, params, signature)

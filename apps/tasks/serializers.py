@@ -88,9 +88,11 @@ class TaskCommentSerializer(CompanyModelSerializer):
         read_only_fields = ['id', 'author', 'created_at']
 
     def validate_task(self, task):
-        if task.board.owner_id != self.context['request'].user.id:
+        from functionalities.tasks.queries import accessible_tasks
+        if not accessible_tasks(self.context['request'].user).filter(pk=task.pk).exists():
             raise serializers.ValidationError('You do not have access to this task.')
         return task
+
 
 
 class TaskActivitySerializer(CompanyModelSerializer):
@@ -241,6 +243,21 @@ class ProjectSerializer(CompanyModelSerializer):
             {'id': user.id, 'name': user.get_full_name() or user.username}
             for user in obj.assignees.all()
         ]
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        if 'subtasks' in validated_data:
+            raise serializers.ValidationError({'subtasks': 'Add or edit subtasks through the task endpoints.'})
+        project = super().update(instance, validated_data)
+        if project.kanban_task_id:
+            card = project.kanban_task
+            card.title, card.description, card.due_date = project.name, project.description, project.due_date
+            card.assignee = project.assignees.order_by('pk').first()
+            card.save(update_fields=['title', 'description', 'due_date', 'assignee', 'updated_at'])
+        for member in project.assignees.all():
+            ProjectNotification.objects.get_or_create(project=project, recipient=member,
+                defaults={'message': f'You were assigned to “{project.name}”. Open its shared Kanban board.'})
+        return project
 
     def get_subtask_details(self, obj):
         if not obj.kanban_task_id:

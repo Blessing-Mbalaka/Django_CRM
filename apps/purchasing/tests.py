@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework import status
@@ -21,7 +22,7 @@ class SupplierInventoryMetadataTests(TestCase):
 
 class PurchasingApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='buyer', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='buyer', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         self.supplier = Supplier.objects.create(name='Local Supplier')
         self.location = StockLocation.objects.create(code='BUY', name='Receiving')

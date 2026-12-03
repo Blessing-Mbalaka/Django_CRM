@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
@@ -10,7 +11,7 @@ from apps.purchasing.models import GoodsReceipt, GoodsReceiptLine, PurchaseOrder
 
 class BusinessActivityTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='activity-user', password='test-pass-123', role=User.Role.DIRECTOR)
+        self.user = verified_user(User.objects,username='activity-user', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_authenticate(self.user)
         today = timezone.localdate()
         bank = Account.objects.create(code='A100', name='Bank', account_type=Account.Type.ASSET, system_role=Account.SystemRole.BANK)

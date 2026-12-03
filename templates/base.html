@@ -23,6 +23,7 @@
   <!-- UJ Design System -->
   <link rel="stylesheet" href="{% static 'css/uj_theme.css' %}" />
   <link rel="stylesheet" href="{% static 'css/sme_brand.css' %}" />
+  {% if user.is_authenticated %}<link rel="stylesheet" href="{% static 'sme/academy/css/funding-notifications.css' %}">{% endif %}
   {% if use_crm_shell %}<link rel="stylesheet" href="{% static 'css/crm_shell.css' %}" />{% endif %}
 
   {% block extra_css %}{% endblock %}
@@ -50,6 +51,7 @@
 
       <!-- Page content -->
       <main id="main-content" class="page-content">
+        {% if tool_access_level == 'view' %}<div class="alert alert-info" role="status">View-only access. Ask your company administrator for Manage access to make changes.</div>{% endif %}
         {% block content %}{% endblock %}
       </main>
 
@@ -73,8 +75,15 @@
 
   <!-- UJ Main JS -->
   <script src="{% static 'js/main.js' %}"></script>
+  {% if user.is_authenticated %}<script src="{% static 'sme/academy/js/funding-notifications.js' %}"></script>{% endif %}
   {% if use_crm_shell %}<script src="{% static 'js/crm_shell.js' %}"></script>{% endif %}
 
+  {% if tool_access_level == 'view' %}<script>
+  document.addEventListener('submit', function(event) { if (event.target.method?.toLowerCase() !== 'get' && !event.target.hasAttribute('data-page-bot-chat') && !event.target.action.includes('/accounts/logout/')) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+  const restrictChanges = () => document.querySelectorAll('form[method="post"] button[type="submit"], [data-bs-toggle="modal"]').forEach(button => { if (!button.form?.hasAttribute('data-page-bot-chat') && !button.form?.action.includes('/accounts/logout/')) { button.disabled = true; button.title = 'View-only access'; } });
+  restrictChanges(); new MutationObserver(restrictChanges).observe(document.getElementById('main-content'), {childList:true,subtree:true});
+  </script>{% endif %}
   {% block extra_js %}{% endblock %}
+  {% if show_page_bot %}{% include 'ai/_page_bot.html' %}{% endif %}
 </body>
 </html>

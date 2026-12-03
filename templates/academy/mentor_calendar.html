@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load tz %}
+{% block title %}My mentor calendar{% endblock %}
+{% block content %}
+<style>
+.mentor-calendar{max-width:1180px;margin:auto;color:#183f2c}.calendar-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px}.calendar-panel{background:white;border:1px solid #dce8df;border-radius:16px;padding:24px;min-width:0}.calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.calendar-toolbar h2{font-size:1.3rem;margin:0}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-day{display:flex;min-height:76px;flex-direction:column;align-items:center;padding:12px 2px;text-decoration:none;color:#183f2c;border:1px solid #e4ece6;border-radius:9px;background:#f7faf8}.calendar-day small{font-size:.68rem;margin-top:6px}.calendar-day.selected{background:#143d2a;color:white}.calendar-day.outside{opacity:.45}.calendar-weekday{text-align:center;font-size:.75rem;font-weight:700;padding:8px 0}.slot-list{max-height:400px;overflow-y:auto}.slot-row{padding:14px 0;border-bottom:1px solid #e5ece7;display:flex;justify-content:space-between;align-items:center;gap:10px}.slot-row p{margin:4px 0;font-size:.85rem}.calendar-intro{margin-bottom:24px}.calendar-note{font-size:.9rem;color:#526d5d}.calendar-panel h3{font-size:1.15rem}@media(max-width:850px){.calendar-layout{grid-template-columns:1fr}.calendar-panel{padding:16px}.calendar-day{min-height:62px}}
+</style>
+<div class="mentor-calendar">
+  <div class="calendar-intro"><a href="{% url 'academy:index' %}#mentorship">← Back to mentorship</a><h1 class="mt-3">My mentor calendar</h1><p>Choose a date, start time and session length. All times are South African Standard Time (SAST, UTC+2).</p></div>
+  {% if not mentor.is_approved or not mentor.is_active %}<div class="alert alert-info">You can prepare your availability now. Users can book only after your profile is approved and visible.</div>{% endif %}
+  <div class="calendar-layout">
+    <section class="calendar-panel" aria-label="Availability calendar">
+      <div class="calendar-toolbar"><a class="btn btn-outline-success btn-sm" href="?date={{ previous|date:'Y-m-d' }}" aria-label="Previous month">←</a><h2>{{ month|date:'F Y' }}</h2><a class="btn btn-outline-success btn-sm" href="?date={{ next_month|date:'Y-m-d' }}" aria-label="Next month">→</a></div>
+      <div class="calendar-grid">
+        <span class="calendar-weekday">Mon</span><span class="calendar-weekday">Tue</span><span class="calendar-weekday">Wed</span><span class="calendar-weekday">Thu</span><span class="calendar-weekday">Fri</span><span class="calendar-weekday">Sat</span><span class="calendar-weekday">Sun</span>
+        {% for week in weeks %}{% for day in week %}<a href="?date={{ day.date|date:'Y-m-d' }}" data-calendar-date="{{ day.date|date:'Y-m-d' }}" class="calendar-day{% if day.selected %} selected{% endif %}{% if not day.current %} outside{% endif %}" {% if day.selected %}aria-current="date"{% endif %}><strong>{{ day.date.day }}</strong>{% if day.count %}<small>{{ day.count }} slot{{ day.count|pluralize }}</small>{% elif day.today %}<small>Today</small>{% endif %}</a>{% endfor %}{% endfor %}
+      </div>
+      <p class="calendar-note mt-3">Select a day to see its slots. A request immediately reserves its time across all companies.</p>
+      <h3>{{ selected|date:'l, j F' }}</h3>
+      <div class="slot-list">{% timezone 'Africa/Johannesburg' %}{% for row in slots %}<article class="slot-row" data-slot-id="{{ row.slot.pk }}"><div><strong>{{ row.slot.starts_at|date:'H:i' }}–{{ row.slot.ends_at|date:'H:i' }}{% if row.next_day %} ({{ row.slot.ends_at|date:'j M' }}){% endif %} SAST</strong><p>{% if row.reserved %}<span class="badge text-bg-warning">Reserved</span>{% elif row.past %}<span class="badge text-bg-secondary">Past</span>{% else %}<span class="badge text-bg-success">Available</span>{% endif %}</p></div>{% if not row.reserved %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="withdraw"><input type="hidden" name="slot" value="{{ row.slot.pk }}"><button type="submit" class="btn btn-outline-danger btn-sm">Withdraw</button></form>{% else %}<a class="btn btn-outline-success btn-sm" href="{% url 'academy:index' %}#mentorship">View booking</a>{% endif %}</article>{% empty %}<p>No slots published for this day.</p>{% endfor %}{% endtimezone %}</div>
+    </section>
+    <section class="calendar-panel"><h2 class="h4">Publish availability</h2><p class="calendar-note">Each slot is one private session. Users from any company can request it. Sessions cannot overlap.</p>
+      <form method="post" id="availabilityForm">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit" class="btn-uj w-100">Publish slot</button></form>
+      <p class="calendar-note mt-3">Reserved slots cannot be moved or withdrawn. Decline a pending request or ask the learner to cancel before changing availability. Past slots cannot receive new bookings.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+Found 82 test(s).
+Creating test database for alias 'default'...
+
+System check identified no issues (1 silenced).
+Academy seed complete: 8 paths, 72 courses, 648 modules created.
+Academy seed complete: 0 paths, 0 courses, 0 modules created.
+..................................................................................
+----------------------------------------------------------------------
+Ran 82 tests in 9.862s
+
+OK
+Destroying test database for alias 'default'...
+

@@ -1,0 +1,12 @@
+{% if test %}TEST EMAIL — sample details only. No real registration, approval or booking was created or changed.
+{% endif %}Hello {{ name }},
+
+{{ message }}
+
+{% for label,value in details %}{{ label }}: {{ value }}
+{% endfor %}
+{% if action_url %}Open your workspace: {{ action_url }}{% else %}Open your SME Ecosystem workspace and sign in to view the details.{% endif %}
+
+{{ company.name }} · SME Ecosystem
+{% if secondary_url %}{{ secondary_label }}: {{ secondary_url }}{% endif %}
+Passwords and API credentials are never included in these emails.

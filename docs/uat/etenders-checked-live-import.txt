@@ -1,0 +1,57 @@
+Traceback (most recent call last):
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\scripts\sync_etenders_checked.py", line 56, in <module>
+    call_command('sync_funding', source='etenders', pages=1, page_size=25, days=7)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\core\management\__init__.py", line 195, in call_command
+    return command.execute(*args, **defaults)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\django\core\management\base.py", line 464, in execute
+    output = self.handle(*args, **options)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\management\commands\sync_funding.py", line 19, in handle
+    run = sync_source(key, pages=options['pages'], page_size=options['page_size'], days=options['days'])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\funding_sources.py", line 420, in sync_source
+    batch = ADAPTERS[key](page, page_size, days)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\funding_sources.py", line 136, in etenders
+    releases = _etenders_page({'PageNumber': page, 'PageSize': size, **dates})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\funding_sources.py", line 167, in _etenders_page
+    payload = json_request('GET', 'https://ocds-api.etenders.gov.za/api/OCDSReleases', params=params)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\funding_sources.py", line 77, in json_request
+    return public_request(method, url, **kwargs).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\apps\academy\funding_sources.py", line 61, in public_request
+    response = requests.request(method, url, timeout=20, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\requests\api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\requests\sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\scripts\sync_etenders_checked.py", line 50, in checked_send
+    return original_send(self, request, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\requests\sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\requests\adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\urllib3\connectionpool.py", line 779, in urlopen
+    self._prepare_proxy(conn)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\urllib3\connectionpool.py", line 1074, in _prepare_proxy
+    conn.connect()
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\urllib3\connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\urllib3\connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\urllib3\util\connection.py", line 73, in create_connection
+    sock.connect(sa)
+  File "C:\Users\Bjmba\Desktop\Python WebApps\CRM\scripts\sync_etenders_checked.py", line 28, in checked_connect
+    raise RuntimeError('Blocked a connection outside the Treasury HTTPS allowlist.')
+RuntimeError: Blocked a connection outside the Treasury HTTPS allowlist.

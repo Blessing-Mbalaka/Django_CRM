@@ -13,7 +13,10 @@ class CompanyModelSerializer(serializers.ModelSerializer):
         if not company_id:
             return attrs
         for constraint in model._meta.constraints:
-            if not isinstance(constraint, models.UniqueConstraint) or not constraint.fields:
+            # Only supplement DRF for composite business-owned identities.
+            # Global/conditional rules (e.g. active mentor slots) must retain
+            # their own conditions and database enforcement.
+            if not isinstance(constraint, models.UniqueConstraint) or 'company' not in constraint.fields:
                 continue
             values = {}
             for name in constraint.fields:

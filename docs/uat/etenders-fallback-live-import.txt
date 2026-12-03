@@ -1,0 +1,2 @@
+etenders: partial; 9 records refreshed; 1 skipped. This refresh is limited to the requested pages. eTenders used PageSize=1 fallback; 1 single-record pages unavailable.
+CommandError: Some sources could not be fully imported: etenders. See the source history; successful imports were retained.

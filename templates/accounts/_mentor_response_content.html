@@ -1,0 +1,13 @@
+<span class="mentor-onboarding-eyebrow">GROW TOGETHER</span><h1>{% if invitation %}Join the mentor network{% else %}Mentorship response{% endif %}</h1>
+{% if expired %}<p>This link has expired or is invalid. Please ask the administrator for a fresh invitation.</p>
+{% elif invitation %}
+  <p>Hello {{ invitation.name }}. You are invited to join the mentor network.</p><p>Status: <strong>{{ invitation.get_status_display }}</strong></p>
+  {% if invitation.status == 'pending' or invitation.status == 'accepted' %}
+    <form method="post">{% csrf_token %}<p>Accept to create your account and complete your profile.</p><div class="mentor-onboarding-actions"><button class="mentor-onboarding-button" type="submit" name="decision" value="accept">{% if invitation.status == 'accepted' %}Continue to mentor signup{% else %}Accept invitation{% endif %} →</button>{% if invitation.status == 'pending' %} <button class="mentor-onboarding-button mentor-onboarding-secondary" type="submit" name="decision" value="reject">Reject invitation</button>{% endif %}</div></form>
+  {% endif %}
+  {% if invitation.status == 'registered' %}<p class="mentor-onboarding-notice">Your mentor account has already been created. Use Mentor sign in to continue.</p>{% elif invitation.status == 'rejected' %}<p class="mentor-onboarding-notice">You declined this invitation. Your response has been saved.</p>{% endif %}
+{% elif approach %}
+  <p>{{ approach.company.name }} would like you to be their mentor.</p><p>Status: <strong>{{ approach.get_status_display }}</strong></p>
+  {% if approach.status == 'pending' %}<p>Accepting lets the SME select you as its mentor. The final assignment will be confirmed separately.</p><form method="post">{% csrf_token %}<button class="btn btn-success" name="decision" value="accept">Accept approach</button> <button class="btn btn-outline-danger" name="decision" value="reject">Reject approach</button></form>{% endif %}
+{% endif %}
+<p class="mt-3"><a href="{% url 'accounts:mentor_login' %}">Mentor sign in</a></p>

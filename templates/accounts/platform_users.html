@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Platform accounts{% endblock %}
+{% block content %}
+<h1>Platform accounts</h1><p><a href="{% url 'accounts:platform_companies' %}">Companies and integration status</a></p>
+<p>Activate and deactivate accounts across registered businesses. Deactivation ends existing access and revokes API credentials.</p>
+<div class="table-responsive"><table class="table"><thead><tr><th>Business</th><th>Account</th><th>Role</th><th>Status</th><th>Access</th></tr></thead><tbody>
+{% for member in team %}<tr><td>{{ member.company.name }}<br><small>{{ member.company.slug }}</small></td><td>{{ member.get_full_name|default:member.username }}<br><small>{{ member.username }}</small></td><td>{{ member.get_role_display }}</td><td>{% if member.is_active %}Active{% else %}Inactive{% endif %}</td><td>{% if member.pk != request.user.pk and not member.is_superuser %}<form method="post" action="{% url 'accounts:company_user_status' member.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm" name="action" value="{% if member.is_active %}deactivate{% else %}activate{% endif %}">{% if member.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if team.has_previous %}<a href="?page={{ team.previous_page_number }}">Previous</a>{% endif %} Page {{ team.number }} of {{ team.paginator.num_pages }} {% if team.has_next %}<a href="?page={{ team.next_page_number }}">Next</a>{% endif %}
+{% endblock %}

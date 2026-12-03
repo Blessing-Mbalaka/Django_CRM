@@ -1,0 +1,1 @@
+PASS (offline): same Esri layer as Find SMEs; mock tiles; GPS capture; pin placement; clear coordinates; denied permission; blocked tiles preserve GPS; mobile layout; no JavaScript errors. Live imagery is not verified by this test.

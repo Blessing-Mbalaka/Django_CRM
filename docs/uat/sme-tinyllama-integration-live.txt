@@ -1,0 +1,32 @@
+Demo company: sme-bot-alpha Run: 6 Status: completed Provider: ollama_tinyllama_rag Seconds: 15.39
+Error: 
+Sources: 2
+Answer: Evidence:
+
+Latest ledger month 2026-11-01 through 2026-11-24: revenues of 19,000 ZAR, net profit of 12,600 ZAR, and missing amounts of 1,260 ZAR.
+
+Invocie balance by currency:
+
+ZAR:
+
+Invioce count: 7
+
+Maturity readiness: Existence (provided by author-designed conservative readiness gates, not validated Churchill-Lewi numerical cutoffs).
+
+Revenue scenario:
+
+Method: Mean monthly absolute change; scenario, not prediction interval
+
+Next month: 19,000.0000
+
+Flat scenario: 17,500.0000
+
+Observations: 6
+
+Original demo finanance teaching note (demo text, words 1-61):
+
+Original demo teaching note.
+
+Revenue is recognised separately from collections.
+
+Net margin is net profit divided by revenues, expres

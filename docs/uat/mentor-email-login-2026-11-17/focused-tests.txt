@@ -1,0 +1,13 @@
+Creating test database for alias 'default'...
+
+.C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.academy.models.MentorProfile'> QuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+.............................
+----------------------------------------------------------------------
+Ran 30 tests in 11.482s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 30 test(s).
+System check identified no issues (1 silenced).

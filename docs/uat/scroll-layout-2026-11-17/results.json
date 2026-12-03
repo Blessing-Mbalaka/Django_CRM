@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "page": "Academy courses",
+      "height": 736,
+      "total": 10874,
+      "scrolled": 10138,
+      "body": 900,
+      "viewport": 900,
+      "headerBefore": 22,
+      "headerAfter": 22
+    },
+    {
+      "page": "Management records",
+      "height": 522,
+      "total": 5860,
+      "scrolled": 5338,
+      "body": 900,
+      "viewport": 900,
+      "headerBefore": 22,
+      "headerAfter": 22
+    },
+    {
+      "page": "Mobile Academy",
+      "height": 724,
+      "total": 32028,
+      "scrolled": 31304,
+      "body": 844,
+      "viewport": 844,
+      "headerBefore": 0,
+      "headerAfter": 0
+    },
+    {
+      "page": "Marketing long-content fixture",
+      "height": 720,
+      "total": 4216,
+      "scrolled": 3496,
+      "body": 900,
+      "viewport": 900,
+      "headerBefore": 22,
+      "headerAfter": 22
+    },
+    {
+      "page": "Platform account list",
+      "height": 800,
+      "total": 2246,
+      "scrolled": 1446,
+      "body": 900,
+      "viewport": 900,
+      "headerBefore": 18,
+      "headerAfter": 18
+    }
+  ]
+}

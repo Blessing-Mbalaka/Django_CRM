@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from pathlib import Path
 from datetime import date, timedelta
 import hashlib
@@ -20,7 +21,7 @@ from .models import Board, BoardColumn, Project, ProjectNotification, Task
 
 class TaskLifecycleModelTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='task-lifecycle', password='test-pass-123')
+        self.user = verified_user(User.objects,username='task-lifecycle', password='test-pass-123')
         self.client.force_authenticate(self.user)
 
     def test_new_project_defaults_to_planning_with_start_date(self):
@@ -127,7 +128,7 @@ class TaskThreeStateMigrationTests(TransactionTestCase):
 
 class TaskCompletionTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='completion-owner', password='test-pass-123')
+        self.user = verified_user(User.objects,username='completion-owner', password='test-pass-123')
         self.client.force_authenticate(self.user)
         board_response = self.client.post('/api/v1/task-boards/', {'name': 'Completion'}, format='json')
         self.board_id = board_response.data['id']
@@ -166,8 +167,8 @@ class TaskCompletionTests(APITestCase):
 
 class ProjectLifecycleApiTests(APITestCase):
     def setUp(self):
-        self.owner = User.objects.create_user(username='project-lifecycle-owner', password='test-pass-123')
-        self.assignee = User.objects.create_user(username='project-lifecycle-assignee', password='test-pass-123')
+        self.owner = verified_user(User.objects,username='project-lifecycle-owner', password='test-pass-123')
+        self.assignee = verified_user(User.objects,username='project-lifecycle-assignee', password='test-pass-123')
         self.client.force_authenticate(self.owner)
         self.board_id = self.client.post(
             '/api/v1/task-boards/', {'name': 'Project lifecycle'}, format='json'
@@ -236,7 +237,7 @@ class ProjectLifecycleApiTests(APITestCase):
 
 class TaskWorkspaceTemplateTests(APITestCase):
     def test_workspace_shell_exposes_every_hash_route_and_local_controls(self):
-        user = User.objects.create_user(username='task-shell', password='test-pass-123')
+        user = verified_user(User.objects,username='task-shell', password='test-pass-123')
         self.client.force_login(user)
 
         response = self.client.get('/tasks/')
@@ -258,9 +259,9 @@ class TaskAttachmentTests(APITestCase):
         self.temp_media = tempfile.TemporaryDirectory()
         self.media_override = override_settings(MEDIA_ROOT=self.temp_media.name)
         self.media_override.enable()
-        self.owner = User.objects.create_user(username='attachment-owner', password='test-pass-123')
-        self.assignee = User.objects.create_user(username='attachment-assignee', password='test-pass-123')
-        self.outsider = User.objects.create_user(username='attachment-outsider', password='test-pass-123')
+        self.owner = verified_user(User.objects,username='attachment-owner', password='test-pass-123')
+        self.assignee = verified_user(User.objects,username='attachment-assignee', password='test-pass-123')
+        self.outsider = verified_user(User.objects,username='attachment-outsider', password='test-pass-123')
         self.board = Board.objects.create(name='Attachment board', owner=self.owner)
         self.column = BoardColumn.objects.create(board=self.board, name='To Do', position=0)
         self.task = Task.objects.create(
@@ -355,13 +356,13 @@ class TaskAttachmentTests(APITestCase):
 
 class TaskWorkspaceQueryTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(
+        self.user = verified_user(User.objects,
             username='workspace-query',
             first_name='Workspace',
             last_name='Owner',
             password='test-pass-123',
         )
-        self.other = User.objects.create_user(username='workspace-other', password='test-pass-123')
+        self.other = verified_user(User.objects,username='workspace-other', password='test-pass-123')
         self.client.force_authenticate(self.user)
         self.board = Board.objects.create(name='Visible board', owner=self.user)
         self.todo = BoardColumn.objects.create(board=self.board, name='To Do', position=0)
@@ -454,7 +455,7 @@ class TaskWorkspaceQueryTests(APITestCase):
 
 class TaskApiTests(APITestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='tasks', password='test-pass-123')
+        self.user = verified_user(User.objects,username='tasks', password='test-pass-123')
         self.client.force_authenticate(self.user)
 
     def test_board_creates_default_columns_and_task_move_persists(self):
@@ -474,7 +475,7 @@ class TaskApiTests(APITestCase):
         self.assertEqual(task.activities.filter(action='moved').count(), 1)
 
     def test_user_cannot_read_another_users_board(self):
-        other = User.objects.create_user(username='other-tasks', password='test-pass-123')
+        other = verified_user(User.objects,username='other-tasks', password='test-pass-123')
         self.client.force_authenticate(other)
         self.client.post('/api/task-boards/', {'name': 'Private Board'}, format='json')
         self.client.force_authenticate(self.user)
@@ -519,7 +520,7 @@ class TaskApiTests(APITestCase):
         )
 
     def test_user_cannot_add_task_to_another_users_board(self):
-        other = User.objects.create_user(username='board-owner', password='test-pass-123')
+        other = verified_user(User.objects,username='board-owner', password='test-pass-123')
         self.client.force_authenticate(other)
         board = self.client.post('/api/task-boards/', {'name': 'Owned Elsewhere'}, format='json').data
         column = BoardColumn.objects.filter(board_id=board['id']).first()
@@ -544,14 +545,14 @@ class TaskApiTests(APITestCase):
 
 class SharedProjectApiTests(APITestCase):
     def setUp(self):
-        self.owner = User.objects.create_user(username='project-owner', password='test-pass-123')
-        self.employee = User.objects.create_user(
+        self.owner = verified_user(User.objects,username='project-owner', password='test-pass-123')
+        self.employee = verified_user(User.objects,
             username='assigned-employee',
             first_name='Assigned',
             last_name='Employee',
             password='test-pass-123',
         )
-        self.outsider = User.objects.create_user(username='project-outsider', password='test-pass-123')
+        self.outsider = verified_user(User.objects,username='project-outsider', password='test-pass-123')
         self.client.force_authenticate(self.owner)
         response = self.client.post('/api/v1/task-boards/', {'name': 'Shared delivery'}, format='json')
         self.board_id = response.data['id']

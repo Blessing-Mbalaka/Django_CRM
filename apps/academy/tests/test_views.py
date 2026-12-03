@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
@@ -8,7 +9,7 @@ from apps.academy.models import Certificate, Course, CourseEnrollment, LearningP
 
 class AcademyCoursePageTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='course-page-user', password='test-pass-123')
+        self.user = verified_user(User.objects,username='course-page-user', password='test-pass-123')
 
     def test_academy_page_requires_authentication(self):
         response = self.client.get('/academy/')
@@ -52,7 +53,7 @@ class AcademyCoursePageTests(TestCase):
         self.assertContains(response, 'data-marketing-url="/growth/"')
         self.assertContains(response, "const primaryAction = course")
         self.assertContains(response, 'Explore courses')
-        self.assertContains(response, '"url": "/billing/"')
+        self.assertNotContains(response, '"url": "/billing/"')
         self.assertContains(response, '"svg_path"')
         self.assertNotContains(response, '127.0.0.1:8023')
 
@@ -78,7 +79,7 @@ class AcademyCoursePageTests(TestCase):
                 self.assertIsNotNone(finders.find(path))
 
     def test_learner_can_print_own_certificate_but_not_another_users(self):
-        other = User.objects.create_user(username='other-learner', password='test-pass-123')
+        other = verified_user(User.objects,username='other-learner', password='test-pass-123')
         path = LearningPath.objects.create(slug='certificate', title='Certificate', business_stage='build')
         course = Course.objects.create(
             path=path, slug='cert-course', title='Certificate course', description='Done',

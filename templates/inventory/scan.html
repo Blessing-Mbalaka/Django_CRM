@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Inventory · Scan item{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sme/inventory/css/scanning.css' %}">{% endblock %}
+{% block content %}
+<div class="inventory-scan-workspace">
+  <div class="scan-page-nav"><a href="{% url 'inventory:inventory' %}#products">← Back to inventory</a>{% if product %}<a href="{% url 'inventory:scan_lookup' %}">Enter another code</a>{% endif %}</div>
+  {% if lookup %}
+  <section class="scan-hero"><span class="scan-eyebrow">EVERY ITEM. WITHIN REACH.</span><h1>Find your stock</h1><p>Scan a label with your phone camera, or enter the item code below.</p></section>
+  <section class="scan-card scan-lookup-card">
+    <div class="scan-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M11 3H3v8m18-8h8v8M3 21v8h8m18-8v8h-8M8 8h5v5H8zm11 0h5v5h-5zM8 19h5v5H8zm11 0h5v5h-5z"/></svg></div>
+    <h2>QR not scanning?</h2><p>The code printed beneath it works just as well. You can also enter an existing SKU or paste a label link.</p>
+    <form method="get" class="scan-lookup-form"><label for="item-code">Item code or SKU</label><div class="scan-code-entry"><input id="item-code" name="code" value="{{ code }}" maxlength="500" placeholder="SME-0000-0001" autocomplete="off" autocapitalize="characters" required><button class="scan-button" type="submit">Find item <span aria-hidden="true">→</span></button></div>{% if lookup_error %}<p class="scan-error" role="alert">{{ lookup_error }}</p>{% endif %}</form>
+    <p class="scan-footnote">Only items belonging to {{ request.company.name }} are available here. Scanning never changes your stock.</p>
+  </section>
+  {% else %}
+  <section class="scan-hero"><span class="scan-eyebrow">YOUR STOCK. READY FOR WHAT'S NEXT.</span><h1>{{ product.name }}</h1><div class="scan-tags"><span>{{ product.item_code }}</span><span>SKU · {{ product.sku }}</span></div></section>
+  {% if receipt %}
+  <section class="scan-card scan-receipt" role="status" data-scan-receipt><span class="scan-success-icon" aria-hidden="true">✓</span><span class="scan-eyebrow">ALL RECORDED</span><h2>{% if receipt.action == 'sale' %}Sale recorded{% elif receipt.action == 'transfer' %}Stock transferred{% else %}Stock removal recorded{% endif %}</h2><p class="scan-receipt-reference">{{ receipt.reference }}{% if receipt.invoice %} · {{ receipt.invoice }}{% endif %}</p><dl class="scan-receipt-details"><div><dt>Quantity</dt><dd>{{ receipt.quantity }}</dd></div><div><dt>From</dt><dd>{{ receipt.location }}</dd></div>{% if receipt.destination %}<div><dt>To</dt><dd>{{ receipt.destination }}</dd></div>{% endif %}{% if receipt.customer %}<div><dt>Customer</dt><dd>{{ receipt.customer }}</dd></div>{% endif %}</dl><p>{{ receipt.accounting }}</p>{% if receipt.warning %}<p class="scan-notice">{{ receipt.warning }}</p>{% endif %}<a class="scan-button" href="{% url 'inventory:scan_item' product.scan_id %}">Record another action</a></section>
+  {% endif %}
+  <div class="scan-product-grid">
+    <section class="scan-card"><span class="scan-eyebrow">ON THE SHELF</span><h2>Available stock</h2><div class="scan-location-list">{% for location in locations %}<div><span>{{ location.name }}</span><strong>{{ location.quantity|floatformat:3 }}</strong></div>{% empty %}<p>No active stock location yet. Add a location in Inventory before recording an action.</p>{% endfor %}</div><p class="scan-footnote">Availability is checked again when you confirm.</p></section>
+    <section class="scan-card scan-next-card"><span class="scan-eyebrow">ONE ITEM. A FEW POSSIBILITIES.</span><h2>What happens next?</h2><p>{% if can_sell %}Record a sale, transfer stock, or log items used by your business or damaged.{% elif can_manage %}Transfer stock, or log items used by your business or damaged. Ask your administrator for Sales access to record sales.{% else %}You can view this item. Ask your company administrator for Manage access to record stock actions.{% endif %}</p><div class="scan-card-actions">{% if can_manage and locations %}<button class="scan-button" type="button" data-open-scan>{% if can_sell %}Record sale or stock out{% else %}Record stock out{% endif %} <span aria-hidden="true">↗</span></button>{% endif %}<a class="scan-button scan-button-secondary" href="{% url 'inventory:item_label' product.scan_id %}">View / print label</a></div><p class="scan-footnote">Stock changes only after you confirm the details.</p></section>
+  </div>
+  {% if can_manage %}
+  <dialog class="scan-dialog" id="scan-action-dialog" {% if not receipt %}data-auto-open{% endif %} aria-labelledby="scan-dialog-title">
+    <div class="scan-dialog-heading"><div><span class="scan-eyebrow">{{ product.item_code }}</span><h2 id="scan-dialog-title">{{ product.name }}</h2></div><button type="button" class="scan-close" data-close-scan aria-label="Close">×</button></div>
+    <form method="post" action="{% url 'inventory:scan_item' product.scan_id %}" id="scan-action-form">{% csrf_token %}{{ form.request_key }}{{ form.request_key.errors }}
+      {% if form.non_field_errors %}<div class="scan-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="scan-form-grid">
+        <div class="scan-field scan-field-wide">{{ form.action.label_tag }}{{ form.action }}{{ form.action.errors }}</div>
+        <div class="scan-field">{{ form.location.label_tag }}{{ form.location }}{{ form.location.errors }}</div>
+        <div class="scan-field">{{ form.quantity.label_tag }}{{ form.quantity }}{{ form.quantity.errors }}</div>
+        {% if can_sell %}<div class="scan-field scan-field-wide" data-sale-field>{{ form.customer.label_tag }}{{ form.customer }}{{ form.customer.errors }}<small>Add customers in the Customers workspace.</small></div><div class="scan-field scan-field-wide" data-sale-field>{{ form.unit_price.label_tag }}{{ form.unit_price }}{{ form.unit_price.errors }}<small>Item tax rate: {{ product.tax_rate }}%. No payment is collected here.</small></div>{% endif %}
+        {% if can_invoice %}<div class="scan-field scan-field-wide scan-checkbox" data-sale-field>{{ form.create_invoice }}{{ form.create_invoice.label_tag }}{{ form.create_invoice.errors }}</div><div class="scan-field scan-field-wide" data-invoice-field>{{ form.due_date.label_tag }}{{ form.due_date }}{{ form.due_date.errors }}</div>{% endif %}
+        <div class="scan-field scan-field-wide" data-transfer-field>{{ form.destination.label_tag }}{{ form.destination }}{{ form.destination.errors }}</div>
+        <div class="scan-field scan-field-wide">{{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}</div>
+      </div>
+      <p class="scan-notice" id="scan-confirm-summary">Check the quantity and location before confirming.</p>
+      <div class="scan-dialog-actions"><button type="button" class="scan-button scan-button-secondary" data-close-scan>Cancel</button><button type="submit" class="scan-button" id="scan-confirm-button">Confirm action</button></div>
+    </form>
+  </dialog><noscript><style>.scan-dialog:not([open]){display:block;position:static;margin:24px auto}.scan-close,[data-close-scan],[data-open-scan]{display:none}</style></noscript>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'sme/inventory/js/scanning.js' %}"></script>{% endblock %}

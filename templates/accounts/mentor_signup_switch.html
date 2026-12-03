@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Continue to mentor signup{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sme/accounts/mentor-onboarding.css' %}">{% endblock %}
+{% block content %}
+<div class="mentor-onboarding-page"><section class="mentor-onboarding-card">
+  <span class="mentor-onboarding-icon" aria-hidden="true">✓</span><span class="mentor-onboarding-eyebrow">INVITATION ACCEPTED</span>
+  <h1>Your mentor journey starts here</h1><p>You're invited as <strong>{{ invitation.email }}</strong>.</p>
+  <div class="mentor-onboarding-notice">You're currently signed in as <strong>{{ user.email }}</strong>. Sign out of this browser session to create your separate mentor account and choose its password.</div>
+  <form method="post" action="{% url 'accounts:mentor_invitation_response' invitation.token %}">{% csrf_token %}<button class="mentor-onboarding-button" type="submit" name="decision" value="continue_signup">Sign out and continue to mentor signup →</button></form>
+  <p class="mentor-onboarding-hint">To keep your current session open, open the invitation email in a private browser window instead.</p>
+  <a class="mentor-onboarding-link" href="{% url 'academy:index' %}">Return to my workspace</a>
+</section></div>
+{% endblock %}

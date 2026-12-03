@@ -1,0 +1,15 @@
+I cannot confirm 5 compliance items from the records currently linked in this app. You may already have completed them; I need the relevant confirmations or records to check. Here is what to do next.
+
+1. Company ownership records: Check your latest CIPC beneficial-ownership filing: the record of who ultimately owns or controls the company. Add the filing confirmation and make sure the ownership details are still correct.
+
+2. CIPC annual return: Check whether the CIPC annual return for the relevant company anniversary has been filed. Add the confirmation and the year it covers. This is separate from your SARS tax return.
+
+3. Personal information and privacy: Confirm who is responsible for personal information in your business. Check the information-officer registration and record the privacy controls you actually use, such as access restrictions and handling customer information.
+
+4. Company tax return: Check your SARS records to see whether the company income tax return was submitted for the completed financial year. Add the submission confirmation and the financial year it covers.
+
+5. Employee UIF records: Check your employer UIF registration and contribution records for the employees covered by this check. Add the registration reference and recent contribution records, and confirm which employees are covered.
+
+I do not have confirmed due dates for all of these items, so I cannot tell you which is most urgent. Check the dates in your CIPC, SARS or employer records and add them to Company & Compliance.
+
+VAT: this screening did not raise a new registration flag. Check your actual VAT status with SARS; this result does not mean you are unregistered or remove obligations attached to an existing registration.

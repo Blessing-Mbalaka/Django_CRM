@@ -1,0 +1,1 @@
+{"run_id": 12, "parent_run_id": 11, "status": "completed", "provider": "extractive_rag", "uses_follow_up_context": true, "uncertainty_note": "I can explain the available findings, but I cannot confirm missing facts or unsupported conclusions. Review the supporting information before acting.", "error": ""}

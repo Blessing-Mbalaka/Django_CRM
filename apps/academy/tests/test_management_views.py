@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -6,8 +7,8 @@ from django.urls import reverse
 class AcademyManagementViewTests(TestCase):
     def setUp(self):
         users = get_user_model()
-        self.manager = users.objects.create_user(username='manager-view', password='pass', role='admin')
-        self.learner = users.objects.create_user(username='learner-view', password='pass', role='staff')
+        self.manager = verified_user(users.objects,username='manager-view', password='pass', role='admin')
+        self.learner = verified_user(users.objects,username='learner-view', password='pass', role='staff')
 
     def test_manager_receives_workspace_configuration_and_dialog(self):
         self.client.force_login(self.manager)

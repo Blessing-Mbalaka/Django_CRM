@@ -1,0 +1,8 @@
+CommandError: Some sources could not be fully imported: etenders. See the source history; successful imports were retained.
+etenders: failed; The public source returned HTTP 500. Existing opportunities were retained.
+grants_gov: success; 10 records refreshed; 0 skipped. This refresh is limited to the requested pages.
+ukri: success; 10 records refreshed; 0 skipped. This refresh is limited to the requested pages.
+nrf: success; 10 records refreshed; 0 skipped. This refresh is limited to the requested pages.
+world_bank: success; 10 records refreshed; 0 skipped. This refresh is limited to the requested pages.
+ted: success; 10 records refreshed; 0 skipped. This refresh is limited to the requested pages.
+sa_programmes: success; 4 records refreshed; 0 skipped. This refresh is limited to the requested pages.

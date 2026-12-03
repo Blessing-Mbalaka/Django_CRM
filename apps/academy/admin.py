@@ -14,9 +14,21 @@ from .models import (
     CourseLevel, CourseModule, Diagnostic, DiagnosticCategory,
     DiagnosticOption, DiagnosticQuestion, DiagnosticRecommendation, DiagnosticSubmission, EventCategory,
     EventRegistration, ForumCategory, ForumPost, ForumReply,
-    FundingOpportunity, LearningPath, MentorProfile, MentorshipBooking,
+    FundingOpportunity, LearningPath, MentorProfile, MentorshipBooking, MentorMatchingWeights,
     OpportunityCategory,
 )
+
+
+@admin.register(MentorMatchingWeights)
+class MentorMatchingWeightsAdmin(admin.ModelAdmin):
+    list_display = ('id', 'sector', 'expertise', 'location')
+    fields = ('sector', 'expertise', 'location')
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not MentorMatchingWeights.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 class NamedCategoryAdmin(admin.ModelAdmin):
@@ -200,8 +212,13 @@ class EventRegistrationAdmin(admin.ModelAdmin):
 
 @admin.register(MentorProfile)
 class MentorProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'expertise', 'industries', 'is_active')
-    list_editable = ('is_active',)
+    readonly_fields = ('user', 'availability')
+
+    def has_add_permission(self, request):
+        return False
+
+    list_display = ('user', 'expertise', 'industries', 'is_approved', 'is_active')
+    list_editable = ('is_approved', 'is_active')
     search_fields = ('user__username', 'user__first_name', 'user__last_name', 'expertise', 'industries')
 
 

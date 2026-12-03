@@ -1,0 +1,161 @@
+Found 39 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, crispy_bootstrap5, crispy_forms, messages, rest_framework, staticfiles
+  Apply all migrations: academy, accounting, accounts, admin, alerts, auth, authtoken, billing, centres, clients, communication, companies, contenttypes, documents, engagements, expenses, finance, inventory, marketing, payroll, products, purchasing, sales, sessions, staff, tasks
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying companies.0001_initial... OK
+  Applying accounts.0001_initial... OK
+  Applying academy.0001_initial... OK
+  Applying academy.0002_academyresourcecategory_conversation_coursecategory_and_more... OK
+  Applying academy.0003_alter_course_passing_grade... OK
+  Applying academy.0004_diagnosticsubmission_recommendations_and_more... OK
+  Applying academy.0005_diagnostic_children_is_active... OK
+  Applying academy.0006_remove_courseenrollment_academy_unique_enrollment_and_more... OK
+  Applying academy.0007_mentorprofile_is_approved... OK
+  Applying academy.0008_alter_mentorshipbooking_status_and_more... OK
+  Applying accounting.0001_initial... OK
+  Applying accounting.0002_account_system_role_journalentry_reversal_of... OK
+  Applying accounting.0003_bankstatement_bankstatementline_and_more... OK
+  Applying accounting.0004_alter_account_system_role_and_more... OK
+  Applying accounting.0005_remove_bankstatement_accounting_unique_bank_statement_reference_and_more... OK
+  Applying companies.0002_companyintegration... OK
+  Applying companies.0003_emailnotification... OK
+  Applying companies.0004_emailnotification_expires_at_and_more... OK
+  Applying centres.0001_initial... OK
+  Applying centres.0002_alter_centre_options... OK
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0002_initial... OK
+  Applying accounts.0003_alter_user_centre_alter_user_role... OK
+  Applying accounts.0004_alter_user_managers_user_company_alter_user_username_and_more... OK
+  Applying accounts.0005_loginattempt_user_session_version... OK
+  Applying accounts.0006_user_email_verified_at_user_verification_version_and_more... OK
+  Applying accounts.0007_user_invitation_pending_employeeinvitation... OK
+  Applying accounts.0008_toolaccessaudit_usertoolaccess... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying clients.0001_initial... OK
+  Applying engagements.0001_initial... OK
+  Applying alerts.0001_initial... OK
+  Applying alerts.0002_alert_company... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying engagements.0002_alter_engagement_centre... OK
+  Applying clients.0002_alter_client_centre_alter_client_visibility... OK
+  Applying billing.0001_initial... OK
+  Applying billing.0002_invoice_company_invoiceline_company_and_more... OK
+  Applying centres.0003_centre_company_alter_centre_code_alter_centre_name_and_more... OK
+  Applying clients.0003_client_company... OK
+  Applying communication.0001_initial... OK
+  Applying communication.0002_communicationlog_company... OK
+  Applying documents.0001_initial... OK
+  Applying documents.0002_remove_documentlibrary_documents_unique_library_name_per_owner_and_more... OK
+  Applying engagements.0003_engagement_company... OK
+  Applying expenses.0001_initial... OK
+  Applying expenses.0002_expense_paid_by_expense_paid_on... OK
+  Applying expenses.0003_expense_company_expenseapproval_company_and_more... OK
+  Applying finance.0001_initial... OK
+  Applying finance.0002_financialrecord_company... OK
+  Applying products.0001_initial... OK
+  Applying inventory.0001_initial... OK
+  Applying purchasing.0001_initial... OK
+  Applying purchasing.0002_purchaseorderline_tax_rate_and_more... OK
+  Applying purchasing.0003_alter_supplierbill_status_supplierpayment... OK
+  Applying purchasing.0004_supplier_address_supplier_contact_person_and_more... OK
+  Applying inventory.0002_inventorysettings_inventorycategory_and_more... OK
+  Applying inventory.0003_remove_inventorycategory_inventory_category_name_ci_unique_and_more... OK
+  Applying marketing.0001_initial... OK
+  Applying marketing.0002_remove_deliveryattempt_marketing_attempt_number_unique_and_more... OK
+  Applying payroll.0001_initial... OK
+  Applying payroll.0002_remove_payrun_payroll_unique_pay_run_period_and_more... OK
+  Applying products.0002_product_company_alter_product_sku_and_more... OK
+  Applying purchasing.0005_remove_supplierbill_purchasing_unique_supplier_bill_number_and_more... OK
+  Applying sales.0001_initial... OK
+  Applying sales.0002_salesorderline_fulfilled_quantity_and_more... OK
+  Applying sales.0003_fulfilment_company_fulfilmentline_company_and_more... OK
+  Applying sessions.0001_initial... OK
+  Applying staff.0001_initial... OK
+  Applying staff.0002_alter_staffprofile_centre... OK
+  Applying staff.0003_staffprofile_company... OK
+  Applying tasks.0001_initial... OK
+  Applying tasks.0002_project_projectnotification_task_parent_task... OK
+  Applying tasks.0003_project_lifecycle_three_state... OK
+  Applying tasks.0004_taskattachment... OK
+  Applying tasks.0005_remove_boardcolumn_tasks_unique_column_name_and_more... OK
+System check identified no issues (1 silenced).
+test_accounting_manage_does_not_grant_payroll_or_other_company_data (apps.accounts.test_tool_access.IndividualToolAccessTests.test_accounting_manage_does_not_grant_payroll_or_other_company_data) ... ok
+test_company_admin_can_save_several_independent_grants_with_audit (apps.accounts.test_tool_access.IndividualToolAccessTests.test_company_admin_can_save_several_independent_grants_with_audit) ... ok
+test_every_tool_view_grant_reads_but_cannot_write_then_none_denies (apps.accounts.test_tool_access.IndividualToolAccessTests.test_every_tool_view_grant_reads_but_cannot_write_then_none_denies) ... C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.inventory.models.ReorderRule'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.purchasing.models.PurchaseOrderLine'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.purchasing.models.GoodsReceipt'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.sales.models.SalesOrderLine'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+C:\Users\Bjmba\Desktop\Python WebApps\CRM\.demo-venv\Lib\site-packages\rest_framework\pagination.py:198: UnorderedObjectListWarning: Pagination may yield inconsistent results with an unordered object_list: <class 'apps.sales.models.Fulfilment'> CompanyQuerySet.
+  paginator = self.django_paginator_class(queryset, page_size)
+ok
+test_new_company_singletons_edit_own_record_ids_and_dropdowns_work (apps.accounts.test_tool_access.IndividualToolAccessTests.test_new_company_singletons_edit_own_record_ids_and_dropdowns_work) ... ok
+test_no_self_promotion_cross_company_grants_or_csrf_bypass (apps.accounts.test_tool_access.IndividualToolAccessTests.test_no_self_promotion_cross_company_grants_or_csrf_bypass) ... ok
+test_revocation_affects_existing_session_and_token_without_relogin (apps.accounts.test_tool_access.IndividualToolAccessTests.test_revocation_affects_existing_session_and_token_without_relogin) ... ok
+test_staff_marketing_manage_campaign_and_preview_are_real (apps.accounts.test_tool_access.IndividualToolAccessTests.test_staff_marketing_manage_campaign_and_preview_are_real) ... ok
+test_project_edit_synchronises_shared_card_and_view_only_does_not_create_board (apps.accounts.test_tool_access.ProjectCollaborationTests.test_project_edit_synchronises_shared_card_and_view_only_does_not_create_board) ... ok
+test_two_assignees_move_comment_and_read_same_subtasks_but_cannot_edit_project (apps.accounts.test_tool_access.ProjectCollaborationTests.test_two_assignees_move_comment_and_read_same_subtasks_but_cannot_edit_project) ... ok
+test_owner_can_update_project_lifecycle (apps.tasks.tests.ProjectLifecycleApiTests.test_owner_can_update_project_lifecycle) ... ok
+test_project_due_date_must_not_precede_start (apps.tasks.tests.ProjectLifecycleApiTests.test_project_due_date_must_not_precede_start) ... ok
+test_task_can_be_created_inside_project (apps.tasks.tests.ProjectLifecycleApiTests.test_task_can_be_created_inside_project) ... ok
+test_assignee_can_open_and_move_the_same_project_card (apps.tasks.tests.SharedProjectApiTests.test_assignee_can_open_and_move_the_same_project_card) ... ok
+test_opening_assignment_notification_marks_it_read (apps.tasks.tests.SharedProjectApiTests.test_opening_assignment_notification_marks_it_read) ... ok
+test_project_creation_adds_shared_kanban_card_subtasks_and_notification (apps.tasks.tests.SharedProjectApiTests.test_project_creation_adds_shared_kanban_card_subtasks_and_notification) ... ok
+test_subtasks_are_optional (apps.tasks.tests.SharedProjectApiTests.test_subtasks_are_optional) ... ok
+test_unassigned_user_cannot_see_project_or_card (apps.tasks.tests.SharedProjectApiTests.test_unassigned_user_cannot_see_project_or_card) ... ok
+test_board_creates_default_columns_and_task_move_persists (apps.tasks.tests.TaskApiTests.test_board_creates_default_columns_and_task_move_persists) ... ok
+test_kanban_page_renders (apps.tasks.tests.TaskApiTests.test_kanban_page_renders) ... ok
+test_kanban_supports_drag_and_arrow_controls (apps.tasks.tests.TaskApiTests.test_kanban_supports_drag_and_arrow_controls) ... ok
+test_task_positions_remain_contiguous_after_drag_style_moves (apps.tasks.tests.TaskApiTests.test_task_positions_remain_contiguous_after_drag_style_moves) ... ok
+test_user_cannot_add_task_to_another_users_board (apps.tasks.tests.TaskApiTests.test_user_cannot_add_task_to_another_users_board) ... ok
+test_user_cannot_read_another_users_board (apps.tasks.tests.TaskApiTests.test_user_cannot_read_another_users_board) ... ok
+test_delete_removes_database_record_and_stored_file (apps.tasks.tests.TaskAttachmentTests.test_delete_removes_database_record_and_stored_file) ... ok
+test_owner_and_assignee_can_download_but_outsider_gets_404 (apps.tasks.tests.TaskAttachmentTests.test_owner_and_assignee_can_download_but_outsider_gets_404) ... ok
+test_text_upload_records_metadata_and_checksum (apps.tasks.tests.TaskAttachmentTests.test_text_upload_records_metadata_and_checksum) ... ok
+test_upload_rejects_file_over_25_mb (apps.tasks.tests.TaskAttachmentTests.test_upload_rejects_file_over_25_mb) ... ok
+test_upload_rejects_unsupported_mime_type (apps.tasks.tests.TaskAttachmentTests.test_upload_rejects_unsupported_mime_type) ... ok
+test_move_out_of_completed_clears_completed_at (apps.tasks.tests.TaskCompletionTests.test_move_out_of_completed_clears_completed_at) ... ok
+test_move_to_completed_sets_completed_at (apps.tasks.tests.TaskCompletionTests.test_move_to_completed_sets_completed_at) ... ok
+test_new_board_has_exact_three_columns (apps.tasks.tests.TaskLifecycleModelTests.test_new_board_has_exact_three_columns) ... ok
+test_new_project_defaults_to_planning_with_start_date (apps.tasks.tests.TaskLifecycleModelTests.test_new_project_defaults_to_planning_with_start_date) ... ok
+test_project_rejects_due_date_before_start_date (apps.tasks.tests.TaskLifecycleModelTests.test_project_rejects_due_date_before_start_date) ... ok
+test_calendar_rejects_malformed_or_overly_large_ranges (apps.tasks.tests.TaskWorkspaceQueryTests.test_calendar_rejects_malformed_or_overly_large_ranges) ... ok
+test_calendar_returns_accessible_task_and_project_due_items (apps.tasks.tests.TaskWorkspaceQueryTests.test_calendar_returns_accessible_task_and_project_due_items) ... ok
+test_dashboard_counts_are_deduplicated_and_exclude_unrelated_work (apps.tasks.tests.TaskWorkspaceQueryTests.test_dashboard_counts_are_deduplicated_and_exclude_unrelated_work) ... ok
+test_team_summary_uses_only_accessible_tasks (apps.tasks.tests.TaskWorkspaceQueryTests.test_team_summary_uses_only_accessible_tasks) ... ok
+test_workspace_shell_exposes_every_hash_route_and_local_controls (apps.tasks.tests.TaskWorkspaceTemplateTests.test_workspace_shell_exposes_every_hash_route_and_local_controls) ... ok
+test_migration_preserves_tasks_and_maps_every_column (apps.tasks.tests.TaskThreeStateMigrationTests.test_migration_preserves_tasks_and_maps_every_column) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 26.624s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+

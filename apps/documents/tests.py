@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 import tempfile
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -16,8 +17,8 @@ class DocumentApiTests(APITestCase):
         self.media_override.enable()
         self.addCleanup(self.media_override.disable)
         self.addCleanup(self.temp_media.cleanup)
-        self.user = User.objects.create_user(username='docs', password='test-pass-123')
-        self.other = User.objects.create_user(username='other-docs', password='test-pass-123')
+        self.user = verified_user(User.objects,username='docs', password='test-pass-123')
+        self.other = verified_user(User.objects,username='other-docs', password='test-pass-123')
         self.client.force_authenticate(self.user)
         self.library = DocumentLibrary.objects.create(name='Company Documents', owner=self.user)
 

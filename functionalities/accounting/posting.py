@@ -37,8 +37,15 @@ def post_invoice(invoice):
         {'account': accounts[Account.SystemRole.ACCOUNTS_RECEIVABLE], 'debit': invoice.total},
         {'account': accounts[Account.SystemRole.SALES_REVENUE], 'credit': invoice.subtotal},
     ]
+    if invoice.discount:
+        discount_account, _ = Account.objects.get_or_create(code='SALES-DISCOUNT', defaults={'name':'Sales discounts','account_type':Account.Type.EXPENSE})
+        if discount_account.account_type != Account.Type.EXPENSE or not discount_account.is_active:
+            raise ValidationError('Configure an active expense account with code SALES-DISCOUNT for invoice discounts.')
+        lines.append({'account': discount_account, 'debit': invoice.discount})
     if invoice.tax_total:
         lines.append({'account': accounts[Account.SystemRole.OUTPUT_VAT], 'credit': invoice.tax_total})
+    lines = [line for line in lines if line.get('debit', 0) or line.get('credit', 0)]
+    if not lines:return None
     return post_source(source_type='invoice', source_id=invoice.id, date=invoice.issue_date, reference=invoice.number or '', description=f'Invoice issued to {invoice.client.name}', lines=lines, user=invoice.created_by)
 
 

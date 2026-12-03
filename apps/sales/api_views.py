@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -14,10 +14,19 @@ from .serializers import FulfilmentSerializer, SalesOrderLineSerializer, SalesOr
 
 class ManagementWriteViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 class SalesOrderViewSet(ManagementWriteViewSet):
+    @action(detail=False, methods=['get'], url_path='reference-options')
+    def reference_options(self, request):
+        from apps.clients.models import Client
+        from apps.products.models import Product
+        from apps.inventory.models import StockLocation
+        return Response({'clients':list(Client.objects.values('id','name')),
+            'products':list(Product.objects.filter(is_active=True).values('id','name','sales_price','tax_rate','product_type')),
+            'locations':list(StockLocation.objects.filter(is_active=True).values('id','name'))})
+
     serializer_class = SalesOrderSerializer
     queryset = SalesOrder.objects.select_related('client', 'engagement', 'location', 'invoice', 'created_by').prefetch_related('lines__product')
 
@@ -69,6 +78,6 @@ class SalesOrderLineViewSet(ManagementWriteViewSet):
 
 
 class FulfilmentViewSet(viewsets.ReadOnlyModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [FinancialAccess]
     serializer_class = FulfilmentSerializer
     queryset = Fulfilment.objects.select_related('sales_order', 'fulfilled_by').prefetch_related('lines')

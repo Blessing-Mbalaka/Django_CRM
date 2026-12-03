@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "status": "PASS",
+      "detail": "Business sign-in links to email-only mentor sign-in."
+    },
+    {
+      "status": "PASS",
+      "detail": "Mentor registration saves a private pending application without asking for company code or username."
+    },
+    {
+      "status": "PASS",
+      "detail": "Unverified sign-in is blocked; resend asks only for email."
+    },
+    {
+      "status": "PASS",
+      "detail": "Verification link confirms email; mentor signs in using email/password and reaches academy."
+    },
+    {
+      "status": "PASS",
+      "detail": "Email verification does not approve or publish the mentor."
+    },
+    {
+      "status": "PASS",
+      "detail": "Mentor password recovery accepts email alone and displays inbox guidance."
+    }
+  ],
+  "errors": []
+}

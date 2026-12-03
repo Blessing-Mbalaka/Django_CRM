@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "event_cancelled",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "event_confirmed",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "booking_cancelled",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "booking_declined",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "booking_accepted",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "booking_requested",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "mentor_approved",
+    "status": "sent",
+    "attempts": 1
+  },
+  {
+    "kind": "business_registered",
+    "status": "sent",
+    "attempts": 1
+  }
+]

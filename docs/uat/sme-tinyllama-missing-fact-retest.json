@@ -1,0 +1,53 @@
+[
+  {
+    "case": "Supported fact",
+    "question": "On what day are overdue invoices reviewed?",
+    "evidence": "Overdue invoices are reviewed every Friday.",
+    "provider": "ollama_tinyllama_rag",
+    "raw_model_answer": "On Friday.",
+    "displayed_answer": "On Friday.",
+    "metrics": {
+      "response_seconds": 1.498,
+      "load_seconds": 0.564,
+      "input_tokens": 96,
+      "output_tokens": 6,
+      "tokens_per_second": 35.16,
+      "wording_guard_applied": false
+    },
+    "fallback_reason": ""
+  },
+  {
+    "case": "Missing fact",
+    "question": "What is the company VAT registration date?",
+    "evidence": "Overdue invoices are reviewed every Friday. No VAT registration date is provided in this document.",
+    "provider": "ollama_tinyllama_rag",
+    "raw_model_answer": "No VAT registration date is provided in this document.",
+    "displayed_answer": "No VAT registration date is provided in this document.",
+    "metrics": {
+      "response_seconds": 2.148,
+      "load_seconds": 0.903,
+      "input_tokens": 104,
+      "output_tokens": 14,
+      "tokens_per_second": 38.56,
+      "wording_guard_applied": false
+    },
+    "fallback_reason": ""
+  },
+  {
+    "case": "Explicit negative",
+    "question": "Is the company VAT registered?",
+    "evidence": "The company is not VAT registered.",
+    "provider": "ollama_tinyllama_rag",
+    "raw_model_answer": "Yes, the company is VAT registered.",
+    "displayed_answer": "The supplied information states that the company is not VAT registered.",
+    "metrics": {
+      "response_seconds": 1.968,
+      "load_seconds": 0.873,
+      "input_tokens": 88,
+      "output_tokens": 12,
+      "tokens_per_second": 36.43,
+      "wording_guard_applied": true
+    },
+    "fallback_reason": ""
+  }
+]

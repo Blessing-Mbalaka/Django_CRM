@@ -7,6 +7,7 @@ class CompaniesConfig(AppConfig):
     name = 'apps.companies'
 
     def ready(self):
+        from . import checks  # noqa: F401 — register configuration validation
         from .tenancy import validate_company_m2m
         for model in self.apps.get_models():
             for field in model._meta.local_many_to_many:

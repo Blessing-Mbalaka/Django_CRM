@@ -1,5 +1,6 @@
 from apps.companies.models import CompanyOwnedModel
 import uuid
+from .matching_models import MentorApproach, MentorInvitation, MentorMatchingWeights
 from urllib.parse import urlencode
 
 from django.core.exceptions import ValidationError
@@ -305,7 +306,12 @@ class DiagnosticSubmission(CompanyOwnedModel):
     category_scores = models.JSONField(default=dict)
     recommendations = models.JSONField(default=list)
     total_score = models.DecimalField(max_digits=5, decimal_places=2)
+    assessment_snapshot = models.JSONField(default=dict, blank=True)
+    request_key = models.UUIDField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['company', 'user', 'request_key'], condition=models.Q(request_key__isnull=False), name='diagnostic_request_once')]
 
 
 class OpportunityCategory(NamedCategory):
@@ -313,6 +319,26 @@ class OpportunityCategory(NamedCategory):
 
 
 class FundingOpportunity(models.Model):
+    class FundingType(models.TextChoices):
+        GRANT = 'grant', 'Grant'
+        TENDER = 'tender', 'Tender / procurement'
+        LOAN = 'loan', 'Loan'
+        EQUITY = 'equity', 'Equity investment'
+        PRIZE = 'prize', 'Prize / competition'
+        FELLOWSHIP = 'fellowship', 'Fellowship'
+        SCHOLARSHIP = 'scholarship', 'Scholarship / bursary'
+        OTHER = 'other', 'Other funding'
+        UNSPECIFIED = 'unspecified', 'Not specified'
+
+    funding_type = models.CharField(max_length=20, choices=FundingType.choices, default='unspecified', db_index=True)
+    country = models.CharField(max_length=100, blank=True, default='', db_index=True, help_text='Opportunity / project country; not a guarantee of applicant eligibility.')
+    audiences = models.JSONField(default=list, blank=True, help_text='Discovery tags; verify eligibility at the original source.')
+    source_key = models.CharField(max_length=40, blank=True, default='', db_index=True)
+    external_id = models.CharField(max_length=255, blank=True, default='')
+    source_url = models.URLField(max_length=2000, blank=True, default='')
+    source_status = models.CharField(max_length=20, default='unknown', choices=[('unknown', 'Check with source'), ('open', 'Open'), ('upcoming', 'Upcoming'), ('closed', 'Closed'), ('withdrawn', 'Withdrawn')])
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    source_updated_at = models.DateTimeField(null=True, blank=True)
     category = models.ForeignKey(OpportunityCategory, null=True, blank=True, on_delete=models.SET_NULL, related_name='opportunities')
     slug = models.SlugField(max_length=140, unique=True)
     title = models.CharField(max_length=220)
@@ -321,10 +347,43 @@ class FundingOpportunity(models.Model):
     eligibility = models.TextField(blank=True)
     opens_on = models.DateField(null=True, blank=True)
     closes_on = models.DateField(null=True, blank=True)
-    application_url = models.URLField(blank=True)
+    application_url = models.URLField(max_length=2000, blank=True)
     contact_email = models.EmailField(blank=True)
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['source_key', 'external_id'], condition=~models.Q(source_key='') & ~models.Q(external_id=''), name='funding_unique_source_record')]
+
+    @property
+    def availability_status(self):
+        today = timezone.localdate()
+        if self.source_status in ('closed', 'withdrawn'):
+            return self.source_status
+        if self.closes_on and self.closes_on < today:
+            return 'closed'
+        if self.opens_on and self.opens_on > today:
+            return 'upcoming'
+        return self.source_status
+
+
+class FundingOpportunityView(models.Model):
+    user = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='funding_views')
+    opportunity = models.ForeignKey(FundingOpportunity, on_delete=models.CASCADE, related_name='user_views')
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'opportunity'], name='funding_unique_user_view')]
+
+
+class FundingSyncRun(models.Model):
+    source_key = models.CharField(max_length=40, db_index=True)
+    started_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=12, default='running')
+    imported = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0)
+    message = models.CharField(max_length=500, blank=True)
 
 
 class EventCategory(NamedCategory):
@@ -332,6 +391,29 @@ class EventCategory(NamedCategory):
 
 
 class AcademyEvent(models.Model):
+    class Kind(models.TextChoices):
+        EXTERNAL = 'external', 'External event'
+        INTERNAL = 'internal', 'Internal showcase'
+        MILESTONE = 'milestone', 'Milestone'
+
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.EXTERNAL)
+    all_day = models.BooleanField(default=False)
+    event_type = models.CharField(max_length=255, blank=True)
+    city_area = models.CharField(max_length=150, blank=True)
+    full_address = models.TextField(blank=True)
+    relevant_sectors = models.TextField(blank=True)
+    recommended_stage = models.TextField(blank=True)
+    recommended_participation = models.TextField(blank=True)
+    organiser = models.CharField(max_length=255, blank=True)
+    contact_person = models.TextField(blank=True)
+    contact_email = models.TextField(blank=True)
+    phone = models.CharField(max_length=255, blank=True)
+    registration_deadline = models.TextField(blank=True)
+    date_venue_status = models.TextField(blank=True)
+    priority = models.CharField(max_length=100, blank=True)
+    selection_notes = models.TextField(blank=True)
+    official_urls = models.TextField(blank=True, help_text='Official HTTP(S) links separated by |')
+    source_reference = models.CharField(max_length=255, blank=True)
     category = models.ForeignKey(EventCategory, null=True, blank=True, on_delete=models.SET_NULL, related_name='events')
     slug = models.SlugField(max_length=140, unique=True)
     title = models.CharField(max_length=220)
@@ -355,6 +437,17 @@ class EventRegistration(CompanyOwnedModel):
 
 
 class MentorProfile(models.Model):
+    mentor_type = models.CharField(max_length=20, choices=[('academic', 'Academic mentor'), ('industry', 'Industry mentor')], default='industry')
+    industry_sector = models.CharField(max_length=200, blank=True, default='')
+    academic_discipline = models.CharField(max_length=200, blank=True, default='')
+    experience = models.TextField(blank=True, default='')
+    years_of_experience = models.PositiveIntegerField(null=True, blank=True)
+    technical_expertise = models.TextField(blank=True, default='')
+    location = models.CharField(max_length=200, blank=True, default='')
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    is_available = models.BooleanField(default=True)
+    is_approved = models.BooleanField(default=False)
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mentor_profile')
     expertise = models.CharField(max_length=255)
     industries = models.CharField(max_length=255, blank=True)
@@ -362,8 +455,35 @@ class MentorProfile(models.Model):
     availability = models.TextField(blank=True)
     is_active = models.BooleanField(default=False)
 
+    def save(self, *args, **kwargs):
+        from django.db import transaction
+        with transaction.atomic():
+            previous = type(self).objects.select_for_update().filter(pk=self.pk).values_list('is_approved',flat=True).first() if self.pk else None
+            writes_approval = kwargs.get('update_fields') is None or 'is_approved' in kwargs['update_fields']
+            result = super().save(*args, **kwargs)
+            if writes_approval and previous is False and self.is_approved:
+                from apps.companies.notifications import mentor_approved
+                mentor_approved(self)
+            return result
+
     def __str__(self):
         return self.user.get_full_name() or self.user.username
+
+
+class MentorAvailability(models.Model):
+    """A mentor's shared schedule, independent of a learner's company."""
+    mentor = models.ForeignKey(MentorProfile, on_delete=models.CASCADE, related_name='slots')
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['starts_at', 'pk']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F('starts_at')), name='mentor_slot_positive_duration'),
+            models.UniqueConstraint(fields=['mentor', 'starts_at'], name='mentor_slot_unique_start'),
+        ]
 
 
 class MentorshipBooking(CompanyOwnedModel):
@@ -372,13 +492,26 @@ class MentorshipBooking(CompanyOwnedModel):
         ACCEPTED = 'accepted', 'Accepted'
         DECLINED = 'declined', 'Declined'
         COMPLETED = 'completed', 'Completed'
+        CANCELLED = 'cancelled', 'Cancelled'
 
     learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='mentorship_bookings')
     mentor = models.ForeignKey(MentorProfile, on_delete=models.PROTECT, related_name='bookings')
+    slot = models.ForeignKey(MentorAvailability, null=True, blank=True, on_delete=models.PROTECT, related_name='bookings')
     topic = models.TextField()
     requested_for = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.REQUESTED)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=['slot'], condition=models.Q(status__in=['requested', 'accepted'], slot__isnull=False),
+            name='academy_unique_active_published_slot',
+        ), models.UniqueConstraint(
+            fields=['mentor', 'requested_for'],
+            condition=models.Q(status__in=['requested', 'accepted'], requested_for__isnull=False),
+            name='academy_unique_active_mentor_slot',
+        )]
 
 
 class Conversation(CompanyOwnedModel):

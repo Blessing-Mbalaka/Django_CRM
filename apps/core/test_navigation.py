@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
@@ -6,7 +7,7 @@ from functionalities.crm_core import navigation
 
 class NavigationRegistryTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="navigation-staff", role=User.Role.STAFF)
+        self.user = verified_user(User.objects,username="navigation-director", role=User.Role.DIRECTOR)
 
     def test_primary_tools_have_exact_order_labels_and_routes(self):
         build_tools = getattr(navigation, "get_academy_primary_tools", lambda user: [])
@@ -22,6 +23,8 @@ class NavigationRegistryTests(TestCase):
                 ("Marketing", "/growth/"),
                 ("CRM", "/clients/"),
                 ("Documents", "/documents/"),
+                ("SME Bot & Agent Studio", "/ai/studio/"),
+                ("Find SMEs", "/find-smes/"),
             ],
         )
         self.assertTrue(all(item["description"] and item["svg_path"] for item in tools))
@@ -34,10 +37,10 @@ class NavigationRegistryTests(TestCase):
         self.assertEqual(
             [(group["label"], [item["label"] for item in group["items"]]) for group in groups],
             [
-                ("Customers & Revenue", ["Customers", "Engagements", "Sales Orders"]),
+                ("Customers & Revenue", ["Customers", "Find SMEs", "Engagements", "Sales Orders"]),
                 ("Finance", ["Expense Tracking", "Financial Overview", "Accounting", "Business Activity"]),
                 ("Operations", ["Products & Services", "Purchasing"]),
-                ("Insights", ["Reports & Analytics", "Alerts", "Communication Health", "AI Insights"]),
+                ("Insights", ["Reports & Analytics", "Alerts", "Communication Health", "AI Insights", "SME Bot & Agent Studio"]),
                 ("People & Administration", ["Staff", "Departments"]),
                 ("Learning & Developer", ["SME Academy", "Business Diagnostic", "API Explorer"]),
             ],
@@ -60,7 +63,7 @@ class NavigationRegistryTests(TestCase):
         self.assertNotIn("System Admin", labels)
 
     def test_administrator_receives_payroll_and_system_admin(self):
-        admin = User.objects.create_user(username="navigation-admin", role=User.Role.ADMIN)
+        admin = verified_user(User.objects,username="navigation-admin", role=User.Role.ADMIN)
         build_navigation = getattr(navigation, "get_crm_navigation", lambda user: [])
 
         labels = [item["label"] for group in build_navigation(admin) for item in group["items"]]

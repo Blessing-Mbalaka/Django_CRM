@@ -11,10 +11,16 @@ def issue_invoice(*, invoice):
         return invoice
     if not invoice.lines.exists():
         raise ValueError('An invoice needs at least one line before it can be issued.')
-    sequence, _ = NumberSequence.objects.select_for_update().get_or_create(key='invoice', defaults={'prefix': 'INV'})
-    invoice.number = f'{sequence.prefix}-{sequence.next_number:06d}'
-    sequence.next_number += 1
-    sequence.save(update_fields=['next_number'])
+    if invoice.discount > invoice.subtotal + invoice.tax_total:
+        raise ValueError('Discount cannot exceed the invoice amount.')
+    if not invoice.number:
+        sequence, _ = NumberSequence.objects.select_for_update().get_or_create(key='invoice', defaults={'prefix': 'INV'})
+        while True:
+            number = f'{sequence.prefix}-{sequence.next_number:06d}'
+            sequence.next_number += 1
+            if not Invoice.objects.filter(number=number).exists():break
+        sequence.save(update_fields=['next_number'])
+        invoice.number = number
     invoice.status = Invoice.Status.ISSUED
     invoice.save(update_fields=['number', 'status', 'updated_at'])
     from functionalities.accounting.posting import post_invoice

@@ -1,4 +1,5 @@
 from django.conf import settings
+from apps.companies.integrations import integration_value
 
 from .base import ProviderError, ProviderResult
 from .meta_common import post_graph
@@ -33,8 +34,8 @@ def send_whatsapp(message):
         raise ProviderError("WhatsApp content or an approved template is required.", retryable=False)
 
     data = post_graph(
-        f"{settings.META_WHATSAPP_PHONE_NUMBER_ID}/messages",
-        token=settings.META_ACCESS_TOKEN,
+        f"{integration_value('META_WHATSAPP_PHONE_NUMBER_ID', 'meta_whatsapp')}/messages",
+        token=integration_value('META_ACCESS_TOKEN', 'meta_whatsapp'),
         payload=payload,
     )
     messages = data.get("messages") or []

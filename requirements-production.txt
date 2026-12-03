@@ -1,0 +1,7 @@
+-r requirements.txt
+-r requirements-rag.txt
+gunicorn==25.3.0
+psycopg[binary]==3.3.9
+django-storages[s3]==1.14.6
+boto3==1.44.18
+whitenoise==6.12.0

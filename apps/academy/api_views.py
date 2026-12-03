@@ -1,5 +1,10 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, F
+from django.db import transaction, IntegrityError, OperationalError
+from django.utils import timezone
+from apps.companies.tenancy import company_context
+from .participation import bookings_for, conversations_for, messages_for
+from apps.companies.notifications import booking_updated, event_updated
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -12,7 +17,7 @@ from .models import (
     Conversation, Course, CourseCategory, CourseEnrollment, CourseLevel,
     CourseModule, Diagnostic, DiagnosticCategory, EventCategory, ForumCategory,
     DiagnosticOption, DiagnosticQuestion, ForumPost, ForumReply, FundingOpportunity, LearningPath, MentorProfile,
-    MentorshipBooking, OpportunityCategory,
+    MentorshipBooking, MentorAvailability, OpportunityCategory, EventRegistration,
 )
 from .serializers import (
     AcademyEventSerializer, AcademyResourceSerializer, ChatMessageSerializer,
@@ -168,6 +173,24 @@ class DiagnosticViewSet(ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
     lookup_field = 'slug'
 
+    @action(detail=False, methods=['get', 'post'], url_path='business-baseline')
+    def business_baseline(self, request):
+        from .business_diagnostic import questionnaire, save_assessment, SLUG
+        from .models import DiagnosticSubmission
+        if request.method == 'GET':
+            latest = DiagnosticSubmission.objects.filter(company_id=request.user.company_id, user=request.user,
+                diagnostic__slug=SLUG).order_by('-created_at').first()
+            return Response({**questionnaire(), 'latest': DiagnosticSubmissionSerializer(latest).data if latest else None})
+        try:
+            submission, created = save_assessment(request.user, request.data.get('answers'), request.data.get('request_key'))
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'detail': exc.messages}) from exc
+        except OperationalError as exc:
+            if 'locked' not in str(exc).lower():
+                raise
+            return Response({'detail': 'The company is being updated. Save again to retry safely.'}, status=409)
+        return Response(DiagnosticSubmissionSerializer(submission).data, status=201 if created else 200)
+
     def get_queryset(self):
         active_options = DiagnosticOption.objects.filter(is_active=True).order_by('position', 'id')
         active_questions = DiagnosticQuestion.objects.filter(is_active=True).select_related(
@@ -194,10 +217,8 @@ class FundingOpportunityViewSet(ReadOnlyModelViewSet):
     lookup_field = 'slug'
 
     def get_queryset(self):
-        queryset = FundingOpportunity.objects.filter(is_published=True).select_related('category')
-        if category := self.request.query_params.get('category'):
-            queryset = queryset.filter(category__slug=category)
-        return queryset.order_by('closes_on', 'title')
+        from .funding_directory import funding_queryset
+        return funding_queryset(self.request.query_params)
 
 
 class AcademyEventViewSet(ReadOnlyModelViewSet):
@@ -213,20 +234,53 @@ class AcademyEventViewSet(ReadOnlyModelViewSet):
 
     @action(detail=True, methods=['post'])
     def register(self, request, slug=None):
-        event = self.get_object()
-        if event.capacity and event.registrations.count() >= event.capacity:
-            raise serializers.ValidationError('This event is full.')
-        registration, created = event.registrations.get_or_create(user=request.user)
-        return Response(
-            EventRegistrationSerializer(registration).data,
-            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
-        )
+        with transaction.atomic():
+            event = AcademyEvent.objects.select_for_update().get(pk=self.get_object().pk)
+            existing = EventRegistration.objects.filter(event=event, user=request.user).first()
+            if existing:
+                return Response(EventRegistrationSerializer(existing).data)
+            if event.starts_at <= timezone.now():
+                raise serializers.ValidationError('Registration has closed for this event.')
+            if event.capacity is not None and EventRegistration.all_companies.filter(event=event).count() >= event.capacity:
+                raise serializers.ValidationError('This event is full.')
+            registration, created = EventRegistration.objects.get_or_create(event=event, user=request.user)
+            if created:
+                event_updated(registration)
+        return Response(EventRegistrationSerializer(registration).data,
+                        status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+    @action(detail=True, methods=['post'])
+    def unregister(self, request, slug=None):
+        with transaction.atomic():
+            event = AcademyEvent.objects.select_for_update().get(pk=self.get_object().pk)
+            registration = EventRegistration.objects.filter(event=event, user=request.user).select_related('user','event','company').first()
+            if registration:
+                event_updated(registration,cancelled=True)
+                registration.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 
 class MentorProfileViewSet(ReadOnlyModelViewSet):
     serializer_class = MentorProfileSerializer
     permission_classes = [IsAuthenticated]
-    queryset = MentorProfile.objects.filter(is_active=True).select_related('user')
+    queryset = MentorProfile.objects.filter(is_active=True, is_approved=True, user__is_active=True, user__company__is_active=True,user__email_verified_at__isnull=False,user__verified_email__iexact=F('user__email')).select_related('user').order_by('user__first_name', 'pk')
+
+    @action(detail=True, methods=['get'])
+    def slots(self, request, pk=None):
+        from zoneinfo import ZoneInfo
+        from .scheduling import free_slots
+        mentor = self.get_object()
+        zone = ZoneInfo('Africa/Johannesburg')
+        data = []
+        for slot in free_slots(mentor):
+            starts = timezone.localtime(slot.starts_at, zone)
+            ends = timezone.localtime(slot.ends_at, zone)
+            data.append({'id': slot.pk, 'starts_at': slot.starts_at.isoformat(), 'ends_at': slot.ends_at.isoformat(),
+                         'date': starts.date().isoformat(), 'label': starts.strftime('%H:%M')+' – '+ends.strftime('%H:%M')+(' ('+ends.strftime('%d %b')+')' if starts.date()!=ends.date() else '')+' SAST'})
+        response = Response({'slots': data, 'timezone': 'Africa/Johannesburg'})
+        response['Cache-Control'] = 'private, no-store'
+        return response
 
 
 class MentorshipBookingViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
@@ -235,22 +289,56 @@ class MentorshipBookingViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return MentorshipBooking.objects.filter(
-            Q(learner=self.request.user) | Q(mentor__user=self.request.user)
-        ).select_related('learner', 'mentor__user').distinct()
+        return bookings_for(self.request.user).select_related('learner', 'mentor__user', 'slot').order_by('-created_at', '-pk')
 
     def perform_create(self, serializer):
-        serializer.save(learner=self.request.user)
+        try:
+            with transaction.atomic():
+                mentor = MentorProfile.objects.select_for_update().get(pk=serializer.validated_data['mentor'].pk)
+                if not (mentor.is_active and mentor.is_approved and mentor.user.is_active and mentor.user.has_verified_access and mentor.user.company.is_active):
+                    raise serializers.ValidationError('This mentor is no longer available.')
+                from .scheduling import free_slots
+                slot = MentorAvailability.objects.select_for_update().get(pk=serializer.validated_data['slot'].pk)
+                if slot.mentor_id != mentor.pk or not free_slots(mentor).filter(pk=slot.pk).exists():
+                    raise serializers.ValidationError({'slot': 'This slot has just been reserved or withdrawn. Choose another slot.'})
+                booking = serializer.save(learner=self.request.user, company=self.request.user.company,
+                                          slot=slot, requested_for=slot.starts_at)
+                booking_updated(booking)
+        except IntegrityError as exc:
+            raise serializers.ValidationError({'slot': 'This slot has just been reserved. Choose another slot.'}) from exc
+        except OperationalError as exc:
+            if 'locked' not in str(exc).lower():
+                raise
+            raise serializers.ValidationError({'slot': 'The calendar is being updated. Refresh and try again.'}) from exc
 
     def _respond(self, request, booking, new_status):
         if booking.mentor.user_id != request.user.id:
             raise PermissionDenied('Only the selected mentor can respond to this request.')
-        if booking.status != booking.Status.REQUESTED:
-            raise serializers.ValidationError('This request has already been answered.')
-        booking.status = new_status
-        booking.save(update_fields=['status'])
-        if new_status == booking.Status.ACCEPTED:
-            Conversation.objects.get_or_create(booking=booking)
+        with transaction.atomic(), company_context(booking.company_id):
+            booking = MentorshipBooking.all_companies.select_for_update().get(pk=booking.pk)
+            if booking.status != booking.Status.REQUESTED:
+                raise serializers.ValidationError('This request has already been answered.')
+            if new_status == MentorshipBooking.Status.ACCEPTED and booking.slot_id and booking.slot.starts_at <= timezone.now():
+                raise serializers.ValidationError('This slot has already started. Decline the request and arrange a future slot.')
+            booking.status = new_status
+            booking.save(update_fields=['status'])
+            if new_status == booking.Status.ACCEPTED:
+                Conversation.objects.get_or_create(booking=booking, defaults={'company_id': booking.company_id})
+            booking_updated(booking)
+        return Response(self.get_serializer(booking).data)
+
+    @action(detail=True, methods=['post'])
+    def cancel(self, request, pk=None):
+        booking = self.get_object()
+        if booking.learner_id != request.user.pk:
+            raise PermissionDenied('Only the learner can cancel this booking.')
+        with transaction.atomic(), company_context(booking.company_id):
+            booking = MentorshipBooking.all_companies.select_for_update().get(pk=booking.pk)
+            if booking.status not in (booking.Status.REQUESTED, booking.Status.ACCEPTED):
+                raise serializers.ValidationError('This booking cannot be cancelled.')
+            booking.status = booking.Status.CANCELLED
+            booking.save(update_fields=['status'])
+            booking_updated(booking)
         return Response(self.get_serializer(booking).data)
 
     @action(detail=True, methods=['post'])
@@ -267,9 +355,9 @@ class ConversationViewSet(ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Conversation.objects.filter(
-            Q(booking__learner=self.request.user) | Q(booking__mentor__user=self.request.user)
-        ).select_related('booking', 'booking__mentor__user').prefetch_related('messages__sender').distinct()
+        return conversations_for(self.request.user).select_related('booking', 'booking__mentor__user').prefetch_related(
+            Prefetch('messages', queryset=messages_for(self.request.user).select_related('sender'))
+        ).order_by('-created_at', '-pk')
 
 
 class ChatMessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -277,10 +365,7 @@ class ChatMessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewset
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        queryset = ChatMessage.objects.filter(
-            Q(conversation__booking__learner=self.request.user) |
-            Q(conversation__booking__mentor__user=self.request.user)
-        ).select_related('sender', 'conversation').distinct()
+        queryset = messages_for(self.request.user).select_related('sender', 'conversation').order_by('created_at', 'pk')
         if conversation := self.request.query_params.get('conversation'):
             queryset = queryset.filter(conversation_id=conversation)
         return queryset
@@ -288,8 +373,11 @@ class ChatMessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewset
     def perform_create(self, serializer):
         conversation = serializer.validated_data['conversation']
         if not conversation.has_participant(self.request.user):
-            raise serializers.ValidationError('You are not a participant in this conversation.')
-        serializer.save(sender=self.request.user)
+            raise PermissionDenied('You are not a participant in this conversation.')
+        if conversation.booking.status != MentorshipBooking.Status.ACCEPTED:
+            raise serializers.ValidationError('Messages require an accepted booking.')
+        with company_context(conversation.company_id):
+            serializer.save(sender=self.request.user, company_id=conversation.company_id)
 
 
 class ForumPostViewSet(viewsets.ModelViewSet):
@@ -300,7 +388,7 @@ class ForumPostViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = ForumPost.objects.filter(status=ForumPost.Status.PUBLISHED).select_related(
             'author', 'category'
-        ).prefetch_related('replies__author')
+        ).prefetch_related(Prefetch('replies', queryset=ForumReply.objects.filter(is_hidden=False).select_related('author')))
         if category := self.request.query_params.get('category'):
             queryset = queryset.filter(category__slug=category)
         return queryset
@@ -332,6 +420,8 @@ class ForumReplyViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewsets
         return queryset
 
     def perform_create(self, serializer):
+        if serializer.validated_data['post'].status != ForumPost.Status.PUBLISHED:
+            raise serializers.ValidationError('This discussion is not available.')
         if serializer.validated_data['post'].is_locked:
             raise serializers.ValidationError('This discussion is locked.')
         serializer.save(author=self.request.user)

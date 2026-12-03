@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -7,7 +8,7 @@ from apps.centres.models import Centre
 
 class DepartmentApiAliasTests(APITestCase):
     def test_client_accepts_and_returns_department_name(self):
-        ceo = User.objects.create_user(username='client-ceo', password='test-pass-123', role=User.Role.CEO)
+        ceo = verified_user(User.objects,username='client-ceo', password='test-pass-123', role=User.Role.CEO)
         department = Centre.objects.create(name='Sales', code='SAL')
         self.client.force_authenticate(ceo)
         response = self.client.post('/api/v1/clients/', {'name': 'Department Client', 'department': department.id}, format='json')

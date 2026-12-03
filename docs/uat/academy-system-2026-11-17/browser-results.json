@@ -1,0 +1,87 @@
+{
+  "base": "http://127.0.0.1:5051",
+  "timestamp": "2026-11-17T14:08:05.640Z",
+  "workflows": [
+    {
+      "name": "Event registration survives refresh",
+      "status": "PASS"
+    },
+    {
+      "name": "Company discussion and colleague reply survive refresh",
+      "status": "PASS"
+    },
+    {
+      "name": "Bravo cannot see Alpha discussions even with forged company code",
+      "status": "PASS"
+    },
+    {
+      "name": "Booking, mentor acceptance and private message work across assigned businesses",
+      "status": "PASS"
+    },
+    {
+      "name": "Booking and event cancellation persist",
+      "status": "PASS"
+    },
+    {
+      "name": "Primary business application pages load and mobile community renders",
+      "status": "PASS"
+    },
+    {
+      "name": "Platform mentor review and cross-business account controls render",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "01-green-login.jpg",
+    "02-alpha-dashboard.jpg",
+    "03-event-registration-after-refresh.jpg",
+    "04-community-post-and-colleague-reply.jpg",
+    "05-bravo-company-isolation.jpg",
+    "06-learner-booking-after-refresh.jpg",
+    "07-mentor-cross-business-acceptance.jpg",
+    "08-private-mentor-conversation.jpg",
+    "09-booking-cancelled.jpg",
+    "10-business-application-page.jpg",
+    "11-mobile-community.jpg",
+    "12-platform-mentor-management.jpg",
+    "13-platform-account-controls.jpg"
+  ],
+  "errors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "resourceWarnings": [],
+  "applicationPages": [
+    {
+      "name": "Invoicing",
+      "url": "/billing/",
+      "status": 200
+    },
+    {
+      "name": "Inventory",
+      "url": "/inventory/",
+      "status": 200
+    },
+    {
+      "name": "Project Management",
+      "url": "/tasks/",
+      "status": 200
+    },
+    {
+      "name": "Marketing",
+      "url": "/growth/",
+      "status": 200
+    },
+    {
+      "name": "CRM",
+      "url": "/clients/",
+      "status": 200
+    },
+    {
+      "name": "Documents",
+      "url": "/documents/",
+      "status": 200
+    }
+  ],
+  "status": "PASS"
+}

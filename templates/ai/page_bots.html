@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Page SME Bots{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sme/ai/studio.css' %}">{% endblock %}
+{% block content %}
+<div id="page-bot-editor" class="agent-studio">
+  <header class="studio-hero"><div><span class="studio-eyebrow">YOUR WORKSPACE COMPANIONS</span><h1><img src="{% static 'sme/ai/sme-bot.svg' %}" width="55" height="55" alt=""> Page SME Bots</h1><p>Configure the floating assistants for your company. Existing agents and workflows remain available.</p></div><a href="{% url 'ai:studio' %}" class="btn btn-light">Agent Studio</a></header>
+  <div id="page-bot-editor-status" class="alert alert-info" role="status">Loading settings…</div>
+  <div class="studio-grid"><section class="studio-card"><h2>Assistant settings</h2><form id="page-bot-editor-form">{% csrf_token %}
+    <label for="pb-page">Workspace</label><select id="pb-page" class="form-select mb-3"></select>
+    <label for="pb-name">Bot name</label><input id="pb-name" maxlength="100" required class="form-control mb-3" value="SME Bot">
+    <label for="pb-greeting">Welcome message</label><input id="pb-greeting" maxlength="300" required class="form-control mb-3">
+    <label for="pb-instructions">What should this assistant help with?</label><textarea id="pb-instructions" rows="4" maxlength="2000" class="form-control mb-3"></textarea>
+    <label for="pb-agent">Knowledge selection</label><select id="pb-agent" class="form-select mb-3"><option value="">All approved company knowledge</option></select>
+    <p class="text-muted small">Select an existing agent to use its selected sources. The agent itself remains unchanged.</p>
+    <fieldset class="mb-3"><legend class="fs-6">Available data</legend><div id="pb-capabilities"></div></fieldset>
+    <label for="pb-model">Installed Ollama model</label><input id="pb-model" required maxlength="100" class="form-control mb-3" value="tinyllama:latest">
+    <label for="pb-limit">Retrieved passages per collection</label><input id="pb-limit" type="number" min="1" max="8" class="form-control mb-3" value="5">
+    <label class="d-block mb-2"><input id="pb-enabled" type="checkbox" checked> Enable this assistant</label>
+    <label class="d-block mb-3"><input id="pb-generate" type="checkbox" checked> Explain retrieved evidence using the local model</label>
+    <button class="btn btn-primary" type="submit">Save assistant</button>
+  </form></section><section class="studio-card"><h2>Company knowledge, wherever you work</h2><p>The General assistant is the default for every workspace. Save a workspace override for specialised accounting, funding or project assistance.</p><p>Each answer retrieves current company records and verified knowledge using BM25. Follow-ups retain the topic while retrieving fresh facts.</p><p>Funding matches use the stored opportunity directory and your saved company profile. Applicants must confirm eligibility and availability with the provider.</p><p>Background work continues across pages while the AI worker runs. Conversations remain private to their company and requester.</p><a href="{% url 'ai:studio-section' section='business' %}" class="btn btn-outline-secondary">Company profile</a><a href="{% url 'ai:studio-section' section='background-tasks' %}" class="btn btn-link">Background tasks</a></section></div>
+  <section class="studio-card mt-3"><h2>Company context for relevant funding</h2><p>These details are saved with your company profile and used when finding opportunities. Describe your funding purpose and amount needed; leave unknown information blank.</p>
+    <form id="pb-profile-form"><label for="pb-profile-description">Business activities</label><textarea id="pb-profile-description" maxlength="6000" rows="3" class="form-control mb-3"></textarea><label for="pb-profile-industry">Industry</label><input id="pb-profile-industry" maxlength="120" class="form-control mb-3"><label for="pb-profile-location">Business location</label><input id="pb-profile-location" maxlength="200" class="form-control mb-3"><label for="pb-profile-interests">Funding purpose, amount needed and interests</label><textarea id="pb-profile-interests" maxlength="6000" rows="3" class="form-control mb-3"></textarea><button type="submit" class="btn btn-primary">Save company context</button></form>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'sme/ai/page-bot-editor.js' %}" defer></script>{% endblock %}

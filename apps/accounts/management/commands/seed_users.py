@@ -69,6 +69,10 @@ class Command(BaseCommand):
     @transaction.atomic
     @company_job
     def handle(self, *args, **options):
+        from django.conf import settings
+        from django.core.management.base import CommandError
+        if not settings.DEBUG:
+            raise CommandError('Demo users cannot be seeded in production.')
         if options['clear']:
             deleted, _ = User.objects.filter(is_superuser=False).delete()
             Centre.objects.all().delete()

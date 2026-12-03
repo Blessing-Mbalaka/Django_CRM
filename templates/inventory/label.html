@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Inventory · Item label{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'sme/inventory/css/scanning.css' %}">{% endblock %}
+{% block content %}
+<div class="inventory-scan-workspace scan-label-workspace">
+  <div class="scan-page-nav"><a href="{% url 'inventory:inventory' %}#products">← Back to inventory</a><a href="{% url 'inventory:scan_item' product.scan_id %}">Open item</a></div>
+  <section class="scan-hero scan-print-controls"><span class="scan-eyebrow">A LITTLE LABEL. A SMOOTHER WORKDAY.</span><h1>Ready to scan</h1><p>Print and attach to your item or shelf. Your team can scan the QR or enter the code beneath it.</p><button type="button" class="scan-button" data-print-label>Print label</button></section>
+  <article class="inventory-print-label" aria-label="Printable label for {{ product.name }}">
+    <div class="scan-label-brand"><span class="scan-label-mark" aria-hidden="true">▦</span><span>{{ request.company.name }}</span></div><h2>{{ product.name }}</h2><p class="scan-label-sku">SKU · {{ product.sku }}</p>
+    <img class="scan-qr-image" src="{% url 'inventory:item_qr' product.scan_id %}" width="256" height="256" alt="QR code to open this stock item after signing in">
+    <span class="scan-eyebrow">OR ENTER ITEM CODE</span><strong class="scan-human-code">{{ product.item_code }}</strong><p class="scan-label-caption">Scan. Sign in. Confirm.<br>Your stock stays in your hands.</p>
+  </article>
+  <p class="scan-label-help scan-print-controls">Camera not picking it up? Open Inventory → Scan / enter code and type <strong>{{ product.item_code }}</strong>.</p>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'sme/inventory/js/scanning.js' %}"></script>{% endblock %}

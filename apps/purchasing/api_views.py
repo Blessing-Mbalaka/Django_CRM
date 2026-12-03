@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from apps.accounts.access_policy import FinancialAccess
 from rest_framework.response import Response
 
 from apps.api.permissions import IsCEODirectorOrAdmin
@@ -13,7 +13,7 @@ from .serializers import GoodsReceiptSerializer, PurchaseOrderLineSerializer, Pu
 
 class ManagementWriteViewSet(viewsets.ModelViewSet):
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
 
 class SupplierViewSet(ManagementWriteViewSet):
@@ -22,6 +22,13 @@ class SupplierViewSet(ManagementWriteViewSet):
 
 
 class PurchaseOrderViewSet(ManagementWriteViewSet):
+    @action(detail=False, methods=['get'], url_path='reference-options')
+    def reference_options(self, request):
+        from apps.products.models import Product
+        from apps.inventory.models import StockLocation
+        return Response({'products':list(Product.objects.filter(is_active=True).values('id','name','cost_price','tax_rate','product_type')),
+            'locations':list(StockLocation.objects.filter(is_active=True).values('id','name'))})
+
     serializer_class = PurchaseOrderSerializer
     queryset = PurchaseOrder.objects.select_related('supplier', 'location', 'created_by', 'supplier_bill').prefetch_related('lines__product')
 
@@ -79,7 +86,7 @@ class PurchaseOrderLineViewSet(ManagementWriteViewSet):
 
 
 class GoodsReceiptViewSet(viewsets.ReadOnlyModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [FinancialAccess]
     serializer_class = GoodsReceiptSerializer
     queryset = GoodsReceipt.objects.select_related('purchase_order', 'received_by').prefetch_related('lines')
 
@@ -89,7 +96,7 @@ class SupplierBillViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = SupplierBill.objects.select_related('purchase_order__supplier', 'journal_entry', 'created_by')
 
     def get_permissions(self):
-        return [IsAuthenticated()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
+        return [FinancialAccess()] if self.action in ('list', 'retrieve') else [IsCEODirectorOrAdmin()]
 
     @action(detail=True, methods=['post'])
     def post(self, request, pk=None):

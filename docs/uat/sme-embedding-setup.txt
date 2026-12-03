@@ -1,0 +1,2 @@
+Could not resolve the revision of 'sentence-transformers/paraphrase-MiniLM-L3-v2' (Using SOCKS proxy, but the 'socksio' package is not installed. Make sure to install httpx using `pip install httpx[socks]`.). Loading without pinning to a single commit.
+CommandError: Cannot prepare embeddings. Install requirements-rag.txt and check network/RAM. BM25 remains available.

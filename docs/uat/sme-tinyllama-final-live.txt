@@ -1,0 +1,17 @@
+{"run_id": 7, "company": "sme-bot-alpha", "status": "completed", "provider": "ollama_tinyllama_rag", "seconds": 19.5, "error": ""}
+Source count: 2
+Answer: Evidence:
+[C2] Original demo finanance teaching note: Original demo teaching note. Revenue is recognised separately from collections. Net margin is net profit divided by revenue, expressed as a percentage. Cash receipts and issued invoiices must not be counted twice as revenue. Overdue invoice collection requires reviewing payment terms and contacting customers using an approved company procedure. This brief original note is not a textbook corpus or academic validation.
+
+[C1] Demo operating procedure: SMME Bot Demo Alpha operating procedure. The operations manager reviews delivery tasks every morning. Customer orders require a recorded acceptance. The finance manager reviews overdue invioces every Friday, reconcile payments to bank entries, and approve expenses before payment. Monthly financial controls include ledger reconciliation. Team leaders document excpetions and handovers. This is synthetic test evidence, not a verified statement about a real company.
+
+Company data and retrieved evidence:
+Latest ledger month 2026-11-01 through 2026-11-25: revenue 19000.00, net profit 12600.00 ZAR. Missing amounts mean unknown.
+
+Invoice balances by currency: {"ZAR": {"invoiced": "116725.00", "payments": "70035.00", "outstanding": "46690.00", "overdue": "46690.00", "invoice_count": 7}}
+
+Maturity readiness: Existence (provisional). Author-designed conservative readiness gates, not validated Churchill-Lewis numerical cutoffs. Firms may remain stable at Success, regress, or skip paths; industry and seasonality matter. Missing evidence is not failure.
+
+Revenue scenario: {"method": "mean monthly absolute change; scenario, not prediction interval", "next_month": "19000.0000", "flat_scenario": "17500.0000", "observations": 6}
+
+[C2] Original demo finance teaching note (demo text, words 1-

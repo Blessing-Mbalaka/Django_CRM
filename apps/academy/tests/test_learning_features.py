@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
@@ -14,7 +15,7 @@ from apps.academy.services import complete_module, submit_quiz
 
 class CourseCompletionTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='learner', password='test-pass-123')
+        self.user = verified_user(User.objects,username='learner', password='test-pass-123')
         path = LearningPath.objects.create(
             slug='completion', title='Completion', business_stage='build', is_published=True
         )

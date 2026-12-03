@@ -50,6 +50,7 @@ def run():
             page.wait_for_function("title => document.querySelector('#pageTitle')?.textContent === title", arg=title)
         assert page.locator('#providerStatus').inner_text().lower().count('not configured') >= 1
         page.locator('[data-route="dashboard"]').click()
+        page.wait_for_function("() => document.querySelector('#pageTitle')?.textContent === 'Marketing & Advertising'")
         readiness = page.locator('.provider-readiness-list')
         assert readiness.locator('.provider-status').count() == 5, page.locator('#content').inner_html()
         assert readiness.locator('.provider-setup-link').count() == 5

@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "area": "Invoice frontend",
+      "status": "PASS",
+      "detail": "Original eight-page sidebar and seeded dashboard loaded, all eight sections opened."
+    },
+    {
+      "area": "Customer integration",
+      "status": "PASS",
+      "detail": "Created a customer through Invoice UI; the same record is visible in CRM."
+    },
+    {
+      "area": "Invoice lifecycle",
+      "status": "PASS",
+      "detail": "Draft → issue → partial/full payments → paid; shared canonical records, print preview and PDF verified. No actual email or WhatsApp sent."
+    },
+    {
+      "area": "Accounting safety",
+      "status": "PASS",
+      "detail": "Balanced discount journal; duplicate/overpayment and cancellation of paid invoice rejected."
+    },
+    {
+      "area": "Company isolation",
+      "status": "PASS",
+      "detail": "Foreign customer, invoice and print URLs denied; company query parameter ignored."
+    },
+    {
+      "area": "Staff guards",
+      "status": "PASS",
+      "detail": "Ungrant­ed General Staff denied Expenses, expense APIs, Invoicing and Payroll."
+    },
+    {
+      "area": "View-only",
+      "status": "PASS",
+      "detail": "Invoice read access works; creation hidden and direct writes denied."
+    },
+    {
+      "area": "Inventory and Sales",
+      "status": "PASS",
+      "detail": "Create stock item/location, receive stock, confirm sale, issue invoice and fulfil; sales invoice appears in new Invoice workspace."
+    },
+    {
+      "area": "Purchasing",
+      "status": "PASS",
+      "detail": "Create/approve purchase order, receive goods and post supplier bill."
+    },
+    {
+      "area": "Expenses",
+      "status": "PASS",
+      "detail": "Authorised admin creates/submits/approves/pays an expense; staff remains denied."
+    },
+    {
+      "area": "Payroll",
+      "status": "PASS",
+      "detail": "Create employee/pay run, approve and mark paid with ledger hooks; no employee payroll access granted."
+    },
+    {
+      "area": "Documents",
+      "status": "PASS",
+      "detail": "Create private library/document metadata and reload through authenticated browser requests."
+    },
+    {
+      "area": "Project Management",
+      "status": "PASS",
+      "detail": "Create shared project/checklist; assigned worker completes task and sees persisted project data."
+    },
+    {
+      "area": "Marketing",
+      "status": "PASS",
+      "detail": "Granted staff saves campaign through actual UI; no paid-channel send triggered."
+    },
+    {
+      "area": "Whole-system pages",
+      "status": "PASS",
+      "detail": "All 20 main tool pages open with seeded company data; screenshots saved."
+    },
+    {
+      "area": "Mobile",
+      "status": "PASS",
+      "detail": "Invoice frontend renders at 390px without horizontal document overflow."
+    }
+  ],
+  "errors": [],
+  "dialogs": []
+}

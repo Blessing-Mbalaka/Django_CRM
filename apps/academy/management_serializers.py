@@ -120,8 +120,8 @@ class DiagnosticRecommendationManagementSerializer(CleanModelSerializer):
 class FundingOpportunityManagementSerializer(CleanModelSerializer):
     class Meta:
         model = FundingOpportunity
-        fields = ['id', 'category', 'slug', 'title', 'provider', 'description', 'eligibility', 'opens_on', 'closes_on', 'application_url', 'contact_email', 'is_published', 'created_at']
-        read_only_fields = ['created_at']
+        fields = ['id', 'category', 'slug', 'title', 'provider', 'description', 'eligibility', 'opens_on', 'closes_on', 'application_url', 'contact_email', 'is_published', 'created_at', 'country', 'funding_type', 'audiences', 'source_key', 'external_id', 'source_url', 'source_status', 'last_seen_at']
+        read_only_fields = ['created_at', 'source_key', 'external_id', 'last_seen_at']
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -135,7 +135,7 @@ class FundingOpportunityManagementSerializer(CleanModelSerializer):
 class AcademyEventManagementSerializer(CleanModelSerializer):
     class Meta:
         model = AcademyEvent
-        fields = ['id', 'category', 'slug', 'title', 'description', 'starts_at', 'ends_at', 'capacity', 'venue', 'meeting_url', 'registration_url', 'is_published']
+        fields = ['id', 'category', 'slug', 'title', 'description', 'starts_at', 'ends_at', 'capacity', 'venue', 'meeting_url', 'registration_url', 'is_published'] + ['kind', 'all_day', 'event_type', 'city_area', 'full_address', 'relevant_sectors', 'recommended_stage', 'recommended_participation', 'organiser', 'contact_person', 'contact_email', 'phone', 'registration_deadline', 'date_venue_status', 'priority', 'selection_notes', 'official_urls', 'source_reference']
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -148,10 +148,14 @@ class AcademyEventManagementSerializer(CleanModelSerializer):
 
 class MentorProfileManagementSerializer(CleanModelSerializer):
     display_name = serializers.SerializerMethodField()
+    email = serializers.EmailField(source='user.email', read_only=True)
+    email_verified = serializers.BooleanField(source='user.has_verified_access', read_only=True)
+    future_slots = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = MentorProfile
-        fields = ['id', 'user', 'display_name', 'expertise', 'industries', 'biography', 'availability', 'is_active']
+        fields = ['id', 'user', 'display_name', 'email', 'email_verified', 'future_slots', 'expertise', 'industries', 'biography', 'availability', 'is_approved', 'is_active', 'mentor_type', 'industry_sector', 'academic_discipline', 'experience', 'years_of_experience', 'technical_expertise', 'location', 'latitude', 'longitude', 'is_available']
+        read_only_fields = ['user', 'availability']
 
     def get_display_name(self, obj):
         return obj.user.get_full_name() or obj.user.username

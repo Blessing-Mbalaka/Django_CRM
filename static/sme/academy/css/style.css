@@ -462,3 +462,5 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+@media(max-width:620px){.academy-module .sidebar:not(.open){visibility:hidden!important;transform:translateX(-120%)!important;pointer-events:none}.academy-module .sidebar.open{visibility:visible!important;transform:translateX(0)!important;width:min(280px,calc(100vw - 30px))!important;pointer-events:auto}.academy-module .sidebar.open nav button span{opacity:1!important;visibility:visible!important}}

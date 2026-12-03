@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -8,7 +9,7 @@ from .models import Centre
 
 class DepartmentNamingTests(APITestCase):
     def setUp(self):
-        self.ceo = User.objects.create_user(username='ceo', password='test-pass-123', role=User.Role.CEO)
+        self.ceo = verified_user(User.objects,username='ceo', password='test-pass-123', role=User.Role.CEO)
         self.client.force_authenticate(self.ceo)
 
     def test_ceo_and_department_are_canonical_labels(self):

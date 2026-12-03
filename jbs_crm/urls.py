@@ -32,6 +32,7 @@ urlpatterns = [
     path('communication/', include('apps.communication.urls', namespace='communication')),
     path('system-admin/', include('apps.admin_panel.urls', namespace='admin_panel')),
     path('ai/', include('apps.ai.urls', namespace='ai')),
+    path('find-smes/', include('apps.find_smes.urls', namespace='find_smes')),
     path('documents/', include('apps.documents.urls', namespace='documents')),
     path('tasks/', include('apps.tasks.urls', namespace='tasks')),
     path('billing/', include('apps.billing.urls', namespace='billing')),

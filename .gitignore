@@ -22,6 +22,9 @@ db.sqlite3
 
 # Secrets — NEVER commit these
 .env
+.env.production
+/deploy/private/
+/.deploy.lock
 
 # VS Code
 .vscode/
@@ -36,3 +39,6 @@ Thumbs.db
 
 # Local feature worktrees
 /.worktrees/
+
+# Local acceptance account credentials
+/.academy-uat-credentials.json

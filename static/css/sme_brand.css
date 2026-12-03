@@ -1,5 +1,6 @@
 /* Shared SME branding layer for the Django business tools.
    Functional page layouts remain owned by their existing modules. */
+@media(max-width:767px){.sme-branded-app .topbar .company-team-link,.sme-branded-app .topbar-user>span,.sme-branded-app .topbar-user>.bi-chevron-down{display:none!important}.sme-branded-app .topbar-right{gap:8px}.sme-branded-app .topbar-leading{gap:8px;min-width:0}.sme-branded-app .topbar-user{min-width:36px}.sme-branded-app .dashboard-return-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}}
 .sme-branded-app {
   --uj-orange: #ef6a32;
   --uj-orange-dark: #d85524;
@@ -339,3 +340,21 @@
     padding: 22px 14px 34px;
   }
 }
+
+/* Public account pages share the SME forest green palette. */
+body:not(.sme-branded-app) .login-wrapper { background: #edf3ef; min-height: 100vh; }
+body:not(.sme-branded-app) .login-card { border-top: 5px solid #0f3727; box-shadow: 0 16px 50px #0f37271a; }
+body:not(.sme-branded-app) .login-title, body:not(.sme-branded-app) .login-card a { color: #0f3727; }
+body:not(.sme-branded-app) .btn-uj { background: #0f3727; border-color: #0f3727; color: white; }
+body:not(.sme-branded-app) .form-control:focus { border-color: #25815d; box-shadow: 0 0 0 .2rem #25815d30; }
+
+/* Account and CRM workspaces keep their header visible as content grows. */
+@media screen {
+  body.sme-branded-app { height: 100dvh; overflow: hidden; }
+  .sme-branded-app .app-wrapper { height: 100dvh; min-height: 0; overflow: hidden; }
+  .sme-branded-app .main-content { height: 100dvh; min-height: 0; }
+  .sme-branded-app .main-content > .topbar { flex-shrink: 0; }
+  .sme-branded-app .page-content { min-height: 0; overflow: auto; scrollbar-gutter: stable; overscroll-behavior-y: contain; }
+}
+
+body:not(.sme-branded-app) .login-card a.btn-uj { color: #fff; }

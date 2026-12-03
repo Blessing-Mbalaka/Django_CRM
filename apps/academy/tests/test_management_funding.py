@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
@@ -9,8 +10,8 @@ from apps.academy.models import FundingOpportunity
 class FundingCSVManagementTests(APITestCase):
     def setUp(self):
         users = get_user_model()
-        self.manager = users.objects.create_user(username='csv-manager', password='pass', role='admin')
-        self.learner = users.objects.create_user(username='csv-learner', password='pass', role='staff')
+        self.manager = verified_user(users.objects,username='csv-manager', password='pass', role='admin')
+        self.learner = verified_user(users.objects,username='csv-learner', password='pass', role='staff')
         self.base = reverse('academy-manage-funding-list')
         self.csv = (
             'slug,title,provider,category,description,eligibility,opens_on,closes_on,application_url,contact_email,is_published\n'

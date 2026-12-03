@@ -114,11 +114,15 @@ class TaskCommentViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return TaskComment.objects.filter(
-            models.Q(task__board__owner=self.request.user) |
-            models.Q(task__assignee=self.request.user) |
-            models.Q(task__project_card_for__assignees=self.request.user)
-        ).distinct().select_related('task', 'author')
+        from functionalities.tasks.queries import accessible_tasks
+        return TaskComment.objects.filter(task__in=accessible_tasks(self.request.user)).select_related('task', 'author')
+
+    def get_object(self):
+        obj = super().get_object()
+        if self.action in ('update', 'partial_update', 'destroy') and obj.author_id != self.request.user.pk and obj.task.board.owner_id != self.request.user.pk:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Only the comment author or board owner may change this comment.')
+        return obj
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
@@ -129,11 +133,8 @@ class TaskActivityViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return TaskActivity.objects.filter(
-            models.Q(task__board__owner=self.request.user) |
-            models.Q(task__assignee=self.request.user) |
-            models.Q(task__project_card_for__assignees=self.request.user)
-        ).distinct().select_related('task', 'actor')
+        from functionalities.tasks.queries import accessible_tasks
+        return TaskActivity.objects.filter(task__in=accessible_tasks(self.request.user)).select_related('task', 'actor')
 
 
 class TaskAttachmentViewSet(viewsets.ModelViewSet):
@@ -153,6 +154,9 @@ class TaskAttachmentViewSet(viewsets.ModelViewSet):
         return queryset
 
     def perform_destroy(self, instance):
+        if instance.uploaded_by_id != self.request.user.pk and instance.task.board.owner_id != self.request.user.pk:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('Only the uploader or board owner may delete this attachment.')
         stored_file = instance.file
         instance.delete()
         stored_file.delete(save=False)
@@ -169,6 +173,8 @@ class ProjectViewSet(viewsets.ModelViewSet):
         qs = accessible_projects(self.request.user).select_related('board', 'kanban_task__column').prefetch_related(
             'assignees', 'kanban_task__subtasks__column'
         )
+        if self.action in ('update', 'partial_update', 'destroy'):
+            qs = qs.filter(board__owner=self.request.user)
         if board := self.request.query_params.get('board'):
             qs = qs.filter(board_id=board)
         return qs

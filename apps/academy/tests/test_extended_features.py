@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 
@@ -15,8 +16,8 @@ from apps.academy.services import score_diagnostic
 
 class AcademyExtendedFeatureTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='member', password='test-pass-123')
-        self.mentor_user = User.objects.create_user(username='mentor', password='test-pass-123')
+        self.user = verified_user(User.objects,username='member', password='test-pass-123')
+        self.mentor_user = verified_user(User.objects,username='mentor', password='test-pass-123')
 
     def test_diagnostic_score_uses_admin_configured_options(self):
         diagnostic = Diagnostic.objects.create(slug='readiness', title='Readiness', is_published=True)

@@ -1,0 +1,3 @@
+PASS business: registration, inbox notice, unverified login blocked, branded email, confirmation POST, verified login to academy.
+PASS mentor: registration, inbox notice, unverified login blocked, branded email, confirmation POST, verified login to academy.
+Separate database copy; no SMTP sends.

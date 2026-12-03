@@ -55,6 +55,7 @@ LOCAL_APPS = [
     'apps.analytics',     # Reporting, forecasting, insights
     'apps.communication', # Relationship health, contact tracking
     'apps.ai',            # Phase 3a — Rule-based AI intelligence layer
+    'apps.find_smes',     # Database-backed SME map, discovery and navigation
     'apps.documents',     # Secure document libraries and file versioning
     'apps.tasks',         # Persistent lightweight Kanban and task activity
     'apps.billing',       # Invoices, invoice lines, and customer payments
@@ -119,6 +120,10 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+if env('DATABASE_URL', default=''):
+    DATABASES['default'] = env.db('DATABASE_URL')
+    DATABASES['default']['CONN_MAX_AGE'] = 60
+    DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 # ---------------------------------------------------------------------------
 # AUTHENTICATION
@@ -216,6 +221,21 @@ STORAGES = {
     'default': {'BACKEND': 'apps.companies.storage.CompanyFileStorage'},
     'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
 }
+MEDIA_STORAGE = env('MEDIA_STORAGE', default='filesystem')
+if MEDIA_STORAGE == 's3':
+    from botocore.config import Config
+    s3_options = {
+        'access_key': env('S3_ACCESS_KEY_ID'), 'secret_key': env('S3_SECRET_ACCESS_KEY'),
+        'bucket_name': env('S3_BUCKET', default='sme-companion'),
+        'endpoint_url': env('S3_ENDPOINT_URL', default='http://garage:3900'),
+        'region_name': env('S3_REGION', default='garage'), 'addressing_style': 'path',
+        'signature_version': 's3v4', 'default_acl': None, 'file_overwrite': False,
+        'querystring_auth': True,
+        'max_memory_size': 5 * 1024 * 1024,
+        'client_config': Config(signature_version='s3v4', s3={'addressing_style': 'path'}, request_checksum_calculation='when_required', response_checksum_validation='when_required'),
+    }
+    STORAGES['default'] = {'BACKEND': 'apps.companies.s3_storage.CompanyS3Storage', 'OPTIONS': s3_options}
+    STORAGES['private_ai'] = {'BACKEND': 'apps.companies.s3_storage.PrivateS3Storage', 'OPTIONS': {**s3_options, 'location': '_private/ai'}}
 
 # ---------------------------------------------------------------------------
 # CRISPY FORMS
@@ -231,8 +251,21 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # ---------------------------------------------------------------------------
 # EMAIL — Console backend for dev; swap to SMTP in production via .env
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-DEFAULT_FROM_EMAIL = 'JBS CRM <noreply@uj.ac.za>'
+EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = env('EMAIL_HOST', default='')
+EMAIL_PORT = env.int('EMAIL_PORT', default=587)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+EMAIL_USE_SSL = env.bool('EMAIL_USE_SSL', default=False)
+EMAIL_TIMEOUT = env.int('EMAIL_TIMEOUT', default=10)
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='SME Ecosystem <noreply@example.com>')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+COMPANY_INTEGRATIONS_UI_ENABLED = env.bool('COMPANY_INTEGRATIONS_UI_ENABLED', default=False)
+COMPANY_INTEGRATION_ENCRYPTION_KEY = env('COMPANY_INTEGRATION_ENCRYPTION_KEY', default='')
+PUBLIC_APP_URL = env('PUBLIC_APP_URL', default='')
+PASSWORD_RESET_TIMEOUT = 86400
+
 
 # ---------------------------------------------------------------------------
 # MESSAGE TAGS — Maps Django messages to Bootstrap alert classes
@@ -245,3 +278,14 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR:   'danger',
 }
+
+# Account and academy messages are queued transactionally and sent after commit.
+TRANSACTIONAL_EMAILS_ENABLED = env.bool('TRANSACTIONAL_EMAILS_ENABLED', default=True)
+EMAIL_DELIVERY_ASYNC = env.bool('EMAIL_DELIVERY_ASYNC', default=False)
+
+EMAIL_VERIFICATION_TTL_SECONDS = 86400
+EMAIL_VERIFICATION_RESEND_SECONDS = 60
+
+# Stream large textbook file parts to temporary disk rather than application RAM.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+AI_MAX_UPLOAD_BYTES = 300 * 1024 * 1024

@@ -8,7 +8,7 @@ from .models import (
     CourseLevel, CourseModule, Diagnostic, DiagnosticCategory,
     DiagnosticOption, DiagnosticQuestion, DiagnosticSubmission, EventCategory,
     EventRegistration, ForumCategory, ForumPost, ForumReply,
-    FundingOpportunity, LearningPath, MentorProfile, MentorshipBooking,
+    FundingOpportunity, LearningPath, MentorProfile, MentorshipBooking, MentorAvailability,
     OpportunityCategory,
 )
 
@@ -210,16 +210,17 @@ class DiagnosticSerializer(CompanyModelSerializer):
 class DiagnosticSubmissionSerializer(CompanyModelSerializer):
     class Meta:
         model = DiagnosticSubmission
-        fields = ['id', 'user', 'diagnostic', 'diagnostic_version', 'answers', 'category_scores', 'recommendations', 'total_score', 'created_at']
+        fields = ['id', 'user', 'diagnostic', 'diagnostic_version', 'answers', 'category_scores', 'recommendations', 'total_score', 'assessment_snapshot', 'created_at']
         read_only_fields = fields
 
 
 class FundingOpportunitySerializer(CompanyModelSerializer):
     category = OpportunityCategorySerializer(read_only=True)
+    availability_status = serializers.CharField(read_only=True)
 
     class Meta:
         model = FundingOpportunity
-        fields = ['slug', 'title', 'provider', 'category', 'description', 'eligibility', 'opens_on', 'closes_on', 'application_url', 'contact_email']
+        fields = ['slug', 'title', 'provider', 'category', 'description', 'eligibility', 'opens_on', 'closes_on', 'application_url', 'contact_email', 'country', 'funding_type', 'audiences', 'source_key', 'source_url', 'last_seen_at', 'availability_status']
 
 
 class AcademyEventSerializer(CompanyModelSerializer):
@@ -228,7 +229,7 @@ class AcademyEventSerializer(CompanyModelSerializer):
 
     class Meta:
         model = AcademyEvent
-        fields = ['slug', 'title', 'category', 'description', 'starts_at', 'ends_at', 'capacity', 'venue', 'meeting_url', 'registration_url', 'is_registered']
+        fields = ['slug', 'title', 'category', 'description', 'starts_at', 'ends_at', 'capacity', 'venue', 'meeting_url', 'registration_url', 'is_registered'] + ['kind', 'all_day', 'event_type', 'city_area', 'full_address', 'relevant_sectors', 'recommended_stage', 'recommended_participation', 'organiser', 'contact_person', 'contact_email', 'phone', 'registration_deadline', 'date_venue_status', 'priority', 'selection_notes', 'official_urls', 'source_reference']
 
     def get_is_registered(self, event):
         user = self.context['request'].user
@@ -257,11 +258,32 @@ class MentorshipBookingSerializer(CompanyModelSerializer):
     mentor_detail = MentorProfileSerializer(source='mentor', read_only=True)
     learner_name = serializers.SerializerMethodField()
     can_respond = serializers.SerializerMethodField()
+    slot = serializers.PrimaryKeyRelatedField(queryset=MentorAvailability.objects.all(), required=False)
+    ends_at = serializers.DateTimeField(source='slot.ends_at', read_only=True, default=None)
 
     class Meta:
         model = MentorshipBooking
-        fields = ['id', 'learner', 'learner_name', 'mentor', 'mentor_detail', 'topic', 'requested_for', 'status', 'can_respond', 'created_at']
+        fields = ['id', 'learner', 'learner_name', 'mentor', 'mentor_detail', 'topic', 'slot', 'requested_for', 'ends_at', 'status', 'can_respond', 'created_at']
         read_only_fields = ['learner', 'status', 'created_at']
+        # Active-slot uniqueness is global and checked again under a mentor lock.
+        validators = []
+
+    def validate(self, attrs):
+        from .scheduling import free_slots
+        mentor = attrs.get('mentor')
+        slot = attrs.get('slot')
+        requested = attrs.get('requested_for')
+        if not slot and requested and mentor:
+            slot = free_slots(mentor).filter(starts_at=requested).first()
+        if not slot:
+            raise serializers.ValidationError({'slot': 'Choose a published available slot from the mentor calendar.'})
+        if slot.mentor_id != mentor.pk or not free_slots(mentor).filter(pk=slot.pk).exists():
+            raise serializers.ValidationError({'slot': 'This slot is no longer available. Refresh the calendar.'})
+        if requested and requested != slot.starts_at:
+            raise serializers.ValidationError({'requested_for': 'The time must match the published slot.'})
+        attrs['slot'] = slot
+        attrs['requested_for'] = slot.starts_at
+        return attrs
 
     def get_learner_name(self, booking):
         return booking.learner.get_full_name() or booking.learner.username
@@ -270,14 +292,37 @@ class MentorshipBookingSerializer(CompanyModelSerializer):
         request = self.context.get('request')
         return bool(request and booking.mentor.user_id == request.user.id and booking.status == booking.Status.REQUESTED)
 
+    def validate_requested_for(self, value):
+        from django.utils import timezone
+        if value is not None and value <= timezone.now():
+            raise serializers.ValidationError('Choose a future date and time.')
+        return value
+
+    def validate_topic(self, value):
+        if not value.strip():
+            raise serializers.ValidationError('Describe what you would like to discuss.')
+        return value.strip()
+
     def validate_mentor(self, mentor):
-        if not mentor.is_active:
+        request = self.context.get('request')
+        if request and mentor.user_id == request.user.pk:
+            raise serializers.ValidationError('You cannot book yourself.')
+        if not (mentor.is_active and mentor.is_approved and mentor.user.is_active and mentor.user.has_verified_access and mentor.user.company.is_active):
             raise serializers.ValidationError('Choose an active mentor.')
         return mentor
 
 
 class ChatMessageSerializer(CompanyModelSerializer):
     sender_name = serializers.SerializerMethodField()
+
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get('request')
+        if request:
+            from .participation import conversations_for
+            fields['conversation'].queryset = conversations_for(request.user)
+        return fields
+
 
     class Meta:
         model = ChatMessage

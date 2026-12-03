@@ -1,0 +1,5 @@
+one-day: HTTP 500; 13.1s; 0 bytes; releases=None; request=https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=1&PageSize=10&dateFrom=2026-11-27&dateTo=2026-11-28; error=
+timestamps: HTTP 500; 12.6s; 0 bytes; releases=None; request=https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=1&PageSize=10&dateFrom=2026-11-27T00%3A00%3A00&dateTo=2026-11-28T23%3A59%3A59; error=
+known-week-one: HTTP 200; 12.6s; 2019 bytes; releases=1; request=https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=1&PageSize=1&dateFrom=2026-11-21&dateTo=2026-11-28; error=
+release: HTTP 200; 12.4s; 1466 bytes; releases=0; request=https://ocds-api.etenders.gov.za/api/OCDSReleases/release/ocds-9t57fa-180391; error=
+historical: HTTP 200; 12.7s; 3586 bytes; releases=1; request=https://ocds-api.etenders.gov.za/api/OCDSReleases?PageNumber=1&PageSize=1&dateFrom=2024-01-01&dateTo=2024-01-02; error=

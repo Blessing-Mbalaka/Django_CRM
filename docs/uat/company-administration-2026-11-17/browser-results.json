@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "checks": [
+    "Company deactivation redirects, isolates the affected company and requires fresh login after reactivation.",
+    "Company API management is hidden by default; legacy Get API key links are absent.",
+    "Offline system email HTML shows the company name; no live mail was sent."
+  ],
+  "screenshots": [
+    "01-platform-company-overview.jpg",
+    "02-company-deactivated.jpg",
+    "03-marketing-without-api-setup.jpg",
+    "04-company-branded-email-preview.jpg"
+  ],
+  "errors": []
+}

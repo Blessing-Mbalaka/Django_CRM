@@ -1,0 +1,12 @@
+<details class="funding-notifications" id="funding-notifications">
+  <summary class="funding-bell" aria-label="Funding and tender notifications: {{ funding_notification_count }} unread" title="Funding &amp; tender notifications">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+    <span class="funding-notification-count" {% if not funding_notification_count %}hidden{% endif %}>{{ funding_notification_count }}</span>
+  </summary>
+  <div class="funding-notification-menu">
+    <div class="funding-notification-heading"><strong>Funding &amp; tenders</strong><span data-funding-unread-total>{{ funding_notification_count }} new</span></div>
+    <div data-funding-notification-items>{% for opportunity in funding_notifications %}<a class="funding-notification-item" data-funding-notification="{{ opportunity.pk }}" href="{% url 'academy:funding_detail' opportunity.pk %}"><span>{{ opportunity.title }}</span><small>{{ opportunity.get_funding_type_display }} &middot; {{ opportunity.provider }}</small></a>{% endfor %}</div>
+    <p class="funding-notification-empty" {% if funding_notification_count %}hidden{% endif %}>You're all caught up.</p>
+    <a class="funding-notification-all" href="{% url 'academy:funding_directory' %}?unseen=1">View all new opportunities &rarr;</a>
+  </div>
+</details>

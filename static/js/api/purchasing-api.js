@@ -8,3 +8,5 @@ export const approvePurchaseOrder = (id) => apiRequest(`/purchase-orders/${id}/a
 export const receivePurchaseOrder = (id, body) => apiRequest(`/purchase-orders/${id}/receive/`, { method: 'POST', body });
 export const createSupplierBill = (id, body) => apiRequest(`/purchase-orders/${id}/create-bill/`, { method: 'POST', body });
 export const postSupplierBill = (id) => apiRequest(`/supplier-bills/${id}/post/`, { method: 'POST', body: {} });
+
+export const referenceOptions = () => apiRequest('/purchase-orders/reference-options/');

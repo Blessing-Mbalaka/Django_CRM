@@ -1,3 +1,4 @@
+from apps.accounts.test_helpers import verified_user
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
@@ -8,7 +9,7 @@ from apps.accounts.models import User
 
 class CoreLandingTests(TestCase):
     def test_authenticated_root_redirects_to_academy(self):
-        user = User.objects.create_user(username='academy-landing', password='test-pass-123')
+        user = verified_user(User.objects,username='academy-landing', password='test-pass-123')
         self.client.force_login(user)
 
         response = self.client.get('/')
@@ -23,7 +24,7 @@ class CoreLandingTests(TestCase):
 
 class CEOApplicationSmokeTests(TestCase):
     def test_ceo_can_render_the_application_modules(self):
-        ceo = User.objects.create_user(username='ceo-smoke', password='test-pass-123', role=User.Role.CEO)
+        ceo = verified_user(User.objects,username='ceo-smoke', password='test-pass-123', role=User.Role.CEO)
         self.client.force_login(ceo)
         self.assertRedirects(self.client.get('/'), '/academy/', fetch_redirect_response=False)
         for path in [
@@ -40,7 +41,12 @@ class CEOApplicationSmokeTests(TestCase):
                     self.assertContains(response, 'id="sidebar"')
                     self.assertContains(response, 'href="/academy/#tools"')
                     self.assertNotContains(response, 'class="sme-branded-app"')
-                elif path in ('/billing/', '/documents/'):
+                elif path == '/billing/':
+                    self.assertContains(response, 'class="shell"')
+                    self.assertContains(response, 'class="side"')
+                    self.assertContains(response, 'sme/invoicing/app.css')
+                    self.assertContains(response, 'href="/academy/#tools"')
+                elif path == '/documents/':
                     self.assertNotContains(response, 'id="crmSidebar"')
                     self.assertContains(response, 'Back to Business Tools')
                     self.assertContains(response, 'href="/academy/#tools"')
@@ -53,13 +59,13 @@ class CEOApplicationSmokeTests(TestCase):
                     self.assertContains(response, '/static/css/sme_brand.css')
 
     def test_base_uses_matching_bootstrap_bundle_and_runtime_toasts(self):
-        ceo = User.objects.create_user(username='asset-smoke', password='test-pass-123', role=User.Role.CEO)
+        ceo = verified_user(User.objects,username='asset-smoke', password='test-pass-123', role=User.Role.CEO)
         self.client.force_login(ceo)
-        response = self.client.get('/billing/')
+        response = self.client.get('/expenses/')
         self.assertContains(response, 'bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js')
         self.assertContains(response, 'sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI')
         self.assertContains(response, 'class="toast-container"')
-        self.assertContains(response, 'data-bs-target="#invoiceModal"')
+        self.assertContains(response, 'data-bs-target="#expenseModal"')
         main_js = Path(finders.find('js/main.js')).read_text(encoding='utf-8')
         api_client = Path(finders.find('js/api/client.js')).read_text(encoding='utf-8')
         self.assertIn('window.JBSToast', main_js)
@@ -67,10 +73,10 @@ class CEOApplicationSmokeTests(TestCase):
         self.assertIn('/api/v1${path} failed', api_client)
 
     def test_academy_and_crm_split_primary_and_secondary_navigation(self):
-        staff = User.objects.create_user(username='tile-staff', password='test-pass-123', role=User.Role.STAFF)
+        staff = verified_user(User.objects,username='tile-director', password='test-pass-123', role=User.Role.DIRECTOR)
         self.client.force_login(staff)
         response = self.client.get('/academy/')
-        for path in ('/billing/', '/inventory/', '/tasks/', '/growth/', '/clients/', '/documents/'):
+        for path in ('/billing/', '/inventory/', '/tasks/', '/growth/', '/clients/', '/documents/', '/ai/studio/', '/find-smes/'):
             with self.subTest(path=path):
                 self.assertContains(response, path)
         self.assertContains(response, 'id="sidebar"')
@@ -79,7 +85,7 @@ class CEOApplicationSmokeTests(TestCase):
         self.assertContains(response, 'data-route="tools"')
         self.assertContains(response, 'data-route="diagnostics"')
         self.assertContains(response, 'Business Diagnostic')
-        self.assertEqual(len(response.context['academy_tools']), 6)
+        self.assertEqual(len(response.context['academy_tools']), 8)
 
         crm = self.client.get('/clients/')
         for path in ('/engagements/', '/sales/', '/expenses/', '/finance/', '/accounting/', '/products/', '/purchasing/', '/analytics/', '/alerts/', '/communication/', '/ai/', '/staff/', '/departments/'):
@@ -90,7 +96,7 @@ class CEOApplicationSmokeTests(TestCase):
         self.assertContains(crm, 'id="crmSidebar"')
 
     def test_growth_marketing_workspace_renders(self):
-        user = User.objects.create_user(username='growth-user', password='test-pass-123')
+        user = verified_user(User.objects,username='growth-user', password='test-pass-123')
         self.client.force_login(user)
         response = self.client.get('/growth/')
         self.assertEqual(response.status_code, 200)
@@ -103,7 +109,7 @@ class CEOApplicationSmokeTests(TestCase):
 
 class CRMShellNavigationTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='crm-shell-user', role=User.Role.STAFF)
+        self.user = verified_user(User.objects,username='crm-shell-user', role=User.Role.DIRECTOR)
         self.client.force_login(self.user)
 
     def test_crm_contained_pages_render_persistent_sidebar(self):
@@ -147,7 +153,7 @@ class CRMShellNavigationTests(TestCase):
         self.assertNotIn('System Admin', labels)
 
     def test_administrator_context_includes_privileged_navigation(self):
-        admin = User.objects.create_user(username='crm-shell-admin', role=User.Role.ADMIN)
+        admin = verified_user(User.objects,username='crm-shell-admin', role=User.Role.ADMIN)
         self.client.force_login(admin)
 
         response = self.client.get('/clients/')
