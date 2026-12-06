@@ -299,6 +299,7 @@ class MentorPasswordResetView(PasswordResetView):
 class MentorPasswordResetConfirmView(PasswordResetConfirmView):
     template_name = 'accounts/password_reset_confirm.html'
     success_url = '/accounts/mentors/password-reset/complete/'
+    extra_context = {'mentor_login': True}
 
     def dispatch(self, request, *args, **kwargs):
         from django.utils.http import urlsafe_base64_decode

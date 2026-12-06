@@ -170,11 +170,29 @@ class CompanyPasswordResetForm(PasswordResetForm):
         from apps.companies.emailing import company_sender
         company = context['user'].company
         context = {**context, 'company_name': company.name}
+        from django.conf import settings
+        if settings.EMAIL_DELIVERY_ASYNC:
+            from datetime import timedelta
+            from uuid import uuid4
+            from django.template.loader import render_to_string
+            from django.utils import timezone
+            from apps.companies.models import EmailNotification
+            # The worker handles SMTP and retries; reset requests return promptly.
+            # Store the rendered token once, so a retry sends the same valid link.
+            EmailNotification.all_companies.create(
+                company=company, kind='password_reset', recipient=to_email,
+                event_key=f'password-reset:{context["user"].pk}:{uuid4()}',
+                subject=''.join(render_to_string(subject_template_name, context).splitlines()),
+                text_body=render_to_string(email_template_name, context),
+                html_body=render_to_string(html_email_template_name, context) if html_email_template_name else '',
+                expires_at=timezone.now() + timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT),
+            )
+            return
         return super().send_mail(subject_template_name, email_template_name, context,
                                  company_sender(company), to_email, html_email_template_name)
 
 
-class MentorPasswordResetForm(PasswordResetForm):
+class MentorPasswordResetForm(CompanyPasswordResetForm):
     def get_users(self, email):
         # An ambiguous legacy email must never reset multiple mentor accounts.
         users = list(User.all_companies.filter(email__iexact=email.strip(),

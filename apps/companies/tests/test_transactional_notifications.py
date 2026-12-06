@@ -26,7 +26,7 @@ class TransactionalNotificationTests(TestCase):
         cls.mentor = MentorProfile.objects.create(user=cls.mentor_user,expertise='Finance',is_approved=True,is_active=True)
         starts=timezone.now()+timedelta(days=2)
         cls.slot=MentorAvailability.objects.create(mentor=cls.mentor,starts_at=starts,ends_at=starts+timedelta(hours=1))
-        cls.event = AcademyEvent.objects.create(slug='mail-event',title='Growth Workshop',starts_at=timezone.now()+timedelta(days=7),is_published=True)
+        cls.event = AcademyEvent.objects.create(company=cls.a,slug='mail-event',title='Growth Workshop',starts_at=timezone.now()+timedelta(days=7),is_published=True)
 
     def as_user(self,user):
         client = Client()

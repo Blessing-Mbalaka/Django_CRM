@@ -80,6 +80,8 @@ def deliver_notification(pk):
             return False
     try:
         attachment_options = {}
+        if notification.kind == 'password_reset':
+            attachment_options['wrap_html'] = False
         if notification.attachment_content:
             attachment_options['attachments']=[(notification.attachment_name,bytes(notification.attachment_content),'application/pdf')]
         _, accepted = send_company_email(company=notification.company,recipient=notification.recipient,
@@ -91,7 +93,7 @@ def deliver_notification(pk):
         EmailNotification.all_companies.filter(pk=pk).update(status='failed',last_error='Email could not be sent. Check system SMTP and retry.')
         return False
     changes = {'status':'sent','sent_at':timezone.now(),'last_error':''}
-    if notification.kind in ('email_verification', 'employee_invitation'):
+    if notification.kind in ('email_verification', 'employee_invitation', 'password_reset'):
         changes.update(text_body='Verification link removed after SMTP acceptance.',html_body='Verification link removed after SMTP acceptance.')
     EmailNotification.all_companies.filter(pk=pk).update(**changes)
     return True

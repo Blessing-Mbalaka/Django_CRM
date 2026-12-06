@@ -282,6 +282,7 @@ MESSAGE_TAGS = {
 # Account and academy messages are queued transactionally and sent after commit.
 TRANSACTIONAL_EMAILS_ENABLED = env.bool('TRANSACTIONAL_EMAILS_ENABLED', default=True)
 EMAIL_DELIVERY_ASYNC = env.bool('EMAIL_DELIVERY_ASYNC', default=False)
+EMAIL_WORKER_POLL_SECONDS = max(1, env.int('EMAIL_WORKER_POLL_SECONDS', default=5))
 
 EMAIL_VERIFICATION_TTL_SECONDS = 86400
 EMAIL_VERIFICATION_RESEND_SECONDS = 60

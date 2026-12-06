@@ -12,13 +12,14 @@ def company_sender(company):
     return formataddr((name,address))
 
 
-def send_company_email(*, company, recipient, subject, body, html_body='', attachments=()):
+def send_company_email(*, company, recipient, subject, body, html_body='', attachments=(), wrap_html=True):
     if not company.is_active:
         raise ValueError('Email cannot be sent for a deactivated company.')
     context = {'company':company,'subject':subject,'body':body,'html_body':html_body}
     email = EmailMultiAlternatives(subject=subject.replace('\r',' ').replace('\n',' '),
         body=body or strip_tags(html_body),from_email=company_sender(company),to=[recipient],headers={'Message-ID':make_msgid()})
-    email.attach_alternative(render_to_string('companies/emails/message.html',context),'text/html')
+    if html_body or wrap_html:
+        email.attach_alternative(render_to_string('companies/emails/message.html',context) if wrap_html else html_body,'text/html')
     for filename, content, mimetype in attachments:
         email.attach(filename, content, mimetype)
     return email, email.send(fail_silently=False)
