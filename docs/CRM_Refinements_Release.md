@@ -1,5 +1,19 @@
 # CRM refinements release
 
+## Recover a rejected push containing virtual environments
+
+If GitHub rejects `.demo-venv` binaries, run from the CRM PowerShell terminal:
+
+```powershell
+python deploy/repair_large_file_push.py --apply --push
+```
+
+This removes `.demo-venv` and `312venv` only from unpushed commits, preserves the
+application changes and detailed commit messages, and keeps installed environments
+on disk. A local backup branch retains the original commits. The script commits
+the ignore/repair changes and pushes only `main` without force. Do not push the
+backup branch. Running the command without flags previews its checks.
+
 This release separates platform content management from company ownership,
 isolates company events, adds Administration/account navigation and improves
 password reset and transactional email delivery.

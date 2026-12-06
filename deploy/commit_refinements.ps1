@@ -110,6 +110,8 @@ $branch = & git branch --show-current
 if ($branch -ne 'main') { throw 'Switch to the reviewed main branch before running this release script.' }
 $staged = & git diff --cached --name-only
 if ($LASTEXITCODE -ne 0 -or $staged) { throw 'Resolve the existing Git staging area before running this script.' }
+$trackedEnvironments = & git ls-files -- .demo-venv 312venv
+if ($trackedEnvironments) { throw 'Virtual environments are tracked. Run: python deploy/repair_large_file_push.py --apply --push' }
 
 $python = Join-Path (Get-Location) '.demo-venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $python)) { throw 'The tested .demo-venv Python environment is missing.' }
