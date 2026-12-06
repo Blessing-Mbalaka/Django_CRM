@@ -11,6 +11,8 @@ def studio_view(request, section='advisor'):
     from django.urls import reverse
     sections = [('advisor', 'SME Advisor'), ('agents', 'Agent Studio'), ('page-bots', 'Page SME Bots'), ('business', 'Company & Compliance'),
         ('maturity', 'Maturity Advisor'), ('knowledge', 'Knowledge Base'), ('configuration', 'AI Configuration'), ('workflows', 'Workflows'), ('background-tasks', 'Background tasks'), ('history', 'My Run History')]
+    if not request.user.is_superuser:
+        sections = [(key, label) for key, label in sections if key != 'configuration']
     if section not in dict(sections):
         raise Http404()
     icons = {

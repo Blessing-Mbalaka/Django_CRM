@@ -227,7 +227,7 @@ class AcademyEventViewSet(ReadOnlyModelViewSet):
     lookup_field = 'slug'
 
     def get_queryset(self):
-        queryset = AcademyEvent.objects.filter(is_published=True).select_related('category')
+        queryset = AcademyEvent.objects.filter(company_id=self.request.user.company_id, is_published=True).select_related('category')
         if category := self.request.query_params.get('category'):
             queryset = queryset.filter(category__slug=category)
         return queryset.order_by('starts_at')

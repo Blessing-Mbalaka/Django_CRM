@@ -24,6 +24,7 @@ class CleanModelSerializer(serializers.ModelSerializer):
         candidate = self.Meta.model(**values)
         if self.instance:
             candidate.pk = self.instance.pk
+            candidate._state.adding = False
         try:
             candidate.full_clean(exclude=['id'], validate_unique=False)
         except DjangoValidationError as exc:

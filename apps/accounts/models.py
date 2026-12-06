@@ -18,7 +18,7 @@ class User(CompanyOwnedModel, AbstractUser):
         LEAD          = 'lead',        'Engagement Lead'
         ANALYST       = 'analyst',     'Analyst'
         STAFF         = 'staff',       'General Staff'
-        ADMIN         = 'admin',       'System Administrator'
+        ADMIN         = 'admin',       'Company Owner'
 
     username = models.CharField(max_length=150, validators=[UnicodeUsernameValidator()])
 

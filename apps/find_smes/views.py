@@ -10,14 +10,11 @@ from functionalities.find_smes.directory import upload
 
 
 def can_import(user):
-    return bool(user.is_superuser or (user.company.is_original and user.role in ('admin','dean')))
+    return bool(user.is_superuser)
 
 
 def workspace(request,active):
-    items=[{'label':'Find SMEs','url':reverse('find_smes:index'),'is_active':active=='map','svg_path':'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z'},
-        {'label':'My business registry entry','url':reverse('find_smes:my-business'),'is_active':active=='registration','svg_path':'M4 21V3h11v18M15 9h5v12M8 7h3M8 11h3M8 15h3'}]
-    if can_import(request.user):
-        items.append({'label':'Import registry CSV','url':reverse('find_smes:index')+'#csv-import','svg_path':'M12 3v12M7 8l5-5 5 5M4 14v7h16v-7'})
+    items=[{'label':'Find SMEs','url':reverse('find_smes:index'),'is_active':True,'svg_path':'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'}]
     return {'tool_sidebar_title':'Find SMEs','tool_navigation':[{'key':'find-smes','label':'SME registry','items':items}],
         'can_import':can_import(request.user) and can_access_app(request.user,'find_smes','POST'),
         'can_register':can_access_app(request.user,'find_smes','POST')}
@@ -35,7 +32,8 @@ def index(request):
 def registry_page(request):
     if not can_access_app(request.user,'find_smes'):
         return JsonResponse({'error':'Your company administrator has not granted Find SMEs access.'},status=403)
-    return render(request,'find_smes/my_business.html',workspace(request,'registration'))
+    from django.shortcuts import redirect
+    return redirect('find_smes:index')
 
 
 @api_view(['GET','POST'])

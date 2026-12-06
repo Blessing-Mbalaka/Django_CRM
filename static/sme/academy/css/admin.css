@@ -14,3 +14,16 @@
   #academyManageList { padding: 3px; }
   .manage-row strong, .manage-row small { overflow-wrap: anywhere; }
 }
+
+.academy-administration #navigation {display:none}
+#academyAdministrationNavigation {display:none}
+.academy-administration #academyAdministrationNavigation {display:flex;flex-direction:column;gap:8px}
+#academyAdministrationNavigation h3 {font-size:11px;text-transform:uppercase;color:#b5d0bd;margin:12px 10px 6px}
+#academyAdministrationNavigation button {width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:8px;padding:10px 11px;background:transparent;color:#dfeae2;text-align:left;cursor:pointer}
+#academyAdministrationNavigation button:hover,#academyAdministrationNavigation [aria-current] {background:rgba(255,255,255,.12);color:white}
+#academyAdministrationNavigation svg {flex-shrink:0;width:20px;height:20px}
+.academy-administration .manage-layout {grid-template-columns:minmax(0,1fr)}
+.academy-administration .sidebar {width:270px}
+body.inventory-sidebar.academy-administration .shell {grid-template-columns:270px minmax(0,1fr)}
+.academy-administration #academyAdministrationNavigation button span {opacity:1!important;visibility:visible!important;display:inline!important}
+@media(max-width:1000px){body.inventory-sidebar.academy-administration .shell{grid-template-columns:minmax(0,1fr)}}

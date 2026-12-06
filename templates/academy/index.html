@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{% static 'sme/academy/css/style.css' %}">
   <link rel="stylesheet" href="{% static 'sme/academy/css/event-calendar.css' %}">
   <script src="{% static 'sme/academy/js/event-calendar.js' %}"></script>
-  {% if can_manage_academy %}<link rel="stylesheet" href="{% static 'sme/academy/css/admin.css' %}">{% endif %}
+  {% if can_manage_academy or can_manage_events %}<link rel="stylesheet" href="{% static 'sme/academy/css/admin.css' %}">{% endif %}
 
   <!-- Locked visual baseline: the earlier Academy CSS/look. -->
   <style>
@@ -534,7 +534,7 @@
 
   {{ academy_tools|json_script:"academy-tools-data" }}
 
-        {% if can_manage_academy %}
+        {% if can_manage_academy or can_manage_events %}
         {{ academy_management_data|json_script:"academy-management-data" }}
         <dialog id="academyManageDialog" class="academy-manage-dialog" aria-labelledby="academyManageDialogTitle">
           <form id="academyManageForm">
@@ -1037,6 +1037,7 @@ window.Academy = (() => {
   function toast(message) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = message; $('#toasts').append(e); setTimeout(() => e.remove(), 4000); }
   function closeSidebar() { $('#sidebar').classList.remove('open'); $('#menuButton').setAttribute('aria-expanded', 'false'); }
   function render() {
+    document.body.classList.remove('academy-administration');
     document.body.classList.toggle('academy-dashboard', S.page === 'dashboard');
     $('#pageTitle').textContent = S.page === 'dashboard' ? 'SME Academy' : pages[S.page] || 'Course Details'; document.title = $('#pageTitle').textContent + ' · EIEAAS';
     document.querySelectorAll('#navigation [data-route]').forEach(button => {
@@ -1053,7 +1054,7 @@ window.Academy = (() => {
   async function navigate() {
     $('#academyApp').scrollTop = 0;
     const [page, id] = location.hash.slice(1).split('/');
-    if (page === 'manage' && window.AcademyAdmin?.canManage) {
+    if ((page === 'manage' && window.AcademyAdmin?.canManage) || (page === 'company-events' && window.AcademyAdmin?.canManageEvents)) {
       closeSidebar();
       window.AcademyAdmin.render();
       return;
@@ -1215,11 +1216,11 @@ window.Academy = (() => {
   <script defer src="{% static 'sme/academy/js/api.js' %}"></script>
   <!-- The inline Academy renderer above owns #academyApp. Do not load the legacy
        course-page renderer here: it would replace the preferred page after load. -->
-  {% if can_manage_academy %}
+  {% if can_manage_academy or can_manage_events %}
   <!-- Preserve the existing manager implementation. -->
   <script defer src="{% static 'sme/academy/js/academy-admin-api.js' %}"></script>
   <script defer src="{% static 'sme/academy/js/academy-admin-schema.js' %}"></script>
-  <script defer src="{% static 'sme/academy/js/academy-admin.js' %}?v=20261202-onboarding-feedback"></script>
+  <script defer src="{% static 'sme/academy/js/academy-admin.js' %}?v=20261207-administration"></script>
   {% endif %}
 </body>
 </html>

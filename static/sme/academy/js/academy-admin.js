@@ -2,6 +2,9 @@
   const configNode = document.querySelector('#academy-management-data');
   if (!configNode) return;
   const config = JSON.parse(configNode.textContent);
+  if (!config.can_manage) {
+    schema = {...schema, entities: {events: schema.entities.events}};
+  }
   const root = document.querySelector('#academyContent');
   const dialog = document.querySelector('#academyManageDialog');
   const form = document.querySelector('#academyManageForm');
@@ -9,7 +12,7 @@
   const errorsRoot = document.querySelector('#academyManageErrors');
   const title = document.querySelector('#academyManageDialogTitle');
   let mentorMode = '';
-  let currentEntity = 'courses'; let currentItems = []; let editingId = null; let csvMode = false; let csvValidated = false;
+  let currentEntity = config.can_manage ? 'courses' : 'events'; let currentItems = []; let editingId = null; let csvMode = false; let csvValidated = false;
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
   const labelFor = item => item.title || item.name || item.prompt || item.label || item.display_name || item.slug || `#${item.id}`;
   const groups = () => [...new Set(Object.values(schema.entities).map(item => item.group))];
@@ -101,6 +104,10 @@
     dialog.showModal();
   }
   async function select(entityKey) {
+    if (!document.querySelector('#academyManageList')) {
+      location.reload();
+      return;
+    }
     const add = document.querySelector('[data-manage-add]');
     if (add) add.hidden = !!schema.entities[entityKey].noCreate;
     currentEntity = entityKey;
@@ -116,11 +123,29 @@
     await loadOnboarding();
   }
   async function render() {
+    document.body.classList.remove('academy-dashboard');
+    const heading = config.can_manage ? 'Administration' : 'Company events';
+    const description = config.can_manage ? 'Manage mentor onboarding, learning and business support content in one place.' : 'Manage events for your company and its staff.';
     const workspace = document.querySelector('#academyApp');
     if (workspace) workspace.scrollTop = 0;
-    document.querySelector('#pageTitle').textContent = 'Administration';
+    document.querySelector('#pageTitle').textContent = heading;
     document.querySelectorAll('[data-route]').forEach(button => button.classList.toggle('active', button.dataset.route === 'manage'));
-    root.innerHTML = `<section class="banner manage-banner"><div class="banner-copy"><span class="eyebrow">BUSINESS SUPPORT ADMINISTRATION</span><h2>Administration</h2><p>Manage mentor onboarding, learning and business support content in one place.</p></div></section><div class="manage-layout"><aside class="panel manage-menu">${groups().map(group => `<section><h3>${esc(group)}</h3>${Object.entries(schema.entities).filter(([,item]) => item.group === group).map(([key,item]) => `<button type="button" data-manage-entity="${key}">${esc(item.label)}</button>`).join('')}</section>`).join('')}</aside><section><div class="page-heading"><div><h2 id="academyManageEntityTitle">Content</h2><p>Changes are immediately backed by the Academy database.</p></div><div class="manage-heading-actions"><button class="btn secondary" data-mentor-import hidden>Import mentors CSV</button><button class="btn" data-mentor-invite hidden>Add mentor</button><button class="btn secondary" data-funding-import hidden>Import funding CSV</button><button class="btn" data-manage-add>Add item</button></div></div><div id="mentorOnboarding" hidden></div><div id="academyManageList" tabindex="0" aria-label="Management records"></div></section></div>`;
+    root.innerHTML = `<section class="banner manage-banner"><div class="banner-copy"><span class="eyebrow">BUSINESS SUPPORT ADMINISTRATION</span><h2>${heading}</h2><p>${description}</p></div></section><div class="manage-layout"><section><div class="page-heading"><div><h2 id="academyManageEntityTitle">Content</h2><p>Changes are immediately backed by the Academy database.</p></div><div class="manage-heading-actions"><button class="btn secondary" data-mentor-import hidden>Import mentors CSV</button><button class="btn" data-mentor-invite hidden>Add mentor</button><button class="btn secondary" data-funding-import hidden>Import funding CSV</button><button class="btn" data-manage-add>Add item</button></div></div><div id="mentorOnboarding" hidden></div><div id="academyManageList" tabindex="0" aria-label="Management records"></div></section></div>`;
+    document.body.classList.add('academy-administration');
+    let navigation = document.getElementById('academyAdministrationNavigation');
+    if (!navigation) {
+      navigation = document.createElement('nav');
+      navigation.id = 'academyAdministrationNavigation';
+      navigation.setAttribute('aria-label', 'Administration navigation');
+      document.getElementById('navigation').after(navigation);
+    }
+    const icons = {Learning:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v16', Resources:'M4 3h16v18H4zM4 9h16', Diagnostics:'M4 3h16v18H4zM8 8h8M8 12h8', Funding:'M3 8l9-5 9 5H3zM5 10v8M19 10v8M3 21h18', Events:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', Mentorship:'M8 11a3 3 0 1 0 0-6M2 21v-4a6 4 0 0 1 12 0v4', Community:'M3 4h18v13H9l-5 4v-4H3z'};
+    navigation.innerHTML = '<button type="button" data-admin-back><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Back to Academy</span></button>' + groups().map(group => `<section><h3>${esc(group)}</h3>${Object.entries(schema.entities).filter(([,item]) => item.group === group).map(([key,item]) => `<button type="button" data-manage-entity="${key}" title="${esc(item.label)}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[group] || icons.Resources}"/></svg><span>${esc(item.label)}</span></button>`).join('')}</section>`).join('');
+    navigation.onclick = event => {
+      const entity = event.target.closest('[data-manage-entity]');
+      if (entity) select(entity.dataset.manageEntity).catch(error => notify(error.message, true));
+      if (event.target.closest('[data-admin-back]')) location.hash = 'dashboard';
+    };
     await select(currentEntity);
   }
   root.addEventListener('click', async event => {
@@ -168,5 +193,5 @@
     finally { save.disabled = false; }
   });
   dialog.querySelectorAll('[data-dialog-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
-  window.AcademyAdmin = { render, open, openFundingImport, canManage: true };
+  window.AcademyAdmin = { render, open, openFundingImport, canManage: config.can_manage, canManageEvents: config.can_manage_events };
 })(window.AcademyAdminAPI, window.AcademyAdminSchema);

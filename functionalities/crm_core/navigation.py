@@ -179,7 +179,7 @@ def get_crm_navigation(user):
         )
     if user.is_superuser or user.is_staff or role in ('dean', 'admin'):
         groups[4]['items'].append(
-            _item('System Admin', 'bi-shield-check', 'admin_panel:dashboard', 'Manage users, access and system settings.')
+            _item('System Admin' if user.is_superuser else 'Company Administration', 'bi-shield-check', 'admin_panel:dashboard', 'Manage users, access and system settings.')
         )
     for group in groups:
         group['items'] = filter_navigation(group['items'], user)
@@ -258,7 +258,7 @@ def get_suite_navigation(user):
     if user.is_superuser or role in ('dean', 'admin'):
         groups[1]['items'].insert(4, _item('Payroll Management', 'bi-people-fill', 'payroll:payroll', 'Prepare, approve and pay controlled payroll runs.'))
     if user.is_superuser or user.is_staff or role in ('dean', 'admin'):
-        groups[4]['items'].append(_item('System Admin', 'bi-shield-check', 'admin_panel:dashboard', 'Manage system users, access and administrative controls.'))
+        groups[4]['items'].append(_item('System Admin' if user.is_superuser else 'Company Administration', 'bi-shield-check', 'admin_panel:dashboard', 'Manage system users, access and administrative controls.'))
     catalogue_order = {'finance': 0, 'operations': 1, 'sales': 2, 'growth': 3, 'insights': 4, 'people': 5}
     groups.sort(key=lambda group: catalogue_order[group['key']])
     groups.append({

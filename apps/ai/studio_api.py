@@ -18,11 +18,11 @@ from .studio_serializers import (ConfigurationSerializer, WebsiteSerializer, Age
 
 
 class StudioAdministrator(permissions.BasePermission):
-    message = 'Your company administrator must configure provider keys, website policy and source verification.'
+    message = 'A platform administrator must configure provider keys, website policy and source verification.'
 
     def has_permission(self, request, view):
         return bool(request.user.is_authenticated and can_manage_tool(request.user, 'ai') and
-            (request.user.is_superuser or request.user.role in ('admin', 'dean')))
+            request.user.is_superuser)
 
 
 @api_view(['POST'])
@@ -79,7 +79,7 @@ def test_gemini(request):
 
 
 def is_studio_admin(user):
-    return can_manage_tool(user, 'ai') and (user.is_superuser or user.role in ('admin', 'dean'))
+    return can_manage_tool(user, 'ai') and user.is_superuser
 
 
 @api_view(['GET', 'PATCH'])

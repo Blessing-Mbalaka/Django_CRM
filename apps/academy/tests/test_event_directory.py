@@ -52,7 +52,7 @@ class EventDirectoryTests(APITestCase):
         self.assertEqual(self.upload('import-csv', [self.row(), self.row()]).status_code, 400)
         self.assertEqual(self.upload('import-csv', [self.row(ends_at='2026-01-01T00:00:00+02:00')]).status_code, 400)
 
-    def test_company_readers_share_directory_and_cannot_write_or_import(self):
+    def test_company_readers_only_see_their_company_and_cannot_write_or_import(self):
         self.client.force_authenticate(self.manager)
         self.assertEqual(self.upload('import-csv', [self.row()]).status_code, 200)
         self.upload('import-csv', [self.row(slug='hidden', is_published='false')])
@@ -63,8 +63,9 @@ class EventDirectoryTests(APITestCase):
             response = self.client.get(reverse('academy-event-list'))
             self.assertEqual(response.status_code, 200)
             rows = response.data['results'] if isinstance(response.data, dict) else response.data
-            self.assertEqual([r['slug'] for r in rows], ['shared-expo'])
-            self.assertEqual(rows[0]['kind'], 'external')
+            self.assertEqual([r['slug'] for r in rows], ['shared-expo'] if user == self.reader else [])
+            if rows:
+                self.assertEqual(rows[0]['kind'], 'external')
             self.assertEqual(self.upload('import-csv', [self.row()]).status_code, 403)
             self.assertEqual(self.client.post(self.base, self.row()).status_code, 403)
             self.assertEqual(self.client.patch(self.base+str(AcademyEvent.objects.first().pk)+'/', {'title':'Unauthorized'}).status_code, 403)

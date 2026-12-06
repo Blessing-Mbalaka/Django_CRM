@@ -32,7 +32,9 @@ class EventImportResult:
         return not self.errors
 
 
-def import_events_csv(upload, commit=False):
+def import_events_csv(upload, commit=False, company_id=None):
+    from apps.companies.tenancy import owned_company_id
+    company_id = company_id or owned_company_id()
     from .management_serializers import AcademyEventManagementSerializer
 
     result = EventImportResult()
@@ -71,7 +73,7 @@ def import_events_csv(upload, commit=False):
             values['kind'] = values['kind'] or 'external'
             for key in ('all_day', 'is_published'):
                 values[key] = values[key] or 'false'
-            instance = AcademyEvent.objects.filter(slug=values['slug']).first()
+            instance = AcademyEvent.objects.filter(company_id=company_id, slug=values['slug']).first()
             serializer = AcademyEventManagementSerializer(instance, data=values)
             if not serializer.is_valid():
                 result.errors.append({'row': number, 'error': serializer.errors})
@@ -85,6 +87,6 @@ def import_events_csv(upload, commit=False):
     if commit and result.is_valid:
         with transaction.atomic():
             for serializer in pending:
-                serializer.save()
+                serializer.save(company_id=company_id)
         result.imported = len(pending)
     return result

@@ -27,7 +27,8 @@ def academy_index(request):
     ]
     can_manage = is_academy_manager(request.user)
     management_data = None
-    if can_manage:
+    can_manage_events = request.user.is_superuser or request.user.role in ('admin', 'dean')
+    if can_manage or can_manage_events:
         management_names = {
             'courseCategories': 'academy-manage-course-category-list',
             'courseLevels': 'academy-manage-course-level-list', 'paths': 'academy-manage-path-list',
@@ -41,8 +42,10 @@ def academy_index(request):
             'mentors': 'academy-manage-mentor-list', 'forumCategories': 'academy-manage-forum-category-list',
             'forumPosts': 'academy-manage-forum-post-list',
         }
+        if not can_manage:
+            management_names = {'events': 'academy-manage-event-list', 'eventCategories': 'academy-event-category-list'}
         management_data = {
-            'can_manage': True,
+            'can_manage': can_manage, 'can_manage_events': can_manage_events,
             'endpoints': {key: _api_v1(name) for key, name in management_names.items()},
             'choices': {
                 'businessStages': list(LearningPath.BusinessStage.choices),
@@ -68,6 +71,7 @@ def academy_index(request):
         'academy_forum_replies_url': _api_v1('academy-forum-reply-list'),
         'academy_tools': academy_tools,
         'can_manage_academy': can_manage,
+        'can_manage_events': can_manage_events,
         'is_mentor': hasattr(request.user, 'mentor_profile'),
         'academy_management_data': management_data,
     })

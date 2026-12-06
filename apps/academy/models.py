@@ -390,7 +390,7 @@ class EventCategory(NamedCategory):
     pass
 
 
-class AcademyEvent(models.Model):
+class AcademyEvent(CompanyOwnedModel):
     class Kind(models.TextChoices):
         EXTERNAL = 'external', 'External event'
         INTERNAL = 'internal', 'Internal showcase'
@@ -415,7 +415,7 @@ class AcademyEvent(models.Model):
     official_urls = models.TextField(blank=True, help_text='Official HTTP(S) links separated by |')
     source_reference = models.CharField(max_length=255, blank=True)
     category = models.ForeignKey(EventCategory, null=True, blank=True, on_delete=models.SET_NULL, related_name='events')
-    slug = models.SlugField(max_length=140, unique=True)
+    slug = models.SlugField(max_length=140)
     title = models.CharField(max_length=220)
     description = models.TextField(blank=True)
     starts_at = models.DateTimeField()
@@ -425,6 +425,10 @@ class AcademyEvent(models.Model):
     meeting_url = models.URLField(blank=True)
     registration_url = models.URLField(blank=True)
     is_published = models.BooleanField(default=False)
+
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['company', 'slug'], name='academy_company_event_slug')]
 
 
 class EventRegistration(CompanyOwnedModel):

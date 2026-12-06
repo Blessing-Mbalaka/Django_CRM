@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load core_filters %}
-{% block title %}System Administration{% endblock %}
-{% block page_heading %}System Administration{% endblock %}
+{% block title %}{% if request.user.is_superuser %}System Administration{% else %}Company Administration{% endif %}{% endblock %}
+{% block page_heading %}{% if request.user.is_superuser %}System Administration{% else %}Company Administration{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header">
   <div>
-    <h1 class="page-title"><i class="bi bi-shield-check me-2 text-uj"></i>System Administration</h1>
+    <h1 class="page-title"><i class="bi bi-shield-check me-2 text-uj"></i>{% if request.user.is_superuser %}System Administration{% else %}Company Administration{% endif %}</h1>
     <p class="page-subtitle">User management &amp; access control</p>
   </div>
-  <a href="/admin/" class="btn-uj-outline" target="_blank">
+  {% if request.user.is_superuser %}<a href="/admin/" class="btn-uj-outline" target="_blank">
     <i class="bi bi-gear me-1"></i>Django Admin
-  </a>
+  </a>{% endif %}
 </div>
 
 <!-- Filter Bar -->

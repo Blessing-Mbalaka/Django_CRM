@@ -15,7 +15,7 @@ from .event_import import EVENT_CSV_HEADERS, import_events_csv
 from .management_serializers import *
 from .management_services import safe_remove
 from .models import *
-from .permissions import IsAcademyManager
+from .permissions import IsAcademyManager, IsCompanyEventManager
 
 
 class SafeDestroyModelViewSet(viewsets.ModelViewSet):
@@ -98,6 +98,12 @@ class FundingOpportunityManagementViewSet(SafeDestroyModelViewSet):
 class EventCategoryManagementViewSet(SafeDestroyModelViewSet):
     queryset = EventCategory.objects.all(); serializer_class = EventCategoryManagementSerializer
 class AcademyEventManagementViewSet(SafeDestroyModelViewSet):
+    permission_classes = [IsCompanyEventManager]
+    def get_queryset(self):
+        return AcademyEvent.objects.filter(company_id=self.request.user.company_id).select_related('category')
+    def perform_create(self, serializer):
+        serializer.save(company_id=self.request.user.company_id)
+
     queryset = AcademyEvent.objects.select_related('category').all(); serializer_class = AcademyEventManagementSerializer
 
     @action(detail=False, methods=['get'], url_path='csv-template')
@@ -112,7 +118,7 @@ class AcademyEventManagementViewSet(SafeDestroyModelViewSet):
         upload = request.FILES.get('file')
         if not upload:
             return Response({'file': ['Choose a CSV file.']}, status=400)
-        result = import_events_csv(upload, commit=commit)
+        result = import_events_csv(upload, commit=commit, company_id=request.user.company_id)
         return Response({'rows': result.rows, 'errors': result.errors,
                          'imported': result.imported, 'is_valid': result.is_valid},
                         status=200 if result.is_valid else 400)

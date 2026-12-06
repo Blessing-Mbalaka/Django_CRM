@@ -73,6 +73,7 @@
     });
   }
   function selectTab(section, updateHistory = true) {
+    if (section === 'configuration' && root.dataset.platformAdmin !== 'true') section = 'advisor';
     root.querySelectorAll('.studio-panel').forEach(item => item.classList.toggle('d-none', item.id !== 'tab-' + section));
     document.querySelectorAll('[data-bot-section]').forEach(item => {
       const active = item.dataset.botSection === section;
