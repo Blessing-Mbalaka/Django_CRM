@@ -1,4 +1,4 @@
-from functionalities.crm_core.navigation import get_crm_navigation, get_suite_navigation
+from functionalities.crm_core.navigation import get_crm_navigation, get_suite_navigation, get_platform_navigation, get_networking_navigation
 
 
 CRM_SHELL_NAMESPACES = frozenset({
@@ -9,7 +9,7 @@ CRM_SHELL_NAMESPACES = frozenset({
 })
 
 ACTIVE_CRM_LABELS = {
-    'find_smes': 'Find SMEs',
+    'find_smes': 'Networking',
     'clients': 'Customers',
     'engagements': 'Engagements',
     'sales': 'Sales Orders',
@@ -30,17 +30,24 @@ ACTIVE_CRM_LABELS = {
 }
 
 
+ACCOUNT_CRM_SHELL_ROUTES = frozenset({
+    'profile', 'change_password', 'platform_companies', 'platform_users', 'company_plan_access',
+})
+
+
 def suite_navigation(request):
     if not request.user.is_authenticated:
         return {
             'suite_navigation': [], 'crm_navigation': [], 'use_crm_shell': False,
             'active_crm_namespace': '', 'project_notifications': [],
-            'project_notification_count': 0,
+            'project_notification_count': 0, 'platform_navigation': [], 'networking_navigation': [],
         }
 
     from apps.tasks.models import ProjectNotification
     namespace = getattr(request.resolver_match, 'namespace', '') or ''
-    use_crm_shell = namespace in CRM_SHELL_NAMESPACES or (namespace == 'accounts' and request.resolver_match.url_name in ('profile', 'change_password'))
+    use_crm_shell = namespace in CRM_SHELL_NAMESPACES or (namespace == 'accounts' and request.resolver_match.url_name in ACCOUNT_CRM_SHELL_ROUTES)
+    platform_navigation = get_platform_navigation(request.user)
+    networking_navigation = get_networking_navigation(request.user)
     crm_navigation = []
     if use_crm_shell:
         active_label = ACTIVE_CRM_LABELS.get(namespace)
@@ -56,7 +63,7 @@ def suite_navigation(request):
             }
             for group in get_crm_navigation(request.user)
         ]
-    if namespace == 'accounts' and use_crm_shell:
+    if (namespace == 'accounts' and use_crm_shell) or namespace == 'academy':
         from apps.academy.permissions import is_academy_manager
         from functionalities.crm_core.navigation import DEFAULT_SME_ICON, SME_ICON_PATHS
         from django.urls import reverse
@@ -70,11 +77,15 @@ def suite_navigation(request):
             routes.append(('manage', 'Administration', 'bi-shield-check'))
         items = [{'label': label, 'url': reverse('academy:index') + '#' + route,
                   'svg_path': SME_ICON_PATHS.get(icon, DEFAULT_SME_ICON)} for route, label, icon in routes]
+        tools_index = next(i for i, item in enumerate(items) if item['label'] == 'Business Tools')
+        items[tools_index + 1:tools_index + 1] = networking_navigation
         if not is_academy_manager(request.user):
             items.append({'label': 'Mentorship', 'url': reverse('academy:mentor_matching'), 'svg_path': SME_ICON_PATHS['bi-people']})
         for item in items:
             if item['label'] == 'Funding':
                 item['url'] = reverse('academy:funding_directory')
+        items.extend({**item, 'is_active': request.path.startswith(item['url'])}
+                     for item in platform_navigation)
         if request.user.is_superuser or request.user.role in ('admin', 'dean'):
             items.append({'label': 'Manage team accounts', 'url': reverse('accounts:company_users'), 'svg_path': SME_ICON_PATHS['bi-people']})
         crm_navigation = [{'key': 'academy', 'label': 'SME Academy', 'items': items}]
@@ -86,11 +97,13 @@ def suite_navigation(request):
     funding_unseen = unseen_opportunities(request.user) if request.user.has_verified_access else None
     return {
         'tool_access_level': access,
-        'show_page_bot': request.user.has_verified_access and can_access_app(request.user, 'ai'),
+        'show_page_bot': request.user.has_verified_access and can_access_app(request.user, 'bot'),
         'can_view_alerts': can_access_app(request.user, 'alerts'),
         'suite_navigation': get_suite_navigation(request.user),
+        'platform_navigation': platform_navigation,
+        'networking_navigation': networking_navigation,
         'crm_navigation': crm_navigation,
-        'use_crm_shell': use_crm_shell,
+        'use_crm_shell': use_crm_shell or namespace == 'academy',
         'tool_sidebar_title': 'SME Academy' if namespace == 'accounts' and use_crm_shell else '',
         'active_crm_namespace': namespace if use_crm_shell else '',
         'project_notifications': notifications,

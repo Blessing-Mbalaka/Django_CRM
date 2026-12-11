@@ -1,12 +1,12 @@
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.urls import reverse
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated
 from apps.accounts.access_policy import ToolPermission,can_access_app
 from functionalities.find_smes import services
 from functionalities.find_smes.directory import upload
+from functionalities.crm_core.navigation import get_networking_navigation
 
 
 def can_import(user):
@@ -14,8 +14,8 @@ def can_import(user):
 
 
 def workspace(request,active):
-    items=[{'label':'Find SMEs','url':reverse('find_smes:index'),'is_active':True,'svg_path':'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'}]
-    return {'tool_sidebar_title':'Find SMEs','tool_navigation':[{'key':'find-smes','label':'SME registry','items':items}],
+    items=[{**item,'is_active':True} for item in get_networking_navigation(request.user)]
+    return {'tool_sidebar_title':'Networking','tool_navigation':[{'key':'find-smes','label':'SME registry','items':items}],
         'can_import':can_import(request.user) and can_access_app(request.user,'find_smes','POST'),
         'can_register':can_access_app(request.user,'find_smes','POST')}
 
@@ -24,14 +24,14 @@ def workspace(request,active):
 def index(request):
     # The normal middleware applies the same tool access policy as the other tools.
     if not can_access_app(request.user,'find_smes'):
-        return JsonResponse({'error':'Your company administrator has not granted Find SMEs access.'},status=403)
+        return JsonResponse({'error':'Your company administrator has not granted Networking access.'},status=403)
     return render(request,'find_smes/index.html',workspace(request,'map'))
 
 
 @login_required
 def registry_page(request):
     if not can_access_app(request.user,'find_smes'):
-        return JsonResponse({'error':'Your company administrator has not granted Find SMEs access.'},status=403)
+        return JsonResponse({'error':'Your company administrator has not granted Networking access.'},status=403)
     from django.shortcuts import redirect
     return redirect('find_smes:index')
 

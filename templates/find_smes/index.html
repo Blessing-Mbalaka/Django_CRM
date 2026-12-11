@@ -1,10 +1,10 @@
 {% extends 'base.html' %}{% load static %}
-{% block title %}Find SMEs{% endblock %}
+{% block title %}Networking{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'sme/find_smes/explorer.css' %}">{% endblock %}
 {% block content %}<div id="sme-explorer" data-preference-scope="{{ request.user.company_id }}:{{ request.user.pk }}">{% csrf_token %}
 
 <header>
-  <strong>Find SMEs</strong>
+  <strong>Networking</strong>
   <button id="toolsToggle" type="button">☰ Data tools</button>
   <div class="tools" id="tools">
     <input id="search" placeholder="Search business or area">

@@ -25,7 +25,7 @@
         <button data-route="reports"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 3v18h17M8 16v-5M13 16V6M18 16V9"/></svg><span>Reports</span></button>
         <button data-route="settings"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings</span></button>
       </nav>
-      <a class="workspace-link" href="{% url 'academy:index' %}#tools">↗ Business Tools</a>
+      <a class="workspace-link" href="{% url 'academy:index' %}#dashboard" aria-label="Back to Dashboard" title="Back to Dashboard"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Back to Dashboard</span></a>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="signout-button" type="submit" aria-label="Sign out" title="Sign out"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 4H4v16h5M13 8l4 4-4 4M8 12h13"/></svg><span>Sign out</span></button></form>
     </aside>
     <div class="main">
@@ -38,5 +38,6 @@
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-header"><h2 id="modalTitle"></h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">✕</button></div><div id="modalBody"></div></dialog>
   <div id="toasts" role="status" aria-live="polite"></div>
   {{ inventory_workspace_config|json_script:"inventoryWorkspaceConfig" }}
+{% if show_page_bot %}{% include 'ai/_page_bot.html' %}{% endif %}
 </body>
 </html>

@@ -81,9 +81,19 @@ class CourseManagementSerializer(CleanModelSerializer):
 
 
 class CourseModuleManagementSerializer(CleanModelSerializer):
+    def to_internal_value(self, data):
+        if hasattr(data, 'getlist') and 'quiz_options' in data:
+            import json
+            data = data.dict()
+            try:
+                data['quiz_options'] = json.loads(data['quiz_options'])
+            except (ValueError, TypeError):
+                raise serializers.ValidationError({'quiz_options': 'Provide a JSON array.'})
+        return super().to_internal_value(data)
+
     class Meta:
         model = CourseModule
-        fields = ['id', 'course', 'title', 'module_type', 'body', 'prompt', 'video_url', 'resource_url', 'quiz_options', 'correct_option', 'position', 'is_required', 'is_published', 'created_at', 'updated_at']
+        fields = ['id', 'course', 'title', 'module_type', 'body', 'prompt', 'video_url', 'resource_url', 'resource_file', 'quiz_options', 'correct_option', 'position', 'is_required', 'is_published', 'created_at', 'updated_at']
         read_only_fields = ['created_at', 'updated_at']
 
 

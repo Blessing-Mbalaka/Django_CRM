@@ -2,6 +2,7 @@ from apps.accounts.test_helpers import verified_user
 from django.test import TestCase
 
 from apps.accounts.models import User
+from functionalities.crm_core.navigation import SME_ICON_PATHS
 
 
 class AcademyToolNavigationTests(TestCase):
@@ -23,7 +24,6 @@ class AcademyToolNavigationTests(TestCase):
                 ("CRM", "/clients/"),
                 ("Documents", "/documents/"),
                 ("SME Bot & Agent Studio", "/ai/studio/"),
-                ("Find SMEs", "/find-smes/"),
             ],
         )
         secondary_labels = {
@@ -31,3 +31,6 @@ class AcademyToolNavigationTests(TestCase):
             "Business Diagnostic", "API Explorer",
         }
         self.assertTrue(secondary_labels.isdisjoint(item["label"] for item in tools))
+        self.assertContains(response, 'data-href="/find-smes/"', count=1)
+        self.assertContains(response, '<span>Networking</span>', html=True)
+        self.assertEqual(response.context['networking_navigation'][0]['svg_path'], SME_ICON_PATHS['bi-globe2'])

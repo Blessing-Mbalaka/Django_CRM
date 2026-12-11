@@ -143,8 +143,9 @@
     if (module.type === 'quiz') {
       return `${paragraphs(module.body)}<form id="quizForm"><fieldset class="quiz-options"><legend>${esc(module.prompt)}</legend>${module.quiz_options.map((option, index) => `<label class="learning-check"><input required type="radio" name="selected" value="${index}"> ${esc(option)}</label>`).join('')}</fieldset><button class="btn" type="submit">Submit answer</button></form>`;
     }
+    const pdf = module.pdf_url ? `<iframe title="${esc(module.title)} PDF" src="${esc(module.pdf_url)}" style="width:100%;height:560px;border:0"></iframe>` : '';
     const resource = module.resource_url ? `<p><a class="btn secondary small" href="${esc(module.resource_url)}" target="_blank" rel="noopener noreferrer">Open resource ↗</a></p>` : '';
-    return `${paragraphs(module.body)}${module.prompt ? `<div class="notice"><strong>Your prompt</strong><p>${esc(module.prompt)}</p></div>` : ''}${resource}<form id="completeForm"><label>Response (optional)<textarea name="response"></textarea></label><button class="btn" type="submit">Mark complete</button></form>`;
+    return `${paragraphs(module.body)}${module.prompt ? `<div class="notice"><strong>Your prompt</strong><p>${esc(module.prompt)}</p></div>` : ''}${pdf}${resource}<form id="completeForm"><label>Response (optional)<textarea name="response"></textarea></label><button class="btn" type="submit">Mark complete</button></form>`;
   }
 
   async function renderCourse(course, index = 0) {

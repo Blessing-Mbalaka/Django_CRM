@@ -47,6 +47,35 @@ class PageBotTests(TestCase):
         self.assertEqual(job.payload, {})
         return job
 
+    def test_staff_can_complete_bot_job_without_financial_ai_access(self):
+        self.colleague.role = 'staff'
+        self.colleague.save()
+        self.client.force_login(self.colleague)
+        job = self.finish(self.ask(question='Hello', path='/academy/'))
+        self.assertEqual(job.result['provider'], 'conversation')
+
+    def test_greeting_and_thanks_are_conversation_without_retrieval(self):
+        for path in ['/academy/', '/accounting/', '/tasks/']:
+            first = self.ask(question='Hello', path=path)
+            job = self.finish(first)
+            self.assertEqual(job.result['provider'], 'conversation')
+            self.assertIn('Hello!', job.result['answer'])
+            self.assertEqual(job.result['sources'], [])
+            followup = self.finish(self.ask(question='Thank you', path=path, conversation_id=first.json()['conversation_id']))
+            self.assertIn('welcome', followup.result['answer'])
+
+    def test_diagnostic_evidence_is_private_to_current_learner(self):
+        from apps.academy.models import Diagnostic, DiagnosticSubmission
+        diagnostic = Diagnostic.objects.create(slug='pm-diagnostic', title='Diagnostic')
+        DiagnosticSubmission.all_companies.create(company=self.alpha, user=self.owner, diagnostic=diagnostic,
+            diagnostic_version=1, answers={'marketing': 'needs help'}, total_score=25)
+        DiagnosticSubmission.all_companies.create(company=self.beta, user=self.other, diagnostic=diagnostic,
+            diagnostic_version=1, answers={'secret': 'BETA SECRET'}, total_score=99)
+        records, _, _ = evidence(self.owner, self.bot, 'academy', 'Explain my diagnostic')
+        text = json.dumps(records)
+        self.assertIn('needs help', text)
+        self.assertNotIn('BETA SECRET', text)
+
     def test_company_sources_and_private_conversations(self):
         response = self.ask()
         job = self.finish(response)
@@ -140,7 +169,7 @@ class PageBotTests(TestCase):
 
     def test_queued_job_cannot_read_after_ai_access_is_revoked(self):
         response = self.ask()
-        UserToolAccess.objects.create(company=self.alpha, user=self.owner, tool='ai', level='none', granted_by=self.owner)
+        UserToolAccess.objects.create(company=self.alpha, user=self.owner, tool='bot', level='none', granted_by=self.owner)
         process_one()
         job = AIJob.all_companies.get(pk=response.json()['job_id'])
         self.assertEqual(job.status, 'retrying')

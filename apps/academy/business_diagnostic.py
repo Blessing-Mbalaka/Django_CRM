@@ -84,7 +84,7 @@ def save_assessment(user, answers, request_key):
     snapshot = {'framework':SLUG, 'version':1, 'input_digest':digest, 'questions':snapshot_questions,
         'category_scores':category_scores, 'coverage_by_category':coverage, 'known_answers':answered,
         'total_questions':len(questions), 'stage':stage, 'total_score':total,
-        'notice':questionnaire()['notice'], 'bot_integration':'reserved_for_phase_2',
+        'notice':questionnaire()['notice'], 'bot_integration':'saved_answers_available',
         'method':'Equal category weighting over known answers; unknown answers reduce evidence coverage. At least 13 known answers and at least two known answers in every category are required for a stage.'}
     with transaction.atomic():
         from apps.companies.models import Company

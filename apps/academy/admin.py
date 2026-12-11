@@ -60,7 +60,7 @@ class CourseModuleInline(admin.StackedInline):
     ordering = ('position',)
     fields = (
         'position', 'title', 'module_type', 'body', 'prompt', 'video_url',
-        'resource_url', 'quiz_options', 'correct_option', 'is_required',
+        'resource_url', 'resource_file', 'quiz_options', 'correct_option', 'is_required',
         'is_published',
     )
 

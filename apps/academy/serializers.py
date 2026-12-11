@@ -65,6 +65,7 @@ class LearningPathSummarySerializer(CompanyModelSerializer):
 class CourseModuleSerializer(CompanyModelSerializer):
     type = serializers.CharField(source='module_type', read_only=True)
     video_embed_url = serializers.SerializerMethodField()
+    pdf_url = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseModule
@@ -76,10 +77,19 @@ class CourseModuleSerializer(CompanyModelSerializer):
             'prompt',
             'video_embed_url',
             'resource_url',
+            'pdf_url',
             'quiz_options',
             'position',
             'is_required',
         ]
+
+    def get_pdf_url(self, module):
+        from urllib.parse import urlsplit
+        if module.resource_file:
+            return module.resource_file.url
+        if module.resource_url and urlsplit(module.resource_url).path.lower().endswith('.pdf'):
+            return module.resource_url
+        return ''
 
     def get_video_embed_url(self, module):
         if not module.video_url:

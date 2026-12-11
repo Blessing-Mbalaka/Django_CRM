@@ -97,6 +97,26 @@ def _direct_item(label, icon, url, description, **extra):
     }
 
 
+def get_platform_navigation(user):
+    """Expose platform-wide account controls only to platform superusers."""
+    if not getattr(user, 'is_superuser', False):
+        return []
+    return [
+        _item('Manage companies', 'bi-building', 'accounts:platform_companies',
+              'Manage company access, tool limits and assigned courses across the platform.'),
+        _item('Platform accounts', 'bi-people', 'accounts:platform_users',
+              'Manage user account activation across registered companies.'),
+    ]
+
+
+def get_networking_navigation(user):
+    """Keep the business directory in sidebars under the existing tool policy."""
+    return filter_navigation([
+        _item('Networking', 'bi-globe2', 'find_smes:index',
+              'Find businesses on the map, filter by province or service and navigate to nearby SMEs.'),
+    ], user)
+
+
 def get_academy_primary_tools(user):
     """Return the canonical applications shown by the Academy launcher."""
     return filter_navigation([
@@ -107,8 +127,7 @@ def get_academy_primary_tools(user):
         _item('CRM', 'bi-people', 'clients:list', 'Manage customers and the business tools connected to them.'),
         _item('Documents', 'bi-folder2-open', 'documents:library', 'Store controlled documents, folders and file versions.'),
         _item('SME Bot & Agent Studio', 'bi-cpu', 'ai:studio', 'Configure company agents and ask questions using live SME data and verified sources.'),
-        _item('Find SMEs', 'bi-geo-alt', 'find_smes:index', 'Find businesses on the map, filter by province or service and navigate to nearby SMEs.'),
-    ], user)
+    ], user, include_locked=True)
 
 
 def get_crm_navigation(user):
@@ -119,7 +138,7 @@ def get_crm_navigation(user):
             'label': 'Customers & Revenue',
             'items': [
                 _item('Customers', 'bi-people', 'clients:list', 'Keep customer profiles, ownership and relationship information together.'),
-                _item('Find SMEs', 'bi-geo-alt', 'find_smes:index', 'Explore the SME directory, nearby businesses and travel directions.'),
+                _item('Networking', 'bi-globe2', 'find_smes:index', 'Explore the SME directory, nearby businesses and travel directions.'),
                 _item('Engagements', 'bi-briefcase', 'engagements:list', 'Track opportunities, active work, owners and engagement progress.'),
                 _item('Sales Orders', 'bi-bag-check', 'sales:orders', 'Create, confirm, fulfil and invoice customer orders.'),
             ],
@@ -181,6 +200,7 @@ def get_crm_navigation(user):
         groups[4]['items'].append(
             _item('System Admin' if user.is_superuser else 'Company Administration', 'bi-shield-check', 'admin_panel:dashboard', 'Manage users, access and system settings.')
         )
+    groups[4]['items'].extend(get_platform_navigation(user))
     for group in groups:
         group['items'] = filter_navigation(group['items'], user)
     return [group for group in groups if group['items']]

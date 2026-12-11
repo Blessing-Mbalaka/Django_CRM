@@ -10,12 +10,15 @@ from rest_framework.response import Response
 from apps.accounts.access_policy import can_access_app
 from functionalities.ai import page_bots
 from .models import PageBot, BotConversation, BotMessage, Agent, BusinessProfile, BusinessDataRevision
-from .studio_api import is_studio_admin
+def is_studio_admin(user):
+    from apps.accounts.access_policy import can_manage_tool
+    return bool(user.is_authenticated and (user.is_superuser or user.role in ('admin', 'dean')) and can_manage_tool(user, 'bot'))
+
 
 
 class PageBotAccess(permissions.BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and can_access_app(request.user, 'ai')
+        return request.user.is_authenticated and can_access_app(request.user, 'bot')
 
 
 class BotSerializer(serializers.ModelSerializer):
@@ -115,7 +118,7 @@ def context(request):
         enabled = bot.enabled and (not bot.agent_id or bot.agent.enabled)
         return Response({'page': page, 'name': bot.name, 'greeting': bot.greeting, 'enabled': enabled,
             'is_admin': is_studio_admin(request.user), 'model': bot.model,
-            'profile_url': '/ai/studio/business/', 'settings_url': '/ai/studio/page-bots/'})
+            'profile_url': '/accounts/profile/', 'settings_url': '/academy/bot-settings/'})
     except ValueError as exc:
         raise ValidationError(str(exc))
 

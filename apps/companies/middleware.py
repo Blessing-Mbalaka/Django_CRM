@@ -24,6 +24,8 @@ class CompanyMiddleware:
             app = model_admin.model._meta.app_label
         elif request.path == '/admin/autocomplete/':
             app = request.GET.get('app_label', '')
+        if module == 'apps.ai.page_bot_api':
+            app = 'bot'
         method = request.method
         if module == 'apps.ai.page_bot_api' and method == 'POST' and request.path == '/api/v1/ai/studio/page-bots/conversations/':
             method = 'GET'  # A private conversation never changes business records.
@@ -78,6 +80,12 @@ class CompanyMiddleware:
                 logout(request)
             request.session['verification_user_id'] = pending_id
             return redirect('accounts:mentor_verification_required' if hasattr(user,'mentor_profile') else 'accounts:verification_required')
+        mentor = getattr(user, 'mentor_profile', None) if user.is_authenticated else None
+        mentor_incomplete = mentor and not all([user.first_name, user.last_name, mentor.expertise, mentor.biography, mentor.location, mentor.technical_expertise, mentor.experience, mentor.years_of_experience is not None, mentor.academic_discipline if mentor.mentor_type == 'academic' else mentor.industry_sector])
+        if user.is_authenticated and (user.profile_completion_required or mentor_incomplete) and not request.path.startswith(('/accounts/profile/', '/accounts/logout/', '/accounts/change-password/', '/static/', '/media/')):
+            if request.path.startswith('/api/'):
+                return JsonResponse({'detail': 'Complete your profile before continuing.', 'code': 'profile_completion_required'}, status=403)
+            return redirect('accounts:profile')
         # Only signed provider callbacks can select their target company.
         if request.path.startswith('/growth/webhooks/'):
             from .models import Company

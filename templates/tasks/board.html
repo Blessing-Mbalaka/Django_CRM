@@ -25,8 +25,8 @@
         <button type="button" data-route="calendar"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2"/></svg><span>Calendar</span></button>
         <button type="button" data-route="team"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M12 21v-4a6 4 0 0 1 10 0v4"/></svg><span>Team</span></button>
       </nav>
-      <a class="workspace-link" href="{% url 'academy:index' %}#tools" aria-label="Back to Business Tools" title="Back to Business Tools">
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Business Tools</span>
+      <a class="workspace-link" href="{% url 'academy:index' %}#dashboard" aria-label="Back to Dashboard" title="Back to Dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Back to Dashboard</span>
       </a>
       <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
         <button class="signout-button" type="submit" aria-label="Sign out" title="Sign out"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v16h5M13 8l4 4-4 4M8 12h13"/></svg><span>Sign out</span></button>
@@ -45,5 +45,6 @@
   <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-header"><h2 id="modalTitle"></h2><button class="icon-button" data-action="close-modal" aria-label="Close dialog">✕</button></div><div id="modalBody"></div></dialog>
   <div id="toasts" role="status" aria-live="polite"></div>
   {{ task_workspace_config|json_script:"taskWorkspaceConfig" }}
+{% if show_page_bot %}{% include 'ai/_page_bot.html' %}{% endif %}
 </body>
 </html>

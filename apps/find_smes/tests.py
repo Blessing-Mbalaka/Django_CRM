@@ -39,8 +39,12 @@ class FindSMEsTests(TestCase):
         self.assertEqual(page.status_code,200)
         self.assertTrue(page.context['use_crm_shell'])
         self.assertContains(page,'id="crmSidebar"')
-        self.assertContains(page,'Find SMEs')
-        self.assertTrue(any(item['url']=='/find-smes/' for item in self.client.get('/academy/').context['academy_tools']))
+        self.assertContains(page,'Networking')
+        self.assertContains(page,'href="/academy/#dashboard"')
+        self.assertContains(page,'Back to Dashboard')
+        academy=self.client.get('/academy/')
+        self.assertFalse(any(item['url']=='/find-smes/' for item in academy.context['academy_tools']))
+        self.assertContains(academy,'data-href="/find-smes/"',count=1)
 
     def test_filters_search_multiple_selections_and_map_bounds(self):
         filters=self.client.get(BASE+'filters').json()
@@ -90,6 +94,7 @@ class FindSMEsTests(TestCase):
         self.assertEqual(self.upload('name,coordinates\nTest,"-25,28"\n').status_code,403)
         UserToolAccess.objects.create(company=self.alpha,user=self.viewer,tool='find_smes',level='none',granted_by=self.owner)
         self.assertEqual(self.client.get(BASE+'filters').status_code,403)
+        self.assertEqual(self.client.get('/academy/').context['networking_navigation'],[])
         self.client.logout()
         self.assertEqual(self.client.get('/find-smes/').status_code,302)
 

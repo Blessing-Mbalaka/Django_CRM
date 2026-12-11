@@ -82,11 +82,6 @@ def funding_directory(request):
     icon = 'M3 8l9-5 9 5H3zM5 10v8M12 10v8M19 10v8M3 21h18'
     return render(request, 'academy/funding_directory.html', {
         'use_crm_shell': True, 'tool_sidebar_title': 'Funding',
-        'tool_navigation': [{'key': 'funding', 'label': 'Funding & opportunities', 'items': [
-            {'label': 'Opportunity directory', 'url': reverse('academy:funding_directory'), 'svg_path': icon, 'is_active': True},
-            *([{'label': 'Import sources', 'url': '#funding-sources', 'svg_path': icon},
-            {'label': 'Academy dashboard', 'url': reverse('academy:index'), 'svg_path': icon}] if request.user.is_superuser else []),
-        ]}],
         'page': Paginator(opportunities_for_user(request.user, request.GET), 24).get_page(request.GET.get('page')),
         'countries': published.exclude(country='').values_list('country', flat=True).distinct().order_by('country'),
         'funding_types': FundingOpportunity.FundingType.choices, 'audiences': AUDIENCES,

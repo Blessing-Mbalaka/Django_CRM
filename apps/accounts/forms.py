@@ -55,6 +55,8 @@ class ProfileUpdateForm(forms.ModelForm):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         self.fields['email'].required=True
+        self.fields['first_name'].required=True
+        self.fields['last_name'].required=True
 
     def clean_email(self):
         email = self.cleaned_data['email'].strip()
@@ -82,14 +84,12 @@ class UJPasswordChangeForm(PasswordChangeForm):
             field.widget.attrs['class'] = 'form-control'
 
 
-class CompanyRegistrationForm(SMEMatchingFields, UserCreationForm):
-    industry = forms.CharField(max_length=120,required=False,label='Industry (optional)')
-    company_name = forms.CharField(max_length=200, label='Company name')
-    email = forms.EmailField(label='Work email')
+class CompanyRegistrationForm(UserCreationForm):
+    email = forms.EmailField(label='Email address')
 
     class Meta:
         model = User
-        fields = ['company_name'] + SME_FIELDS + ['first_name', 'last_name', 'email', 'password1', 'password2']
+        fields = ['username', 'email', 'password1', 'password2']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -125,27 +125,10 @@ class CompanyUserCreationForm(forms.ModelForm):
         return email
 
 
-class MentorRegistrationForm(MentorMatchingFields, UserCreationForm):
-    company_name = forms.CharField(max_length=200,required=False,label='Practice name (optional)')
-    email = forms.EmailField(label='Mentor email')
-    expertise = forms.CharField(max_length=255)
-    industries = forms.CharField(max_length=255,required=False)
-    biography = forms.CharField(widget=forms.Textarea)
-
-    class Meta:
-        model=User
-        fields=['first_name','last_name','email','password1','password2','company_name','expertise','industries','biography'] + MENTOR_FIELDS
-
-    def __init__(self,*args,**kwargs):
-        super().__init__(*args,**kwargs)
-        for field in self.fields.values():field.widget.attrs['class']='form-control'
-
-    def clean_username(self):
-        return self.cleaned_data['username']
-
+class MentorRegistrationForm(CompanyRegistrationForm):
     def clean_email(self):
-        email=self.cleaned_data['email'].strip().casefold()
-        if User.all_companies.filter(mentor_profile__isnull=False,email__iexact=email).exists():
+        email = self.cleaned_data['email'].strip().casefold()
+        if User.all_companies.filter(mentor_profile__isnull=False, email__iexact=email).exists():
             raise forms.ValidationError('A mentor account already uses this email. Use mentor sign-in or password reset.')
         return email
 
@@ -198,3 +181,33 @@ class MentorPasswordResetForm(CompanyPasswordResetForm):
         users = list(User.all_companies.filter(email__iexact=email.strip(),
             mentor_profile__isnull=False, is_active=True, company__is_active=True)[:2])
         return [user for user in users if user.has_usable_password()] if len(users) == 1 else []
+
+
+class CompanyCompletionForm(SMEMatchingFields, forms.ModelForm):
+    class Meta:
+        model = Company
+        fields = ['name'] + SME_FIELDS
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for key in ('name', 'industry', 'years_of_operation', 'interests', 'location'):
+            self.fields[key].required = True
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+
+class MentorCompletionForm(MentorMatchingFields, forms.ModelForm):
+    class Meta:
+        from apps.academy.models import MentorProfile
+        model = MentorProfile
+        fields = ['expertise', 'industries', 'biography'] + MENTOR_FIELDS + ['is_available']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        required = ['expertise', 'biography', 'mentor_type', 'experience', 'years_of_experience', 'technical_expertise', 'location']
+        mentor_type = self.data.get('mentor_type') if self.is_bound else self.instance.mentor_type
+        required.append('academic_discipline' if mentor_type == 'academic' else 'industry_sector')
+        for key in required:
+            self.fields[key].required = True
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'

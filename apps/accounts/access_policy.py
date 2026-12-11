@@ -7,7 +7,8 @@ FINANCIAL_APPS = frozenset({'accounting', 'finance', 'billing', 'analytics', 'ai
                             'purchasing', 'sales', 'products', 'inventory', 'alerts', 'centres', 'expenses'})
 
 TOOLS = {
-    'find_smes': 'Find SMEs',
+    'bot': 'SME conversation bot',
+    'find_smes': 'Networking',
     'marketing': 'Marketing', 'tasks': 'Project Management', 'clients': 'CRM / Customers',
     'engagements': 'Engagements', 'documents': 'Documents', 'communication': 'Communication',
     'expenses': 'Expenses', 'accounting': 'Accounting', 'finance': 'Financial Overview',
@@ -31,6 +32,13 @@ def default_tool_level(user, tool):
     return 'manage' if manager or (user.role == 'lead' and tool in ('clients', 'engagements', 'communication')) else 'view'
 
 
+def company_tool_level(user, tool):
+    from .models import CompanyToolAccess
+    if user.is_superuser:
+        return 'manage'
+    return CompanyToolAccess.objects.filter(company_id=user.company_id, tool=tool).values_list('level', flat=True).first() or 'manage'
+
+
 def tool_level(user, tool):
     if not user or not user.is_authenticated:
         return 'none'
@@ -38,7 +46,9 @@ def tool_level(user, tool):
         return 'manage'
     from .models import UserToolAccess
     override = UserToolAccess.all_companies.filter(company_id=user.company_id, user_id=user.pk, tool=tool).values_list('level', flat=True).first()
-    return override if override is not None else default_tool_level(user, tool)
+    level = override if override is not None else default_tool_level(user, tool)
+    ceiling = company_tool_level(user, tool)
+    return min((level, ceiling), key={'none': 0, 'view': 1, 'manage': 2}.get)
 
 
 def can_manage_tool(user, tool):
@@ -79,7 +89,7 @@ class ToolPermission(BasePermission):
         return bool(request.user.is_authenticated and can_access_app(request.user, view_app(view), request.method))
 
 
-def filter_navigation(items, user):
+def filter_navigation(items, user, include_locked=False):
     from django.urls import resolve, Resolver404
     from urllib.parse import urlsplit
     result = []
@@ -90,4 +100,6 @@ def filter_navigation(items, user):
             app = ''
         if can_access_app(user, app):
             result.append(item)
+        elif include_locked:
+            result.append({**item, 'locked': True, 'lock_reason': 'Contact the platform administrator to enable this tool for your company.' if company_tool_level(user, app) == 'none' else 'Ask your company administrator for access to this tool.'})
     return result

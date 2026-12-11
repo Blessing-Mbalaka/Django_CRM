@@ -41,7 +41,7 @@ class InvoiceWorkspaceTests(TestCase):
     def test_source_workspace_reads_existing_suite_customers_and_shared_canonical_invoices(self):
         page=self.client.get('/billing/')
         self.assertContains(page,'class="shell"');self.assertContains(page,'class="side"')
-        self.assertContains(page,'sme/invoicing/app.css');self.assertContains(page,'Back to Business Tools')
+        self.assertContains(page,'sme/invoicing/app.css');self.assertContains(page,'Back to Dashboard')
         self.assertNotContains(page,'BRAVO SECRET')
         data=self.client.get('/billing/api/state/').json()
         self.assertIn(self.customer.pk,[c['id'] for c in data['customers']])

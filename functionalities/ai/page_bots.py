@@ -66,7 +66,8 @@ def page_context(user, path):
         match = resolve(parsed.path)
     except Resolver404:
         raise ValueError('This application page does not exist.')
-    if parsed.path.startswith(('/api/', '/accounts/', '/admin/')):
+    safe_account = match.app_name == 'accounts' and match.url_name in ('profile', 'company_users', 'user_tool_access', 'company_plan_access', 'company_integrations', 'platform_users', 'platform_companies')
+    if parsed.path.startswith(('/api/', '/admin/')) or (parsed.path.startswith('/accounts/') and not safe_account):
         raise ValueError('Choose a business workspace page.')
     page = match.app_name or 'general'
     if page == 'academy' and 'funding' in (match.url_name or ''):
@@ -83,7 +84,7 @@ def configuration(user, page):
 
 
 def require_bot(user, page, path):
-    if not can_access_app(user, 'ai'):
+    if not can_access_app(user, 'bot'):
         raise PermissionDenied('AI access is required to use SME Bot.')
     if page_context(user, path) != page:
         raise ValueError('The conversation belongs to another workspace.')
@@ -181,7 +182,7 @@ def record(source_id, title, data, module=None, **extra):
 
 def evidence(user, bot, page, query):
     capabilities = set(bot.capabilities)
-    records, modules = [], {'ai'}
+    records, modules = [], {'bot'}
     if page not in ('general', 'funding'):
         modules.add(page)
     profile = company_profile(user) if 'profile' in capabilities else {}
@@ -252,12 +253,22 @@ def evidence(user, bot, page, query):
                 url=opportunity.application_url or opportunity.source_url, kind='funding_directory', locator='Stored public funding directory')
             item['score'] = round(score, 4)
             records.append(item)
+    if page == 'academy' and 'profile' in capabilities:
+        from apps.academy.models import DiagnosticSubmission
+        submission = DiagnosticSubmission.objects.filter(company_id=user.company_id, user=user).order_by('-created_at').first()
+        if submission:
+            records.append(record('B:diagnostic', 'Your saved business diagnostic answers', {
+                'answers': submission.answers, 'category_scores': submission.category_scores,
+                'total_score': submission.total_score, 'recommendations': submission.recommendations,
+                'saved_at': submission.created_at}, 'academy'))
     ranked = sorted(zip(bm25(query + ' ' + page, [r['text'] for r in records]), records),
                     key=lambda item: item[0], reverse=True)
     selected = [dict(item, score=round(score, 4)) for score, item in ranked if score > 0][:bot.retrieval_limit]
     # Always give the funding assistant both the profile and its ranked opportunities.
     if page == 'funding':
         selected = [r for r in records if r['id'] == 'B:profile'] + [r for r in records if r['kind'] == 'funding_directory'] + selected[:2]
+    if page == 'academy':
+        selected = [r for r in records if r['id'] == 'B:diagnostic'] + selected
     if 'knowledge' in capabilities:
         chunks = KnowledgeChunk.objects.filter(company_id=user.company_id, source__company_id=user.company_id,
             source__status='verified', source__rights_confirmed=True).exclude(source__kind='website')
@@ -284,7 +295,7 @@ def execute(user, payload):
     if blocked:
         category, answer = blocked
         return {'page': payload['page'], 'answer': answer, 'provider': 'scope_guard', 'guard': category,
-            'sources': [], 'access_modules': ['ai'], 'follow_ups': ['What can you help with in this workspace?'],
+            'sources': [], 'access_modules': ['bot'], 'follow_ups': ['What can you help with in this workspace?'],
             'policy_digest': policy_digest(bot), 'retrieved_at': timezone.now().isoformat()}
     message = BotMessage.objects.select_related('conversation').get(company_id=user.company_id,
         conversation_id=payload['conversation_id'], job__requested_by=user, job__request_key=payload['request_key'])
@@ -300,6 +311,10 @@ def execute(user, payload):
             'sources': sources, 'provider': 'retrieved_records', 'answer': '', 'follow_ups': [],
             'retrieved_at': timezone.now().isoformat()}
     meaningful = [s for s in sources if s['kind'] == 'funding_directory'] if payload['page'] == 'funding' else sources
+    conversational = conversational_reply(payload['question'])
+    if conversational:
+        base.update(answer=conversational, provider='conversation', sources=[], follow_ups=['What business challenge are you working on?'])
+        return base
     if not meaningful:
         base['answer'] = ('I could not find supporting records for that question. Add relevant business records or ask your administrator to upload and verify knowledge sources.')
         if payload['page'] == 'funding':
@@ -343,3 +358,15 @@ def execute(user, payload):
     else:
         base['follow_ups'] = ['Explain the supporting records.', 'What information is missing?', 'What should we do next?']
     return base
+
+
+def conversational_reply(question):
+    import re
+    text = re.sub(r'[^a-z ]', '', question.casefold()).strip()
+    if text in ('hi', 'hello', 'hey', 'good morning', 'good afternoon'):
+        return 'Hello! I can help you work through a business challenge, explain your diagnostic, or discuss records you can access. What would you like to work on?'
+    if text in ('thanks', 'thank you', 'thank you very much'):
+        return "You are welcome. What would you like to work on next?"
+    if text in ('how are you', 'how are you doing'):
+        return 'I am ready to help. How is your business doing today?'
+    return None

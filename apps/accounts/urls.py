@@ -7,6 +7,7 @@ app_name = 'accounts'
 from apps.academy import matching_views
 
 urlpatterns = [
+    path('platform-companies/<int:pk>/tools/', tool_access_views.company_plan_access, name='company_plan_access'),
     path('select-company/', company_login.select_company, name='select_company'),
     path('mentors/invitations/<uuid:token>/', matching_views.invitation_response, name='mentor_invitation_response'),
     path('mentors/approaches/<str:token>/', matching_views.approach_response, name='mentor_approach_response'),

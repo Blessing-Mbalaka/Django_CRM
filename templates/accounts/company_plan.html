@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Company tools and courses{% endblock %}
+{% block content %}<h1>{{ target_company.name }}: tools and courses</h1><p>Set the maximum access the company administrator may grant to staff. Locked tools are unavailable to every company member. Existing companies keep their current access until you change it.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-uj" type="submit">Save company access</button></form>{% endblock %}

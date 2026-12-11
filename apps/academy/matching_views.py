@@ -50,7 +50,7 @@ def mentor_shell(request):
         ])
     else:
         items.append({'label': 'SME matching profile', 'url': reverse('academy:sme_matching_profile'), 'svg_path': icon})
-    return {'use_crm_shell': True, 'tool_sidebar_title': 'Mentorship', 'tool_navigation': [{'key': 'mentorship', 'label': 'Mentorship', 'items': items}]}
+    return {'use_crm_shell': True, 'tool_sidebar_title': 'SME Academy'}
 
 
 @login_required

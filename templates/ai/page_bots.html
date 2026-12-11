@@ -3,7 +3,7 @@
 {% block extra_css %}<link rel="stylesheet" href="{% static 'sme/ai/studio.css' %}">{% endblock %}
 {% block content %}
 <div id="page-bot-editor" class="agent-studio">
-  <header class="studio-hero"><div><span class="studio-eyebrow">YOUR WORKSPACE COMPANIONS</span><h1><img src="{% static 'sme/ai/sme-bot.svg' %}" width="55" height="55" alt=""> Page SME Bots</h1><p>Configure the floating assistants for your company. Existing agents and workflows remain available.</p></div><a href="{% url 'ai:studio' %}" class="btn btn-light">Agent Studio</a></header>
+  <header class="studio-hero"><div><span class="studio-eyebrow">YOUR WORKSPACE COMPANIONS</span><h1><img src="{% static 'sme/ai/sme-bot.svg' %}" width="55" height="55" alt=""> Page SME Bots</h1><p>Configure the floating assistants for your company. Existing agents and workflows remain available.</p></div><a href="{% url 'academy:index' %}" class="btn btn-light">Back to Academy</a></header>
   <div id="page-bot-editor-status" class="alert alert-info" role="status">Loading settings…</div>
   <div class="studio-grid"><section class="studio-card"><h2>Assistant settings</h2><form id="page-bot-editor-form">{% csrf_token %}
     <label for="pb-page">Workspace</label><select id="pb-page" class="form-select mb-3"></select>

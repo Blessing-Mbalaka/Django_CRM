@@ -24,7 +24,6 @@ class NavigationRegistryTests(TestCase):
                 ("CRM", "/clients/"),
                 ("Documents", "/documents/"),
                 ("SME Bot & Agent Studio", "/ai/studio/"),
-                ("Find SMEs", "/find-smes/"),
             ],
         )
         self.assertTrue(all(item["description"] and item["svg_path"] for item in tools))
@@ -37,7 +36,7 @@ class NavigationRegistryTests(TestCase):
         self.assertEqual(
             [(group["label"], [item["label"] for item in group["items"]]) for group in groups],
             [
-                ("Customers & Revenue", ["Customers", "Find SMEs", "Engagements", "Sales Orders"]),
+                ("Customers & Revenue", ["Customers", "Networking", "Engagements", "Sales Orders"]),
                 ("Finance", ["Expense Tracking", "Financial Overview", "Accounting", "Business Activity"]),
                 ("Operations", ["Products & Services", "Purchasing"]),
                 ("Insights", ["Reports & Analytics", "Alerts", "Communication Health", "AI Insights", "SME Bot & Agent Studio"]),

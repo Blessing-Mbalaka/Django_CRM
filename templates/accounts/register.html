@@ -11,7 +11,7 @@
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{{ field.errors }}</div>{% endfor %}
-    {% include 'academy/_location_picker.html' %}
+
     <button class="btn-uj w-100" type="submit">{% if mentor_registration %}Submit application{% else %}Create company{% endif %}</button>
   </form>
   <p class="text-center mt-3"><a href="{% if mentor_registration or mentor_login %}{% url 'accounts:mentor_login' %}{% else %}{% url 'accounts:login' %}{% endif %}">Already registered? Sign in</a></p>

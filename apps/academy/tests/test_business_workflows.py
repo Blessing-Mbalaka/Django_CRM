@@ -24,8 +24,11 @@ class BusinessParticipationTests(TestCase):
         with company_context(cls.m):
             cls.mentor_user = verified_user(User.objects,username='mentor', password='Workflow-account-791!')
             cls.unassigned = verified_user(User.objects,username='unassigned', password='Workflow-account-791!')
-        cls.mentor = MentorProfile.objects.create(user=cls.mentor_user, expertise='Cash flow', is_active=True, is_approved=True)
-        cls.event = AcademyEvent.objects.create(slug='workflow-event', title='Workshop', starts_at=timezone.now()+timedelta(days=8), capacity=1, is_published=True)
+        cls.mentor_user.first_name = 'Test'
+        cls.mentor_user.last_name = 'Mentor'
+        cls.mentor_user.save()
+        cls.mentor = MentorProfile.objects.create(user=cls.mentor_user, expertise='Cash flow', biography='Business mentor', location='Centurion', technical_expertise='Finance', experience='SME mentoring', years_of_experience=5, industry_sector='Services', is_active=True, is_approved=True)
+        cls.event = AcademyEvent.objects.create(company=cls.a, slug='workflow-event', title='Workshop', starts_at=timezone.now()+timedelta(days=8), capacity=1, is_published=True)
         cls.category = ForumCategory.objects.create(name='Workflow operations', slug='workflow-operations')
 
     def as_user(self, user):
@@ -136,18 +139,20 @@ class BusinessParticipationTests(TestCase):
             'mentor':self.mentor.pk,'topic':'Rebook my cancelled slot','requested_for':booking.requested_for.isoformat()})
         self.assertEqual(response.status_code, 201, response.content)
 
-    def test_event_capacity_is_global_idempotent_and_cancellation_releases_place(self):
+    def test_event_capacity_is_company_scoped_idempotent_and_cancellation_releases_place(self):
         path = f'/api/v1/academy/events/{self.event.slug}/register/'
-        a, b = self.as_user(self.owner), self.as_user(self.other)
-        self.assertEqual(self.post(a, path).status_code, 201)
-        self.assertEqual(self.post(a, path).status_code, 200)
-        self.assertEqual(self.post(b, path).status_code, 400)
+        owner, colleague, outsider = (self.as_user(user) for user in (self.owner, self.colleague, self.other))
+        self.assertEqual(self.post(owner, path).status_code, 201)
+        self.assertEqual(self.post(owner, path).status_code, 200)
+        self.assertEqual(self.post(colleague, path).status_code, 400)
+        self.assertEqual(self.post(outsider, path).status_code, 404)
+        self.assertEqual(outsider.get('/api/v1/academy/events/').json()['results'], [])
         self.assertEqual(EventRegistration.all_companies.count(), 1)
-        self.assertTrue(a.get('/api/v1/academy/events/').json()['results'][0]['is_registered'])
-        self.assertFalse(b.get('/api/v1/academy/events/').json()['results'][0]['is_registered'])
-        self.assertEqual(self.post(a, path.replace('/register/', '/unregister/')).status_code, 204)
-        self.assertEqual(self.post(b, path).status_code, 201)
-        self.assertEqual(EventRegistration.all_companies.get().company_id, self.b.pk)
+        self.assertTrue(owner.get('/api/v1/academy/events/').json()['results'][0]['is_registered'])
+        self.assertFalse(colleague.get('/api/v1/academy/events/').json()['results'][0]['is_registered'])
+        self.assertEqual(self.post(owner, path.replace('/register/', '/unregister/')).status_code, 204)
+        self.assertEqual(self.post(colleague, path).status_code, 201)
+        self.assertEqual(EventRegistration.all_companies.get().company_id, self.a.pk)
 
     def test_past_unpublished_and_zero_capacity_events_are_not_registerable(self):
         client = self.as_user(self.owner)

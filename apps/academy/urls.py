@@ -1,11 +1,13 @@
 from django.urls import path
 
-from . import views, calendar_views, matching_views, funding_views
+from . import readiness_views, views, calendar_views, matching_views, funding_views
 
 
 app_name = 'academy'
 
 urlpatterns = [
+    path('bot-settings/', views.bot_settings, name='bot_settings'),
+    path('administration/ai-readiness/', readiness_views.ai_readiness, name='ai_readiness'),
     path('funding/', funding_views.funding_directory, name='funding_directory'),
     path('funding/csv-template/', funding_views.funding_csv_template, name='funding_csv_template'),
     path('funding/<int:pk>/', funding_views.funding_detail, name='funding_detail'),

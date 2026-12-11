@@ -1,3 +1,4 @@
+from django.core.validators import FileExtensionValidator
 from apps.companies.models import CompanyOwnedModel
 import uuid
 from .matching_models import MentorApproach, MentorInvitation, MentorMatchingWeights
@@ -115,6 +116,7 @@ class CourseModule(models.Model):
     prompt = models.TextField(blank=True)
     video_url = models.URLField(blank=True)
     resource_url = models.URLField(blank=True)
+    resource_file = models.FileField(upload_to='academy/modules/', blank=True, null=True, validators=[FileExtensionValidator(['pdf'])])
     quiz_options = models.JSONField(default=list, blank=True)
     correct_option = models.PositiveSmallIntegerField(null=True, blank=True)
     position = models.PositiveIntegerField(default=0)

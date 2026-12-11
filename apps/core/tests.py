@@ -31,7 +31,7 @@ class CEOApplicationSmokeTests(TestCase):
             '/staff/', '/departments/', '/clients/', '/engagements/', '/finance/',
             '/alerts/', '/analytics/', '/communication/', '/documents/', '/tasks/',
             '/billing/', '/expenses/', '/products/', '/inventory/', '/purchasing/',
-            '/sales/', '/accounting/',
+            '/sales/', '/accounting/', '/find-smes/',
             '/payroll/',
         ]:
             with self.subTest(path=path):
@@ -39,22 +39,22 @@ class CEOApplicationSmokeTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 if path in ('/tasks/', '/inventory/'):
                     self.assertContains(response, 'id="sidebar"')
-                    self.assertContains(response, 'href="/academy/#tools"')
+                    self.assertContains(response, 'href="/academy/#dashboard"')
                     self.assertNotContains(response, 'class="sme-branded-app"')
                 elif path == '/billing/':
                     self.assertContains(response, 'class="shell"')
                     self.assertContains(response, 'class="side"')
                     self.assertContains(response, 'sme/invoicing/app.css')
-                    self.assertContains(response, 'href="/academy/#tools"')
+                    self.assertContains(response, 'href="/academy/#dashboard"')
                 elif path == '/documents/':
                     self.assertNotContains(response, 'id="crmSidebar"')
-                    self.assertContains(response, 'Back to Business Tools')
-                    self.assertContains(response, 'href="/academy/#tools"')
+                    self.assertContains(response, 'Back to Dashboard')
+                    self.assertContains(response, 'href="/academy/#dashboard"')
                     self.assertContains(response, 'class="sme-branded-app"')
                 else:
                     self.assertContains(response, 'id="crmSidebar"')
-                    self.assertContains(response, 'Back to Business Tools')
-                    self.assertContains(response, 'href="/academy/#tools"')
+                    self.assertContains(response, 'Back to Dashboard')
+                    self.assertContains(response, 'href="/academy/#dashboard"')
                     self.assertContains(response, 'class="sme-branded-app crm-shell-enabled"')
                     self.assertContains(response, '/static/css/sme_brand.css')
 
@@ -80,12 +80,12 @@ class CEOApplicationSmokeTests(TestCase):
             with self.subTest(path=path):
                 self.assertContains(response, path)
         self.assertContains(response, 'id="sidebar"')
-        self.assertNotContains(response, 'Back to Business Tools')
+        self.assertNotContains(response, 'Back to Dashboard')
         self.assertContains(response, 'id="academy-tools-data"')
         self.assertContains(response, 'data-route="tools"')
         self.assertContains(response, 'data-route="diagnostics"')
         self.assertContains(response, 'Business Diagnostic')
-        self.assertEqual(len(response.context['academy_tools']), 8)
+        self.assertEqual(len(response.context['academy_tools']), 7)
 
         crm = self.client.get('/clients/')
         for path in ('/engagements/', '/sales/', '/expenses/', '/finance/', '/accounting/', '/products/', '/purchasing/', '/analytics/', '/alerts/', '/communication/', '/ai/', '/staff/', '/departments/'):
@@ -102,7 +102,7 @@ class CEOApplicationSmokeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Marketing &amp; Advertising')
         self.assertNotContains(response, 'Coming soon')
-        self.assertContains(response, 'href="/academy/#tools"')
+        self.assertContains(response, 'href="/academy/#dashboard"')
         self.assertContains(response, 'id="sidebar"')
         self.assertContains(response, 'id="marketing-config"')
 
@@ -124,13 +124,13 @@ class CRMShellNavigationTests(TestCase):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(response, 'id="crmSidebar"')
-                self.assertContains(response, 'href="/academy/#tools"')
+                self.assertContains(response, 'href="/academy/#dashboard"')
                 self.assertContains(response, 'method="post" action="/accounts/logout/"')
                 self.assertContains(response, f'<span>{active_label}</span>')
                 self.assertContains(response, 'aria-current="page"')
 
-    def test_standalone_and_account_pages_do_not_render_crm_sidebar(self):
-        for path in ('/billing/', '/documents/', '/accounts/profile/'):
+    def test_standalone_pages_do_not_render_crm_sidebar(self):
+        for path in ('/billing/', '/documents/'):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)

@@ -90,20 +90,22 @@ def register_view(request, mentor=False):
                 record_registration(request)
                 from uuid import uuid4
                 code=('mentor-' if mentor else 'company-')+uuid4().hex
-                practice=form.cleaned_data.get('company_name') or 'Mentor practice'
-                company_data = {field: form.cleaned_data.get(field) for field in SME_FIELDS} if not mentor else {}
+                practice=('Mentor practice' if mentor else 'New company')
+                company_data = {}
                 company = Company.objects.create(name=practice,slug=code,email=form.cleaned_data['email'],**company_data)
                 with company_context(company):
                     owner = form.save(commit=False)
-                    owner.username = ('mentor-' if mentor else 'owner-') + uuid4().hex
+                    owner.first_name = initial.get('first_name', '')
+                    owner.last_name = initial.get('last_name', '')
+                    owner.profile_completion_required = True
                     owner.company = company
                     owner.role = User.Role.STAFF if mentor else User.Role.ADMIN
                     owner.save()
                     if mentor:
                         from apps.academy.models import MentorProfile
-                        profile_data = {field: form.cleaned_data.get(field) for field in MENTOR_FIELDS}
+                        profile_data = {field: value for field, value in (invitation.profile_data.items() if invitation else []) if field in MENTOR_FIELDS}
                         profile_data['mentor_type'] = profile_data.get('mentor_type') or 'industry'
-                        profile = MentorProfile.objects.create(user=owner, expertise=form.cleaned_data['expertise'], biography=form.cleaned_data['biography'], industries=form.cleaned_data['industries'], **profile_data)
+                        profile = MentorProfile.objects.create(user=owner, expertise=initial.get('expertise', ''), biography=initial.get('biography', ''), industries=initial.get('industries', ''), **profile_data)
                         if invitation:
                             from apps.academy.models import MentorInvitation
                             from django.utils import timezone
@@ -207,23 +209,40 @@ def logout_view(request):
 @login_required
 def profile_view(request):
     form = ProfileUpdateForm(
-        request.POST or None,
+        request.POST if request.method == 'POST' else None,
         request.FILES or None,
         instance=request.user,
     )
-    if request.method == 'POST' and form.is_valid():
-        user = form.save()
-        if not user.has_verified_access:
-            from .verification import request_verification, verification_origin
-            request_verification(user,origin=verification_origin(request))
-            pending_id=user.pk
-            logout(request)
-            request.session['verification_user_id']=pending_id
-            return redirect('accounts:verification_required')
-        messages.success(request, 'Profile updated successfully.')
-        return redirect('accounts:profile')
+    from .forms import CompanyCompletionForm, MentorCompletionForm
+    mentor_profile = getattr(request.user, 'mentor_profile', None)
+    detail_form = None
+    if mentor_profile:
+        detail_form = MentorCompletionForm(request.POST if request.method == 'POST' else None, instance=mentor_profile)
+    elif request.user.role in ('admin', 'dean'):
+        detail_form = CompanyCompletionForm(request.POST if request.method == 'POST' else None, instance=request.company)
+    if request.method == 'POST':
+        valid = form.is_valid()
+        if detail_form is not None:
+            valid = detail_form.is_valid() and valid
+        if valid:
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.profile_completion_required = False
+                user.save()
+                if detail_form is not None:
+                    detail_form.save()
+            if not user.has_verified_access:
+                from .verification import request_verification, verification_origin
+                request_verification(user,origin=verification_origin(request))
+                pending_id=user.pk
+                logout(request)
+                request.session['verification_user_id']=pending_id
+                return redirect('accounts:verification_required')
+            messages.success(request, 'Profile completed successfully.')
+            return redirect('academy:index')
+    return render(request, 'accounts/profile.html', {'form': form, 'detail_form': detail_form,
+        'completion_required': request.user.profile_completion_required})
 
-    return render(request, 'accounts/profile.html', {'form': form})
 
 
 @login_required

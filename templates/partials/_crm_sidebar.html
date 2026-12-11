@@ -21,9 +21,9 @@
     {% endfor %}
     {% endwith %}
   </nav>
-  <a class="crm-workspace-link" href="{% url 'academy:index' %}#tools" aria-label="Back to Business Tools" title="Back to Business Tools">
-    <svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
-    <span>Business Tools</span>
+  <a class="crm-workspace-link" href="{% url 'academy:index' %}#dashboard" aria-label="Back to Dashboard" title="Back to Dashboard">
+    <svg class="crm-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    <span>Back to Dashboard</span>
   </a>
   <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
     <button class="crm-signout" type="submit" title="Sign out">

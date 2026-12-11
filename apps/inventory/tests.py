@@ -160,7 +160,7 @@ class InventoryWorkspaceTemplateTests(TestCase):
         self.assertContains(response, 'Inventory Management')
         for route in ('dashboard', 'products', 'categories', 'in', 'out', 'suppliers', 'history', 'low', 'reports', 'settings'):
             self.assertContains(response, f'data-route="{route}"')
-        self.assertContains(response, '/academy/#tools')
+        self.assertContains(response, '/academy/#dashboard')
         self.assertContains(response, '<dialog id="modal"', html=False)
         self.assertContains(response, 'inventoryWorkspaceConfig')
         self.assertNotContains(response, 'navbar navbar-expand')

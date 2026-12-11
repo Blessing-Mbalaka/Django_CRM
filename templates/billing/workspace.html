@@ -57,7 +57,7 @@
 <i>⚙</i>
 <span>Settings</span>
 </button>
-<a class="suite-return" href="/academy/#tools">← Back to Business Tools</a><form class="sidebar-logout" action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" aria-label="Log out"><i aria-hidden="true">&#8618;</i><span>Log out</span></button></form>
+<a class="suite-return" href="{% url 'academy:index' %}#dashboard" aria-label="Back to Dashboard" title="Back to Dashboard">← Back to Dashboard</a><form class="sidebar-logout" action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button type="submit" aria-label="Log out"><i aria-hidden="true">&#8618;</i><span>Log out</span></button></form>
 </nav>
 <div class="side-foot">
 <b>BUSINESS SNAPSHOT</b>
@@ -502,5 +502,6 @@
 </div>
 {{ initial_state|json_script:"initial-state" }}
 <form hidden id="csrfForm">{% csrf_token %}</form>
-<script src="{% static 'sme/invoicing/app.js' %}" defer></script></body>
+<script src="{% static 'sme/invoicing/app.js' %}" defer></script>{% if show_page_bot %}{% include 'ai/_page_bot.html' %}{% endif %}
+</body>
 </html>

@@ -81,6 +81,10 @@
   box-shadow: 0 8px 20px rgba(15, 55, 39, 0.28);
 }
 
+@media (max-width: 767px) {
+  .sme-branded-app .dashboard-return-btn span { display: none; }
+}
+
 .sme-branded-app .topbar-user,
 .sme-branded-app .topbar .btn-link {
   color: #0f3727;

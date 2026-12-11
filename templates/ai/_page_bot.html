@@ -6,13 +6,13 @@
   </button>
   <section id="sme-bot-panel" role="dialog" aria-label="SME Bot conversation" hidden>
     <header><img src="{% static 'sme/ai/sme-bot.svg' %}" width="40" height="40" alt=""><div><strong id="sme-bot-name">SME Bot</strong><small id="sme-bot-page">Your business companion</small></div><button id="sme-bot-close" type="button" aria-label="Minimise SME Bot">×</button></header>
-    <nav aria-label="Conversation controls"><button id="sme-bot-new" type="button">New chat</button><select id="sme-bot-history" aria-label="Saved conversations"><option value="">Saved chats</option></select><a id="sme-bot-config" href="{% url 'ai:studio-section' section='page-bots' %}" hidden>Settings</a></nav>
+    <nav aria-label="Conversation controls"><button id="sme-bot-new" type="button">New chat</button><select id="sme-bot-history" aria-label="Saved conversations"><option value="">Saved chats</option></select><a id="sme-bot-config" href="{% url 'academy:bot_settings' %}" hidden>Settings</a></nav>
     <p id="sme-bot-greeting" class="sme-bot-greeting"></p>
     <div id="sme-bot-messages" role="log" aria-label="Conversation history" aria-live="polite"></div>
     <div id="sme-bot-followups" class="sme-bot-followups"></div>
     <p id="sme-bot-status" role="status"></p>
     <form id="sme-bot-form" data-page-bot-chat>{% csrf_token %}<label for="sme-bot-question" class="visually-hidden">Ask about your business</label><textarea id="sme-bot-question" rows="2" maxlength="2000" required placeholder="Ask about this workspace…"></textarea><button id="sme-bot-send" type="submit" aria-label="Send question">↑</button></form>
-    <footer>Answers use your company records and approved knowledge. <a href="{% url 'ai:studio-section' section='business' %}">Company profile</a></footer>
+    <footer>Answers use your company records and approved knowledge. <a href="{% url 'accounts:profile' %}">Company profile</a></footer>
   </section>
 </aside>
 <script src="{% static 'sme/ai/page-bot.js' %}" defer></script>

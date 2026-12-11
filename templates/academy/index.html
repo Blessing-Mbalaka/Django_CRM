@@ -466,7 +466,9 @@
           <button type="button" data-route="diagnostics"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h4"/></svg><span>Business Diagnostic</span></button>
           <button type="button" data-route="resources"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM4 9h16M10 9v12"/></svg><span>Templates &amp; Resources</span></button>
           <button type="button" data-route="tools"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Business Tools</span></button>
+          {% for item in networking_navigation %}<button type="button" data-href="{{ item.url }}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ item.svg_path }}"/></svg><span>{{ item.label }}</span></button>{% endfor %}
 {% if not can_manage_academy %}          <button type="button" data-href="{% url 'academy:mentor_matching' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 6h5v8h-3l-2 3z"/></svg><span>Mentorship</span></button>{% endif %}
+          {% for item in platform_navigation %}<button type="button" data-href="{{ item.url }}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ item.svg_path }}"/></svg><span>{{ item.label }}</span></button>{% endfor %}
           {% if request.user.is_superuser or request.user.role == 'admin' or request.user.role == 'dean' %}<button type="button" data-href="{% url 'accounts:company_users' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M2 21v-4a6 4 0 0 1 12 0v4M17 8h5M19.5 5.5v5"/></svg><span>Manage team accounts</span></button>{% endif %}
           <button type="button" data-route="community"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 8h10M7 12h7"/></svg><span>Community</span></button>
           <button type="button" data-href="{% url 'academy:funding_directory' %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5H3zM5 10v8M12 10v8M19 10v8M3 21h18"/></svg><span>Funding</span></button>
@@ -676,7 +678,7 @@ window.Academy = (() => {
   }
 
   function normalizeResource(r) {
-    const file = val(r,'file','download_url','file_url','attachment','url');
+    const file = r.download_url || r.resource_file || r.external_url || val(r,'file','file_url','attachment','url');
     return {
       id: String(val(r,'slug','id','pk','uuid') ?? ''),
       name: String(val(r,'name','title') ?? 'Resource'),
@@ -911,7 +913,7 @@ window.Academy = (() => {
     return title('Courses', 'Find practical skills for your next business step.') + `<div class="panel"><div class="filters"><input id="courseSearch" type="search" value="${esc(S.query)}" placeholder="Search courses..." aria-label="Search courses"><label>Learning Path<select data-filter="path"><option value="All">All</option>${A.paths.map(p => `<option value="${p.id}" ${S.filters.path === p.id ? 'selected' : ''}>${p.title}</option>`).join('')}</select></label>${filters.map(([key, label, values]) => `<label>${label}<select data-filter="${key}">${U.options(values, S.filters[key])}</select></label>`).join('')}</div></div><div id="courseResults">${courseResults()}</div>`;
   }
   function learning() {
-    const started = A.courses.filter(c => A.progress(c.id) > 0);
+    const started = A.courses.filter(c => S.enrollments[c.id]);
     return title('My Learning', 'Continue a course, finish a practical task, or review what you have learnt.') + grid(started.filter(c => A.progress(c.id) < 100)) + panel('Completed Courses', `<div class="completed-list">${started.filter(c => A.progress(c.id) === 100).map(c => `<div><span>${esc(c.title)}</span>${btn('Review', 'course', c.id)}</div>`).join('')}</div>`) + panel('Recent Activity', `<ul class="activity-list">${S.activity.slice(0, 12).map(text => `<li>${esc(text)}</li>`).join('')}</ul>`);
   }
   function course() {
@@ -921,6 +923,7 @@ window.Academy = (() => {
     const response = S.responses[c.id]?.[module.id] || '', quiz = S.quizzes[c.id]?.[module.id];
     let content = module.body ? `<p style="white-space:pre-wrap">${esc(module.body)}</p>` : '';
     if (module.type === 'video' && module.video_embed_url) content = `<iframe title="${esc(module.title)}" src="${esc(module.video_embed_url)}" style="width:100%;aspect-ratio:16/9;border:0" allowfullscreen></iframe>` + content;
+    if (module.pdf_url) content += `<iframe title="${esc(module.title)} PDF" src="${esc(module.pdf_url)}" style="width:100%;height:560px;border:0"></iframe><p><a href="${esc(module.pdf_url)}" target="_blank" rel="noopener">Open PDF</a></p>`;
     if (module.type === 'quiz') {
       content += `<form data-form="quiz" data-id="${esc(c.id)}"><fieldset class="quiz-options"><legend>${esc(module.prompt || 'Choose an answer')}</legend>${module.quiz_options.map((option,i) => `<label><input type="radio" name="answer" value="${i}" ${quiz?.selected === i ? 'checked' : ''} required>${esc(option)}</label>`).join('')}</fieldset><button class="btn" type="submit">Submit Answer</button></form>${quiz ? `<p class="notice" role="status">${quiz.correct ? 'Correct — your result has been saved.' : 'Your attempt has been saved. Review the lesson and try again.'}</p>` : ''}`;
     } else if (['activity','practical','reflection'].includes(module.type)) {
@@ -934,7 +937,7 @@ window.Academy = (() => {
   function diagnosticResults() {
     const saved = S.diagnosticSaved, result = saved?.assessment_snapshot;
     if (!result) return panel('No saved assessment yet', '<p>Complete the diagnostic to save a company-specific snapshot.</p>');
-    return title('Your business capability snapshot', result.notice) + panel(esc(result.stage), `<p>Self-reported score: <strong>${esc(result.total_score)} / 100</strong> · Evidence coverage: ${result.known_answers} of ${result.total_questions} questions. Saved ${esc(new Date(saved.created_at).toLocaleString('en-ZA'))}.</p>${Object.entries(result.category_scores).map(([key,value]) => `<div class="diagnostic-score"><div class="progress-label"><span>${esc(A.businessDiagnostic.questions.find(q => q.category === key)?.category_label || key)}</span><strong>${value === null ? 'Not assessed' : esc(value) + '%'}</strong></div>${U.progress(value || 0)}<small>${result.coverage_by_category[key]}% of questions assessed in this area</small></div>`).join('')}<p class="notice">Saved for your company. Bot integration is reserved for phase 2; no AI model was called.</p><p class="muted">${esc(result.method)}</p>`, btn('Take a new assessment', 'diagnostic-review'));
+    return title('Your business capability snapshot', result.notice) + panel(esc(result.stage), `<p>Self-reported score: <strong>${esc(result.total_score)} / 100</strong> · Evidence coverage: ${result.known_answers} of ${result.total_questions} questions. Saved ${esc(new Date(saved.created_at).toLocaleString('en-ZA'))}.</p>${Object.entries(result.category_scores).map(([key,value]) => `<div class="diagnostic-score"><div class="progress-label"><span>${esc(A.businessDiagnostic.questions.find(q => q.category === key)?.category_label || key)}</span><strong>${value === null ? 'Not assessed' : esc(value) + '%'}</strong></div>${U.progress(value || 0)}<small>${result.coverage_by_category[key]}% of questions assessed in this area</small></div>`).join('')}<p class="notice">Saved for your company. Ask the SME bot to explain your saved diagnostic answers and next steps.</p><p class="muted">${esc(result.method)}</p>`, btn('Take a new assessment', 'diagnostic-review'));
   }
   function diagnostic() {
     if (S.diagnosticFinished) return diagnosticResults();
@@ -944,12 +947,12 @@ window.Academy = (() => {
   }
   function resources() {
     const items = A.resources.filter(r => S.resourceCategory === 'All' || r.category === S.resourceCategory);
-    return title('Templates & Resources', 'Simple worksheets to turn learning into action.') + `<div class="filters"><select id="resourceCategory" aria-label="Resource category">${U.options(['All', ...new Set(A.resources.map(r => r.category))], S.resourceCategory)}</select></div><div class="knowledge-grid">${items.map(r => `<article class="panel knowledge-card">${U.icon('resources')}<h2>${r.name}</h2><p>${r.category}</p><span class="badge">${r.type} · Sample template</span><div class="card-actions">${btn('View', 'resource', r.id)}${btn('Download', 'download', r.id)}</div></article>`).join('')}</div>`;
+    return title('Templates & Resources', 'Simple worksheets to turn learning into action.') + `<div class="filters"><select id="resourceCategory" aria-label="Resource category">${U.options(['All', ...new Set(A.resources.map(r => r.category))], S.resourceCategory)}</select></div><div class="knowledge-grid">${items.map(r => `<article class="panel knowledge-card">${U.icon('resources')}<h2>${r.name}</h2><p>${r.category}</p><span class="badge">${r.type}</span><div class="card-actions">${btn('View', 'resource', r.id)}${btn('Download', 'download', r.id)}</div></article>`).join('')}</div>`;
   }
   function tools() {
-    const items = (A.tools || []).map(t => [t.label, t.description || '', t.coming_soon ? '' : t.url]);
-    return title('Business Tools', 'Apply what you learn in the rest of your SME workspace.') + `<div class="knowledge-grid">${items.map(([name, description, href]) => `<article class="panel knowledge-card">${U.icon('tools')}<h2>${esc(name)}</h2><p>${esc(description)}</p><div class="card-actions">${href ? `<a class="btn secondary small" href="${href}">Open Tool ↗</a>` : '<span class="badge">Coming soon</span>'}</div></article>`).join('')}</div>`;
+    return title('Business Tools', 'Apply what you learn in your SME workspace.') + `<div class="knowledge-grid">${(A.tools || []).map(t => `<article class="panel knowledge-card" ${t.locked ? 'style="background:#eee;color:#666"' : ''} title="${esc(t.lock_reason || t.description || '')}">${U.icon('tools')}<h2>${esc(t.label)} ${t.locked ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="#c62828" role="img" aria-label="Locked"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v13H4V10h2zm3 0h6V7a3 3 0 0 0-6 0v3z"/></svg>' : ''}</h2><p>${esc(t.description || '')}</p><div class="card-actions">${t.locked ? `<span tabindex="0" aria-disabled="true" title="${esc(t.lock_reason)}">${esc(t.lock_reason)}</span>` : t.coming_soon ? '<span>Coming soon</span>' : `<a class="btn secondary small" href="${esc(t.url)}">Open Tool</a>`}</div></article>`).join('')}</div>`;
   }
+
   function mentorship() {
     const sessions = S.sessions.map(s => `<article class="panel session-row"><div><strong>${esc(s.name)}</strong><p>${esc(s.learner)} · ${s.requestedFor ? new Date(s.requestedFor).toLocaleString('en-ZA', {timeZone:'Africa/Johannesburg',dateStyle:'medium',timeStyle:'short'}) + (s.endsAt ? '–' + new Date(s.endsAt).toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit'}) : '') + ' SAST' : 'Time to be arranged'}</p><p>${esc(s.topic)}</p><span class="badge">${esc(s.status)}</span></div><div>${s.canRespond ? btn('Accept', 'booking-accept', s.id) + btn('Decline', 'booking-decline', s.id) : ''}${s.isLearner && ['requested','accepted'].includes(s.status) ? btn('Cancel booking', 'booking-cancel', s.id) : ''}</div></article>`).join('');
     const conversations = (A.conversations || []).map(c => panel('Conversation for booking #' + esc(c.booking), c.messages.map(m => `<p><strong>${esc(m.sender_name)}</strong>: ${esc(m.body)}</p>`).join('') + (S.sessions.some(b => b.id === String(c.booking) && b.status === 'accepted') ? U.form('message', U.area('body', 'Message'), 'Send message', c.id) : '<p>This conversation is closed.</p>'))).join('');
@@ -1094,7 +1097,8 @@ window.Academy = (() => {
       if (action === 'diagnostic-review') { S.diagnosticFinished = false; S.diagnosticStep = 0; S.diagnosticAnswers = []; S.diagnosticRequestKey = null; render(); }
       if (action === 'resource') {
         const r = A.resources.find(r => r.id === id);
-        modal(r.name, `<span class="badge">${r.type} · Sample worksheet</span><div class="resource-sheet">${r.fields.map(field => `<div><strong>${field}</strong><span>Add your own business information</span></div>`).join('')}</div>${U.btn('Download (demo)', 'download', id)}<p class="muted">Preview only. No real file is generated.</p>`);
+        const pdf = r.downloadUrl && /\.pdf(?:[?#]|$)/i.test(r.downloadUrl);
+        modal(r.name, r.downloadUrl ? `${pdf ? `<iframe title="${U.esc(r.name)} PDF" src="${U.esc(r.downloadUrl)}" style="width:100%;height:560px;border:0"></iframe>` : ''}<p><a class="btn" href="${U.esc(r.downloadUrl)}" target="_blank" rel="noopener">Open resource</a></p>` : '<p>No file has been attached to this resource.</p>');
       }
       if (action === 'download') {
         const r = A.resources.find(r => String(r.id) === String(id));
@@ -1222,5 +1226,6 @@ window.Academy = (() => {
   <script defer src="{% static 'sme/academy/js/academy-admin-schema.js' %}"></script>
   <script defer src="{% static 'sme/academy/js/academy-admin.js' %}?v=20261207-administration"></script>
   {% endif %}
+{% if show_page_bot %}{% include 'ai/_page_bot.html' %}{% endif %}
 </body>
 </html>

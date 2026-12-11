@@ -43,9 +43,14 @@ def process_one():
             require_company(user, job.company_id)
             from apps.accounts.access_policy import can_manage_tool
             from apps.accounts.access_policy import can_access_app
-            if not (can_access_app(user, 'ai') if job.kind == 'page_bot' else can_manage_tool(user, 'ai')):
+            if not (can_access_app(user, 'bot') if job.kind == 'page_bot' else can_manage_tool(user, 'ai')):
                 raise ValueError('Your AI access has been revoked. Ask your company owner for access.')
-            if job.kind == 'ingest':
+            if job.kind == 'readiness':
+                if not user.is_superuser:
+                    raise ValueError('Platform administrator access is required.')
+                from .readiness import probe_model
+                result = probe_model(job.payload['model'])
+            elif job.kind == 'ingest':
                 from .knowledge import iter_extract, ingest_source
                 source = KnowledgeSource.objects.filter(company_id=job.company_id, pk=job.result.get('source_id')).first()
                 if not source:

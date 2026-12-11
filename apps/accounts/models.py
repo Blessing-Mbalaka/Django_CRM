@@ -1,12 +1,13 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-from apps.companies.models import CompanyOwnedModel
+from apps.companies.models import CompanyOwnedModel, Company
 from .managers import CompanyUserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db.models.functions import Lower
 
 
 class User(CompanyOwnedModel, AbstractUser):
+    profile_completion_required = models.BooleanField(default=False)
     """
     Extended User model with JBS role-based access control.
     Roles determine dashboard view, data visibility, and permissions.
@@ -148,6 +149,15 @@ class EmployeeInvitation(CompanyOwnedModel):
     expires_at = models.DateTimeField()
     accepted_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+
+
+class CompanyToolAccess(models.Model):
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='tool_entitlements')
+    tool = models.CharField(max_length=30)
+    level = models.CharField(max_length=10, choices=[('none', 'No access'), ('view', 'View'), ('manage', 'Manage')])
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['company', 'tool'], name='unique_company_tool_entitlement')]
 
 
 class UserToolAccess(CompanyOwnedModel):

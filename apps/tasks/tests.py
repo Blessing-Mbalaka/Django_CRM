@@ -247,7 +247,7 @@ class TaskWorkspaceTemplateTests(APITestCase):
         for route in ('dashboard', 'projects', 'tasks', 'my', 'calendar', 'team'):
             with self.subTest(route=route):
                 self.assertContains(response, f'data-route="{route}"')
-        self.assertContains(response, 'href="/academy/#tools"')
+        self.assertContains(response, 'href="/academy/#dashboard"')
         self.assertContains(response, 'id="taskWorkspaceConfig"')
         self.assertContains(response, '<dialog id="modal"')
         self.assertContains(response, 'action="/accounts/logout/"')

@@ -41,6 +41,7 @@
       const items = await options(field);
       return `<label>${esc(field.label)}<select name="${field.name}"${required}><option value="">${field.optional ? 'None' : 'Choose'}</option>${items.map(item => `<option value="${esc(item.id)}" ${String(value ?? '') === String(item.id) ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label>`;
     }
+    if (field.type === 'file') return `<label>${esc(field.label)}<input type="file" name="${field.name}" ${field.name === 'resource_file' && currentEntity === 'modules' ? 'accept=".pdf,application/pdf"' : ''}></label>`;
     const shown = field.type === 'datetime-local' && value ? String(value).slice(0,16) : (field.type === 'json' ? JSON.stringify(value || []) : value ?? '');
     return `<label>${esc(field.label)}<input name="${field.name}" type="${field.type === 'json' ? 'text' : field.type}" value="${esc(shown)}"${required}></label>`;
   }
@@ -122,6 +123,29 @@
     if (csv) { csv.hidden = !['funding','events'].includes(entityKey); csv.textContent = entityKey === 'events' ? 'Import events CSV' : 'Import funding CSV'; }
     await loadOnboarding();
   }
+  let readinessTimer;
+  async function refreshReadiness(run = false) {
+    const button = root.querySelector('[data-ai-readiness]');
+    const detail = root.querySelector('[data-ai-readiness-detail]');
+    if (!button || !config.can_manage) return;
+    clearTimeout(readinessTimer);
+    button.disabled = true;
+    try {
+      const result = await API.request(config.ai_readiness_url, {method: run ? 'POST' : 'GET'});
+      if (!button.isConnected) return;
+      button.textContent = result.ready ? 'AI ready ✓ · Check again' : result.state === 'checking' ? 'Checking AI…' : 'AI not ready · Check';
+      button.style.background = result.ready ? '#237a3b' : result.state === 'checking' ? '#806015' : '#b3261e';
+      button.style.color = '#fff';
+      button.title = result.message;
+      detail.textContent = `${result.model}: ${result.message}`;
+      if (result.checked_at) detail.textContent += ` Last update: ${new Date(result.checked_at).toLocaleString()}.`;
+      button.disabled = result.state === 'checking';
+      readinessTimer = setTimeout(() => refreshReadiness(), result.state === 'checking' ? 3000 : 30000);
+    } catch (_) {
+      button.textContent = 'AI status unavailable · Retry'; button.style.background = '#b3261e'; button.style.color = '#fff';
+      detail.textContent = 'Could not check AI status. Try again.'; button.disabled = false;
+    }
+  }
   async function render() {
     document.body.classList.remove('academy-dashboard');
     const heading = config.can_manage ? 'Administration' : 'Company events';
@@ -146,9 +170,16 @@
       if (entity) select(entity.dataset.manageEntity).catch(error => notify(error.message, true));
       if (event.target.closest('[data-admin-back]')) location.hash = 'dashboard';
     };
+    if (config.can_manage) {
+      const status = document.createElement('section'); status.className = 'panel';
+      status.innerHTML = '<button type="button" class="btn" data-ai-readiness>Check AI readiness</button><p data-ai-readiness-detail role="status" aria-live="polite">Checking last known status…</p>';
+      root.prepend(status);
+      refreshReadiness();
+    }
     await select(currentEntity);
   }
   root.addEventListener('click', async event => {
+    if (event.target.closest('[data-ai-readiness]')) return refreshReadiness(true);
     if (event.target.closest('[data-mentor-invite]')) return openMentor('invite');
     if (event.target.closest('[data-mentor-import]')) return openMentor('csv');
     const resend = event.target.closest('[data-mentor-resend]');
